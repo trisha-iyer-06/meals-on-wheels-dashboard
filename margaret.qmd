@@ -1,0 +1,64 @@
+---
+title: "Margaret Work Doc"
+format: html
+---
+
+```{r}
+#| label: load-pkgs-data
+
+library(tidyverse)
+library(janitor)
+library(sf)
+library(readxl)
+```
+
+```{r} 
+#| label: load-and-clean-data
+#| warning: false
+
+clients <- read_excel("Data/Duke Analysis_Clients 2022-2026.xlsx") |>
+  clean_names()
+
+waitlist_22 <- read_excel(
+  "Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
+  sheet = 1
+  ) |>
+  clean_names() |>
+  rename(is_66_plus = x66_or_over)
+
+waitlist_23 <- read_excel(
+  "Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
+  sheet = 2
+  ) |>
+  clean_names() |>
+  select(-c(x5, x6, x10, x11)) |>
+  rename(is_66_plus = x66_or_over)
+
+waitlist_24 <- read_excel(
+  "Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
+  sheet = 3
+  ) |>
+  clean_names() |>
+  rename(is_66_plus = x66_or_over)
+
+waitlist_25 <- read_excel(
+  "Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
+  sheet = 4
+  ) |>
+  clean_names() |>
+  rename(is_66_plus = x66_or_over)
+
+waitlist_26 <- read_excel(
+  "Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
+  sheet = 5
+  ) |>
+  clean_names() |>
+  rename(is_66_plus = x66_or_over)
+
+glimpse(clients)
+glimpse(waitlist_22)
+glimpse(waitlist_23)
+```
+
+Actual project planning: 
+
