@@ -7,9 +7,14 @@ library(sf)
 library(readxl)
 ```
 
-```{r} 
+```{r}
 #| label: load-and-clean-data
 #| warning: false
+
+library(tidyverse)
+library(janitor)
+library(sf)
+library(readxl)
 
 clients <- read_excel("Data/Duke Analysis_Clients 2022-2026.xlsx") |>
   clean_names()
@@ -53,4 +58,223 @@ waitlist_26 <- read_excel(
 glimpse(clients)
 glimpse(waitlist_22)
 glimpse(waitlist_23)
+```
+
+# Waitlist 2022 Analysis
+
+Wl_month is the main differentiating factor between multiple rows with the same id (enrolled in also differs sometimes). It is unclear how that variable is counting, sometimes it is stored as a number starting with 4 other times it is Sept - 2021.
+
+```{r}
+#| label: distinct-rows
+
+n_distinct(waitlist_22)
+nrow(waitlist_22)
+
+waitlist_22 |>
+  group_by(waitlist_id) |>
+  count(waitlist_id) |>
+  filter(n > 1) |>
+  arrange(waitlist_id)
+
+waitlist_22 |>
+  filter(waitlist_id == "WL-0001")
+
+```
+
+No client is missing a waitlist id but many are missing client_id. If they are not given a client_id does that mean they never came off the waitlist. People are the same across waitlist years – does that signal that they stayed on the waitlist?
+
+```{r}
+#| label: finding-NA
+
+waitlist_22 |>
+  filter(is.na(client_id))
+
+waitlist_22 |>
+  filter(waitlist_id == "WL-0152")
+
+waitlist_23 |>
+  filter(waitlist_id == "WL-0152") 
+
+```
+
+Waitlist does crossover with client list. It also appears that the people who are found on the Waitlist_22 data and the client list are not on subsequent waitlists.
+
+```{r}
+#| label: waitlist-crossover-with-client-list
+
+waitlist_22 |>
+  distinct(client_id, .keep_all = TRUE) |>
+  semi_join(clients, by = "client_id") |>
+  arrange(waitlist_id)
+
+waitlist_22 |>
+  distinct(client_id, .keep_all = TRUE) |>
+  semi_join(clients, by = "client_id") |>
+  arrange(client_id)
+
+waitlist_22 |>
+  filter(client_id == "13" | client_id == "266" | client_id == "327") |>
+  arrange(client_id)
+
+clients |>
+  filter(client_id == "13" | client_id == "266" | client_id == "327") |>
+  arrange(client_id)
+
+waitlist_23 |>
+  filter(waitlist_id == "WL-0008" | waitlist_id == "WL-0030") 
+
+
+```
+
+Claude said that these dates seem to correlate to excel date serial numbers.
+
+44409 –\> August 1st, 2021
+
+44470 –\> October 1st 2021
+
+44531 –\> December 1st 2021
+
+44562 –\> January 1st 2022
+
+44621 –\> March 1 2022
+
+46224 –\> July 21st, 2026 (what is going on here) –\> 270 rows have this month?
+
+```{r}
+#| label: month-range
+
+waitlist_22 |>
+  distinct(wl_month)
+
+waitlist_22 |>
+  filter(wl_month == 46224)
+
+waitlist_22 |>
+  filter(wl_month == 44470)
+
+```
+
+Mainly missing client_id – again, is this number just people that remained on the waitlist? There are 270 distinct client ids within waitlist 22, but 623 distinct waitlist ids. 1402 rows missing client_id.
+
+```{r}
+#| label: missing-data
+
+library(dplyr)
+
+waitlist_22 |>
+  summarise(across(everything(), ~ sum(is.na(.x))))
+
+waitlist_22 |>
+  distinct(client_id)
+
+waitlist_22 |>
+  distinct(waitlist_id)
+```
+
+Some [zipcodes](https://tools.usps.com/zip-code-lookup.htm?citybyzipcode) are not in Durham.
+
+-   20877 –\> GAITHERSBURG MD
+
+-   26705 –\> AURORA WV
+
+-   27113 –\> WINSTON SALEM NC
+
+-   27278 –\> HILLSBOUROUGH NC
+
+-   27503 –\> BAHAMA NC
+
+-   27517 –\> CHAPEL HILL NC (some of this is in durham city limits but goes to chapel hill post office)
+
+-   27572 –\> ROUGEMONT NC
+
+-   27573 –\> ROXBORO NC
+
+-   27701 –\> DURHAM NC (downtown)
+
+-   27702 –\> DURHAM NC (Duke University PO box)
+
+-   27703 –\> DURHAM NC (southeast)
+
+-   27704 -\> DURHAM NC (northeast)
+
+-   27705 -\> DURHAM NC (west)
+
+-   27707 -\> DURHAM NC (southwest)
+
+-   27708 -\> DURHAM NC (around Duke)
+
+-   27710 -\> DURHAM NC (also duke, maybe medical center\>)
+
+-   27712 -\> DURHAM (north, probably more county residents)
+
+-   27713 -\> DURHAM (suburban part near RTP)
+
+-   27717 -\> DURHAM (southeast further)
+
+-   28433 –\> CLARKTON NC
+
+```{r}
+#| label: zipcodes-in-durham
+
+waitlist_22 |>
+  group_by(zipcode) |>
+  count(zipcode) |>
+  arrange(zipcode)
+
+waitlist_22 |>
+  filter(zipcode == 20877 | zipcode == 27113)
+
+  
+
+```
+
+The ages seemed to be stored correctly.
+
+```{r}
+#| label: age-analysis
+
+waitlist_22 |>
+  group_by(age) |>
+  count(age) |>
+  arrange(age)
+
+waitlist_22 |>
+  filter(under_60 == "N" & is_66_plus == "N" ) |>
+  select(waitlist_id, age, under_60, is_66_plus)
+
+```
+
+```{r}
+#| label: other-variables
+
+waitlist_22 |>
+  group_by(enrolled_while_on_wl) |>
+  count(enrolled_while_on_wl) |>
+  arrange(enrolled_while_on_wl)
+
+waitlist_22 |>
+  group_by(race) |>
+  count(race) |>
+  arrange(race)
+```
+
+# Client Sheet Analysis
+
+```{r}
+#| label: unique-values-clients
+
+clients |>
+  group_by(funding) |>
+  count(funding) |>
+  arrange(funding)
+
+clients |>
+  group_by(meal_type) |>
+  count(meal_type) |>
+  arrange(meal_type)
+
+clients |>
+  group_by(service_end_reason) |>
+  count(service_end_reason) |>
+  arrange(service_end_reason)
 ```
