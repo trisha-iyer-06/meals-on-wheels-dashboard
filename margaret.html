@@ -267,8 +267,7 @@ $ zipcode     &lt;dbl&gt; 27707, 27712, 27701, 27703, 27704, 27701, 27707, 27704
 12 WL-1435     2025-01-01 00:00:00     2</code></pre>
 </div>
 </div>
-<p>Twelve ID–month combinations appear twice. WL-0928 repeats in all nine observed months, WL-1090 repeats in July and August 2024, and WL-1435 repeats in January 2025. These records need inspection to determine whether their other information is identical.</p>
-<p>The FY25 waitlist appears to contain monthly observations, generally one record per waitlist ID per observed month, rather than one row per person or waiting spell. This is supported by IDs appearing across multiple monthly snapshots, although some ID–month combinations occur twice. Only nine months are represented: November 2024, December 2024, and May 2025 have no recorded observations. These absent months should be treated as missing data, not as months with an empty waitlist. The dataset therefore cannot establish continuous waiting or separate waiting spells from these counts alone. For later summaries, distinct nonmissing waitlist IDs should be counted to describe identified people, while distinct IDs within each observed month should be counted to describe monthly waitlist size.</p>
+<p>Twelve ID–month combinations appear twice. WL-0928 repeats in all nine observed months, WL-1090 repeats in July and August 2024, and WL-1435 repeats in January 2025.</p>
 <p>Records Missing a Client ID?</p>
 <p>Missing Client IDs:</p>
 <div class="cell">
@@ -277,7 +276,7 @@ $ zipcode     &lt;dbl&gt; 27707, 27712, 27701, 27703, 27704, 27701, 27707, 27704
 <pre><code>[1] 2020</code></pre>
 </div>
 </div>
-<p>Of the 4,941 nonempty FY25 records, 2,020 are missing a client ID. This is a count of records, not distinct people, because the same waitlisted person can appear in multiple months. Missing client IDs limit our ability to match these records to the clients dataset using that identifier. However, a missing client ID alone does not establish that someone never received service; the identifier may simply be unrecorded.</p>
+<p>Of the 4,941 nonempty FY25 records, 2,020 are missing a client ID.</p>
 <p>Waitlist IDs and client IDs repeat across fiscal years?</p>
 <p>Waitlist IDs Shared Across Fiscal Years:</p>
 <div class="cell">
@@ -321,7 +320,6 @@ $ zipcode     &lt;dbl&gt; 27707, 27712, 27701, 27703, 27704, 27701, 27707, 27704
 <pre><code>[1] 366</code></pre>
 </div>
 </div>
-<p>Comparing FY25 with the other fiscal years checks whether the yearly sheets contain overlapping populations. Shared IDs indicate that some individuals are represented in multiple years, assuming identifiers remain consistent. Therefore, adding each year’s distinct-person count would count some people more than once. However, appearing in multiple years does not establish continuous waiting: someone may have remained on the waitlist or left and later returned. The client-ID comparison also excludes people whose identifiers are missing, so it describes only the overlap visible among recorded IDs.</p>
 <p>Waitlist Client IDs in Clients Dataset?</p>
 <p>Client ID Matches:</p>
 <div class="cell">
@@ -349,7 +347,6 @@ $ zipcode     &lt;dbl&gt; 27707, 27712, 27701, 27703, 27704, 27701, 27707, 27704
 <pre><code>[1] 417</code></pre>
 </div>
 </div>
-<p>All 417 distinct recorded FY25 client IDs appear in the clients dataset, and these matches are associated with [N] distinct waitlist IDs. This shows that records for these identified individuals can be linked across the two datasets. However, matching IDs alone does not establish that they moved from the FY25 waitlist into service during that fiscal year. Service dates and enrollment information would need to be checked to confirm when that transition occurred. Records missing a client ID cannot be linked using this field.</p>
 <p>Range of wl_month?</p>
 <p>Waitlist Month Coverage</p>
 <div class="cell">
@@ -364,7 +361,7 @@ $ zipcode     &lt;dbl&gt; 27707, 27712, 27701, 27703, 27704, 27701, 27707, 27704
 [9] "2025-06-01 UTC"</code></pre>
 </div>
 </div>
-<p>FY25 waitlist observations range from July 1, 2024 through June 1, 2025, with nine distinct monthly dates recorded. November 2024, December 2024, and May 2025 are absent. Although the observations span the beginning and final month of FY25, they do not provide complete monthly coverage. The missing months should be treated as unavailable observations rather than zero waitlist counts; their absence needs clarification from the project manager or client.</p>
+<p>FY25 waitlist observations range from July 1, 2024 through June 1, 2025, with nine distinct monthly dates recorded. November 2024, December 2024, and May 2025 are absent.</p>
 <p>Missing Values in Each Column?</p>
 <p>Missing Values by Column:</p>
 <div class="cell">
@@ -382,7 +379,7 @@ $ zipcode     &lt;dbl&gt; 27707, 27712, 27701, 27703, 27704, 27701, 27707, 27704
                    3 </code></pre>
 </div>
 </div>
-<p>FY25 contains eight records missing a waitlist ID and 2,020 missing a client ID, while every nonempty record has a recorded observation month. Missing values in the remaining columns indicate where information is unavailable for particular analyses. These counts describe records rather than distinct people because individuals can appear in multiple months. A recorded value also does not guarantee accurate information, so this check identifies missingness rather than confirming data quality.</p>
+<p>FY25 contains eight records missing a waitlist ID and 2,020 missing a client ID, but every nonempty record has a recorded observation month.</p>
 <p>ZIP codes invalid or outside Durham County?</p>
 <p>Zip Codes:</p>
 <div class="cell">
@@ -569,7 +566,6 @@ $ zipcode     &lt;dbl&gt; 27707, 27712, 27701, 27703, 27704, 27701, 27707, 27704
 [42] "Aged Out"                                       </code></pre>
 </div>
 </div>
-<p>Reviewing the recorded categories helps establish what information is available and whether labels are consistent across datasets. Race can be examined in both the FY25 waitlist and clients data, but any equivalent categories recorded differently should be standardized before comparison. Funding, meal type, and service-end reason are available in the clients dataset. The waitlist’s “enrolled while on WL” field contains additional descriptions, but it should not automatically be treated as equivalent to client funding. Service-end reasons also need interpretation because some may describe administrative changes rather than an actual departure from service.</p>
 <p>CLIENT DATA ANALYSIS:</p>
 <p>End dates before start dates?</p>
 <div class="cell">
