@@ -1,0 +1,114 @@
+---
+title: "Luis Work Doc"
+format: html
+---
+
+```{r}
+#| label: load-pkgs-data
+
+library(tidyverse)
+library(janitor)
+library(sf)
+library(readxl)
+```
+
+```{r} 
+#| label: load-and-clean-data
+#| warning: false
+
+clients <- read_excel("../Data/Duke Analysis_Clients 2022-2026.xlsx") |>
+  clean_names()
+
+waitlist_22 <- read_excel(
+  "../Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
+  sheet = 1
+  ) |>
+  clean_names() |>
+  rename(is_66_plus = x66_or_over)
+
+waitlist_23 <- read_excel(
+  "../Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
+  sheet = 2
+  ) |>
+  clean_names() |>
+  select(-c(x5, x6, x10, x11)) |>
+  rename(is_66_plus = x66_or_over)
+
+waitlist_24 <- read_excel(
+  "../Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
+  sheet = 3
+  ) |>
+  clean_names() |>
+  rename(is_66_plus = x66_or_over)
+
+waitlist_25 <- read_excel(
+  "../Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
+  sheet = 4
+  ) |>
+  clean_names() |>
+  rename(is_66_plus = x66_or_over)
+
+waitlist_26 <- read_excel(
+  "../Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
+  sheet = 5
+  ) |>
+  clean_names() |>
+  rename(is_66_plus = x66_or_over)
+
+glimpse(clients)
+glimpse(waitlist_22)
+glimpse(waitlist_23)
+```
+
+Actual project planning: 
+
+```{r}
+# same IDs, people appear MANY times
+# seems people have unique waitlist IDs but kinda hard to verify with such little identifying info
+rows <- nrow(waitlist_24)
+distinct_waitlistIDs <- n_distinct(waitlist_24$waitlist_id)
+rows
+distinct_waitlistIDs
+
+# We have 390/735 of the client IDs, with the rest being NA
+distinct_clientID_counts <- n_distinct(waitlist_24$client_id)
+distinct_clientID_counts
+# it seems there are people who don't have a client ID but did get off the waitlist (or whatever "PP while on WL" means)... so idk why there are so many NAs
+
+distinct_clientIDs <- unique(waitlist_24$client_id)
+waitlistInClients <- c()
+for(i in distinct_clientIDs) {
+  if(i %in% clients$client_id) {
+    waitlistInClients <- c(waitlistInClients, i)
+  }
+  else {
+    print("NOT IN CLIENTS: ")
+    print(i) # only NA is not in client_id
+  }
+}
+waitlistInClients
+# everyone with a client_id in waitlist_2024 is in client list
+
+```
+
+```{r}
+dates <- unique(waitlist_24$wl_month)
+range(dates)
+dates
+# fiscal year spans from July 2023 to June 2024, with people coming onto the waitlist on the first of the month (except for September, presumably because September 1st was a Saturday)
+
+zipcodes <- sort(unique(waitlist_24$zipcode))
+zipcodes
+# All zip codes can be found in Durham (no way to know if in Durham tho)
+
+# unique levels of stuff
+unique(waitlist_24$race) # definitely some overlap ("Cau" vs. "Cauc", "Hisp" vs "Hispanic, etc.)
+unique(waitlist_24$city) # all have parts in Durham County (except NA)
+
+```
+
+
+
+
+
+
