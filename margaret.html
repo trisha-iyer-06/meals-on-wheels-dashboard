@@ -217,7 +217,99 @@ $ city        &lt;chr&gt; "Durham", "Durham", "Durham", "Durham", "Durham", "Dur
 $ zipcode     &lt;dbl&gt; 27707, 27712, 27701, 27703, 27704, 27701, 27707, 27704, 27…</code></pre>
 </div>
 </div>
-<p>Actual project planning:</p>
+<p>Waitlist Analysis:</p>
+<p>What Does Each Row Represent?</p>
+<p>Comparing Rows, IDs, and Months:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>waitlist_25_records <span class="ot">&lt;-</span> waitlist_25 <span class="sc">|&gt;</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">if_any</span>(<span class="fu">everything</span>(), <span class="sc">~</span> <span class="sc">!</span><span class="fu">is.na</span>(.x)))</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>waitlist_25_structure <span class="ot">&lt;-</span> waitlist_25_records <span class="sc">|&gt;</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_rows =</span> <span class="fu">n</span>(),</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_waitlist_ids =</span> <span class="fu">n_distinct</span>(waitlist_id, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_months =</span> <span class="fu">n_distinct</span>(wl_month, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_id_month_pairs =</span> <span class="fu">n_distinct</span>(</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>      waitlist_id, wl_month,</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>      <span class="at">na.rm =</span> <span class="cn">TRUE</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_rows_missing_waitlist_id =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(waitlist_id)),</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_rows_missing_month =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(wl_month))</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>waitlist_25_structure</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 6
+  n_rows n_waitlist_ids n_months n_id_month_pairs n_rows_missing_waitlist_id
+   &lt;int&gt;          &lt;int&gt;    &lt;int&gt;            &lt;int&gt;                      &lt;int&gt;
+1   4941            786        9             4921                          8
+# ℹ 1 more variable: n_rows_missing_month &lt;int&gt;</code></pre>
+</div>
+</div>
+<p>After excluding completely empty rows, the FY25 waitlist contains 4,941 records, 786 distinct nonmissing waitlist IDs, and nine observed months. Because the number of records substantially exceeds the number of distinct IDs, the dataset does not contain only one row per waitlist ID. There are 4,921 distinct combinations of a nonmissing waitlist ID and month, indicating that the data largely follow a monthly observation structure. Eight records are missing a waitlist ID, while none are missing a month. Therefore, the 786 distinct IDs describe the identified waitlist population; they do not necessarily capture every person represented in the dataset.</p>
+<p>IDs Repeated Across Months:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>waitlist_25_id_summary <span class="ot">&lt;-</span> waitlist_25_records <span class="sc">|&gt;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(waitlist_id)) <span class="sc">|&gt;</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(waitlist_id) <span class="sc">|&gt;</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_records =</span> <span class="fu">n</span>(),</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_months_observed =</span> <span class="fu">n_distinct</span>(wl_month, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(n_months_observed), <span class="fu">desc</span>(n_records))</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>waitlist_25_id_summary <span class="sc">|&gt;</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">10</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 10 × 3
+   waitlist_id n_records n_months_observed
+   &lt;chr&gt;           &lt;int&gt;             &lt;int&gt;
+ 1 WL-0928            18                 9
+ 2 WL-1090            11                 9
+ 3 WL-0088             9                 9
+ 4 WL-0125             9                 9
+ 5 WL-0133             9                 9
+ 6 WL-0139             9                 9
+ 7 WL-0193             9                 9
+ 8 WL-0242             9                 9
+ 9 WL-0260             9                 9
+10 WL-0287             9                 9</code></pre>
+</div>
+</div>
+<p>Examining the ten waitlist IDs observed in the most months shows that all ten appear in each of the nine available monthly snapshots. Several, including WL-0088 and WL-0125, have nine records across nine months, meaning they appear exactly once in each observed month. This supports interpreting the dataset as repeated monthly observations of the same waitlist IDs. However, WL-0928 has 18 records across nine months, and WL-1090 has 11 records across nine months, indicating additional records within some months. Appearance in all nine observed months does not establish uninterrupted waiting throughout the fiscal year or distinguish separate waiting spells.</p>
+<p>IDs Repeated Within the Same Month:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>waitlist_25_repeated_pairs <span class="ot">&lt;-</span> waitlist_25_records <span class="sc">|&gt;</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    <span class="sc">!</span><span class="fu">is.na</span>(waitlist_id),</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    <span class="sc">!</span><span class="fu">is.na</span>(wl_month)</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(waitlist_id, wl_month, <span class="at">name =</span> <span class="st">"n_records"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(n_records <span class="sc">&gt;</span> <span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(n_records))</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>waitlist_25_repeated_pairs</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 12 × 3
+   waitlist_id wl_month            n_records
+   &lt;chr&gt;       &lt;dttm&gt;                  &lt;int&gt;
+ 1 WL-0928     2024-07-01 00:00:00         2
+ 2 WL-0928     2024-08-01 00:00:00         2
+ 3 WL-0928     2024-09-01 00:00:00         2
+ 4 WL-0928     2024-10-01 00:00:00         2
+ 5 WL-0928     2025-01-01 00:00:00         2
+ 6 WL-0928     2025-02-01 00:00:00         2
+ 7 WL-0928     2025-03-01 00:00:00         2
+ 8 WL-0928     2025-04-01 00:00:00         2
+ 9 WL-0928     2025-06-01 00:00:00         2
+10 WL-1090     2024-07-01 00:00:00         2
+11 WL-1090     2024-08-01 00:00:00         2
+12 WL-1435     2025-01-01 00:00:00         2</code></pre>
+</div>
+</div>
+<p>Checking combinations of waitlist ID and month identifies 12 combinations that each appear twice, involving three waitlist IDs. WL-0928 appears twice in all nine observed months, WL-1090 appears twice in July and August 2024, and WL-1435 appears twice in January 2025. These repetitions account for 12 excess records beyond one record per identified ID–month combination. Together, the 4,921 distinct identified combinations, 12 excess records, and eight records missing a waitlist ID account for all 4,941 records. These are repeated ID–month combinations, but the other fields must be compared before determining whether they are exact duplicates or records containing different information.</p>
+<p>Final Conclusions: FY25 appears to contain monthly observations, generally one record per waitlist ID per observed month, with some repeated ID–month combinations and missing IDs. Only nine months are represented; November 2024, December 2024, and May 2025 have no recorded observations. These absent months should be treated as missing data rather than evidence of an empty waitlist, and they limit conclusions about continuous waiting or movement throughout the fiscal year. For later summaries, distinct nonmissing waitlist IDs should be counted to describe identified people, and distinct IDs within each observed month should be counted to describe monthly waitlist size. Counting all rows would count the same people repeatedly across months and include within-month repetitions.</p>
 
 </main>
 <!-- /main column -->

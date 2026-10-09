@@ -60,5 +60,73 @@ glimpse(waitlist_22)
 glimpse(waitlist_23)
 ```
 
-Actual project planning: 
+Waitlist Analysis:
+
+What Does Each Row Represent?
+
+Comparing Rows, IDs, and Months:
+```{r}
+#| label: waitlist-25-row-structure
+
+waitlist_25_records <- waitlist_25 |>
+  filter(if_any(everything(), ~ !is.na(.x)))
+
+waitlist_25_structure <- waitlist_25_records |>
+  summarise(
+    n_rows = n(),
+    n_waitlist_ids = n_distinct(waitlist_id, na.rm = TRUE),
+    n_months = n_distinct(wl_month, na.rm = TRUE),
+    n_id_month_pairs = n_distinct(
+      waitlist_id, wl_month,
+      na.rm = TRUE
+    ),
+    n_rows_missing_waitlist_id = sum(is.na(waitlist_id)),
+    n_rows_missing_month = sum(is.na(wl_month))
+  )
+
+waitlist_25_structure
+```
+
+After excluding completely empty rows, the FY25 waitlist contains 4,941 records, 786 distinct nonmissing waitlist IDs, and nine observed months. Because the number of records substantially exceeds the number of distinct IDs, the dataset does not contain only one row per waitlist ID. There are 4,921 distinct combinations of a nonmissing waitlist ID and month, indicating that the data largely follow a monthly observation structure. Eight records are missing a waitlist ID, while none are missing a month. Therefore, the 786 distinct IDs describe the identified waitlist population; they do not necessarily capture every person represented in the dataset.
+
+IDs Repeated Across Months:
+```{r}
+#| label: waitlist-25-repeated-ids
+
+waitlist_25_id_summary <- waitlist_25_records |>
+  filter(!is.na(waitlist_id)) |>
+  group_by(waitlist_id) |>
+  summarise(
+    n_records = n(),
+    n_months_observed = n_distinct(wl_month, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  arrange(desc(n_months_observed), desc(n_records))
+
+waitlist_25_id_summary |>
+  slice_head(n = 10)
+```
+
+Examining the ten waitlist IDs observed in the most months shows that all ten appear in each of the nine available monthly snapshots. Several, including WL-0088 and WL-0125, have nine records across nine months, meaning they appear exactly once in each observed month. This supports interpreting the dataset as repeated monthly observations of the same waitlist IDs. However, WL-0928 has 18 records across nine months, and WL-1090 has 11 records across nine months, indicating additional records within some months. Appearance in all nine observed months does not establish uninterrupted waiting throughout the fiscal year or distinguish separate waiting spells.
+
+IDs Repeated Within the Same Month:
+```{r}
+#| label: waitlist-25-repeated-id-months
+
+waitlist_25_repeated_pairs <- waitlist_25_records |>
+  filter(
+    !is.na(waitlist_id),
+    !is.na(wl_month)
+  ) |>
+  count(waitlist_id, wl_month, name = "n_records") |>
+  filter(n_records > 1) |>
+  arrange(desc(n_records))
+
+waitlist_25_repeated_pairs
+```
+
+Checking combinations of waitlist ID and month identifies 12 combinations that each appear twice, involving three waitlist IDs. WL-0928 appears twice in all nine observed months, WL-1090 appears twice in July and August 2024, and WL-1435 appears twice in January 2025. These repetitions account for 12 excess records beyond one record per identified ID–month combination. Together, the 4,921 distinct identified combinations, 12 excess records, and eight records missing a waitlist ID account for all 4,941 records. These are repeated ID–month combinations, but the other fields must be compared before determining whether they are exact duplicates or records containing different information.
+
+Final Conclusions:
+FY25 appears to contain monthly observations, generally one record per waitlist ID per observed month, with some repeated ID–month combinations and missing IDs. Only nine months are represented; November 2024, December 2024, and May 2025 have no recorded observations. These absent months should be treated as missing data rather than evidence of an empty waitlist, and they limit conclusions about continuous waiting or movement throughout the fiscal year. For later summaries, distinct nonmissing waitlist IDs should be counted to describe identified people, and distinct IDs within each observed month should be counted to describe monthly waitlist size. Counting all rows would count the same people repeatedly across months and include within-month repetitions.
 
