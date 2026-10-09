@@ -1,6 +1,117 @@
 ---
-title: "ezra"
+title: "Ezra Workspace"
 output: html_document
+format: pdf
+editor: visual
 ---
 
-yo
+```{r}
+#| label: load-pkgs-data
+
+library(tidyverse)
+library(janitor)
+library(sf)
+library(readxl)
+```
+
+```{r} 
+#| label: load-and-clean-data
+#| warning: false
+
+clients <- read_excel("Data/Duke Analysis_Clients 2022-2026.xlsx") |>
+  clean_names()
+
+waitlist_22 <- read_excel(
+  "Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
+  sheet = 1
+  ) |>
+  clean_names() |>
+  rename(is_66_plus = x66_or_over)
+
+waitlist_23 <- read_excel(
+  "Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
+  sheet = 2
+  ) |>
+  clean_names() |>
+  select(-c(x5, x6, x10, x11)) |>
+  rename(is_66_plus = x66_or_over)
+
+waitlist_24 <- read_excel(
+  "Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
+  sheet = 3
+  ) |>
+  clean_names() |>
+  rename(is_66_plus = x66_or_over)
+
+waitlist_25 <- read_excel(
+  "Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
+  sheet = 4
+  ) |>
+  clean_names() |>
+  rename(is_66_plus = x66_or_over)
+
+waitlist_26 <- read_excel(
+  "Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
+  sheet = 5
+  ) |>
+  clean_names() |>
+  rename(is_66_plus = x66_or_over)
+
+glimpse(clients)
+glimpse(waitlist_22)
+glimpse(waitlist_23)
+```
+
+why is is_66_plus fully blank
+```{r}
+summary(waitlist_23)
+```
+
+this has be very lost. what does each observation represent? why do some waitlist ids have multiple observations
+```{r}
+waitlist_23|>
+  count(waitlist_id) |>
+  arrange(desc(n))
+```
+
+why do some clients have a client id while others dont? 
+```{r}
+waitlist_23 |>
+  arrange(client_id)
+
+waitlist_23|>
+  count(client_id) |>
+  arrange(desc(n))
+```
+
+this racial background is almost purely black and white
+```{r}
+unique(waitlist_23$race)
+
+waitlist_23|>
+  distinct(waitlist_id, .keep_all = TRUE) |>
+  count(race) |>
+  arrange()
+```
+
+
+```{r}
+unique(waitlist_23$zipcode)
+
+waitlist_23|>
+  count(zipcode) |>
+  arrange(desc(n))
+```
+
+---------- CLIENT DATA ---------------
+
+```{r}
+summary(clients)
+```
+
+
+
+
+```{r}
+
+```
