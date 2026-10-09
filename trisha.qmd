@@ -76,6 +76,8 @@ Is each table one row per person or month? (n_distinct vs nrow)
 For clients, each row is a distinct program the client was in for a period of time (indicated by `service_start_date` and `service_end_date`), distinguished by the type of meal provided, the funding source for that program, and reason the service ended if applicable. Time range: start dates span from October 2011 to present (September 2026).
 
 For waitlist, each row is a distinct instance of an individual being on the Meals on Wheels waitlist for a given month. Time range: July 2025 to June 2026 (which is the fiscal year for MOW).
+
+
 ```{r}
 #| label: understand-rows
 
@@ -96,6 +98,10 @@ waitlist_26 |>
 
 waitlist_26 |>
   filter(waitlist_id == "WL-0928")
+
+waitlist_26 |>
+  distinct(waitlist_id) |>
+  nrow()
 
 #time range
 summary(waitlist_26$wl_month)
