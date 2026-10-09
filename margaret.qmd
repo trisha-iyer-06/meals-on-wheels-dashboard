@@ -60,73 +60,240 @@ glimpse(waitlist_22)
 glimpse(waitlist_23)
 ```
 
-Waitlist Analysis:
+\pagebreak
 
-What Does Each Row Represent?
+WAITLIST DATA ANALYSIS:
+
+What Does Each Waitlist Row Represent?
 
 Comparing Rows, IDs, and Months:
 ```{r}
-#| label: waitlist-25-row-structure
+#| label: waitlist-25-basic-counts
 
 waitlist_25_records <- waitlist_25 |>
-  filter(if_any(everything(), ~ !is.na(.x)))
+  filter(!is.na(wl_month))
 
-waitlist_25_structure <- waitlist_25_records |>
-  summarise(
-    n_rows = n(),
-    n_waitlist_ids = n_distinct(waitlist_id, na.rm = TRUE),
-    n_months = n_distinct(wl_month, na.rm = TRUE),
-    n_id_month_pairs = n_distinct(
-      waitlist_id, wl_month,
-      na.rm = TRUE
-    ),
-    n_rows_missing_waitlist_id = sum(is.na(waitlist_id)),
-    n_rows_missing_month = sum(is.na(wl_month))
+nrow(waitlist_25_records)
+n_distinct(waitlist_25_records$waitlist_id, na.rm = TRUE)
+n_distinct(waitlist_25_records$wl_month, na.rm = TRUE)
+sum(is.na(waitlist_25_records$waitlist_id))
+```
+
+FY25 contains 4,941 records, 786 distinct recorded waitlist IDs, and nine observed months. The larger number of records than IDs shows that IDs repeat in the dataset. Eight records are missing a waitlist ID.
+
+Check Repeated IDs Within a Month:
+```{r}
+#| label: waitlist-25-repeated-month-records
+
+waitlist_25_records |>
+  filter(!is.na(waitlist_id)) |>
+  count(waitlist_id, wl_month) |>
+  filter(n > 1)
+```
+
+Twelve ID–month combinations appear twice. WL-0928 repeats in all nine observed months, WL-1090 repeats in July and August 2024, and WL-1435 repeats in January 2025. These records need inspection to determine whether their other information is identical.
+
+The FY25 waitlist appears to contain monthly observations, generally one record per waitlist ID per observed month, rather than one row per person or waiting spell. This is supported by IDs appearing across multiple monthly snapshots, although some ID–month combinations occur twice. Only nine months are represented: November 2024, December 2024, and May 2025 have no recorded observations. These absent months should be treated as missing data, not as months with an empty waitlist. The dataset therefore cannot establish continuous waiting or separate waiting spells from these counts alone. For later summaries, distinct nonmissing waitlist IDs should be counted to describe identified people, while distinct IDs within each observed month should be counted to describe monthly waitlist size.
+
+Records Missing a Client ID?
+
+Missing Client IDs:
+```{r}
+#| label: waitlist-25-missing-client-ids
+
+sum(is.na(waitlist_25_records$client_id))
+```
+
+Of the 4,941 nonempty FY25 records, 2,020 are missing a client ID. This is a count of records, not distinct people, because the same waitlisted person can appear in multiple months. Missing client IDs limit our ability to match these records to the clients dataset using that identifier. However, a missing client ID alone does not establish that someone never received service; the identifier may simply be unrecorded.
+
+Waitlist IDs and client IDs repeat across fiscal years?
+
+Waitlist IDs Shared Across Fiscal Years:
+```{r}
+#| label: waitlist-25-shared-waitlist-ids
+
+fy25_waitlist_ids <- na.omit(waitlist_25_records$waitlist_id)
+
+length(intersect(fy25_waitlist_ids, waitlist_22$waitlist_id))
+
+length(intersect(fy25_waitlist_ids, waitlist_23$waitlist_id))
+
+length(intersect(fy25_waitlist_ids, waitlist_24$waitlist_id))
+
+length(intersect(fy25_waitlist_ids, waitlist_26$waitlist_id))
+```
+
+Client IDs Shared Across Fiscal Years:
+```{r}
+#| label: waitlist-25-shared-client-ids
+
+fy25_client_ids <- na.omit(waitlist_25_records$client_id)
+
+length(intersect(fy25_client_ids, waitlist_22$client_id))
+
+length(intersect(fy25_client_ids, waitlist_23$client_id))
+
+length(intersect(fy25_client_ids, waitlist_24$client_id))
+
+length(intersect(fy25_client_ids, waitlist_26$client_id))
+```
+
+Comparing FY25 with the other fiscal years checks whether the yearly sheets contain overlapping populations. Shared IDs indicate that some individuals are represented in multiple years, assuming identifiers remain consistent. Therefore, adding each year’s distinct-person count would count some people more than once. However, appearing in multiple years does not establish continuous waiting: someone may have remained on the waitlist or left and later returned. The client-ID comparison also excludes people whose identifiers are missing, so it describes only the overlap visible among recorded IDs.
+
+Waitlist Client IDs in Clients Dataset?
+
+Client ID Matches:
+```{r}
+#| label: waitlist-25-client-matches
+
+fy25_client_ids <- na.omit(waitlist_25_records$client_id)
+
+length(unique(fy25_client_ids))
+
+length(intersect(fy25_client_ids, clients$client_id))
+```
+
+Waitlist ID Matches:
+```{r}
+#| label: waitlist-25-linked-waitlist-ids
+
+matched_waitlist_25 <- waitlist_25_records |>
+  filter(
+    !is.na(client_id),
+    client_id %in% clients$client_id
   )
 
-waitlist_25_structure
+n_distinct(matched_waitlist_25$waitlist_id, na.rm = TRUE)
 ```
 
-After excluding completely empty rows, the FY25 waitlist contains 4,941 records, 786 distinct nonmissing waitlist IDs, and nine observed months. Because the number of records substantially exceeds the number of distinct IDs, the dataset does not contain only one row per waitlist ID. There are 4,921 distinct combinations of a nonmissing waitlist ID and month, indicating that the data largely follow a monthly observation structure. Eight records are missing a waitlist ID, while none are missing a month. Therefore, the 786 distinct IDs describe the identified waitlist population; they do not necessarily capture every person represented in the dataset.
+All 417 distinct recorded FY25 client IDs appear in the clients dataset, and these matches are associated with [N] distinct waitlist IDs. This shows that records for these identified individuals can be linked across the two datasets. However, matching IDs alone does not establish that they moved from the FY25 waitlist into service during that fiscal year. Service dates and enrollment information would need to be checked to confirm when that transition occurred. Records missing a client ID cannot be linked using this field.
 
-IDs Repeated Across Months:
+Range of wl_month?
+
+Waitlist Month Coverage
 ```{r}
-#| label: waitlist-25-repeated-ids
+#| label: waitlist-25-month-coverage
 
-waitlist_25_id_summary <- waitlist_25_records |>
-  filter(!is.na(waitlist_id)) |>
-  group_by(waitlist_id) |>
-  summarise(
-    n_records = n(),
-    n_months_observed = n_distinct(wl_month, na.rm = TRUE),
-    .groups = "drop"
-  ) |>
-  arrange(desc(n_months_observed), desc(n_records))
+range(waitlist_25_records$wl_month)
 
-waitlist_25_id_summary |>
-  slice_head(n = 10)
+sort(unique(waitlist_25_records$wl_month))
 ```
 
-Examining the ten waitlist IDs observed in the most months shows that all ten appear in each of the nine available monthly snapshots. Several, including WL-0088 and WL-0125, have nine records across nine months, meaning they appear exactly once in each observed month. This supports interpreting the dataset as repeated monthly observations of the same waitlist IDs. However, WL-0928 has 18 records across nine months, and WL-1090 has 11 records across nine months, indicating additional records within some months. Appearance in all nine observed months does not establish uninterrupted waiting throughout the fiscal year or distinguish separate waiting spells.
+FY25 waitlist observations range from July 1, 2024 through June 1, 2025, with nine distinct monthly dates recorded. November 2024, December 2024, and May 2025 are absent. Although the observations span the beginning and final month of FY25, they do not provide complete monthly coverage. The missing months should be treated as unavailable observations rather than zero waitlist counts; their absence needs clarification from the project manager or client.
 
-IDs Repeated Within the Same Month:
+Missing Values in Each Column?
+
+Missing Values by Column:
 ```{r}
-#| label: waitlist-25-repeated-id-months
+#| label: waitlist-25-missing-values
 
-waitlist_25_repeated_pairs <- waitlist_25_records |>
-  filter(
-    !is.na(waitlist_id),
-    !is.na(wl_month)
-  ) |>
-  count(waitlist_id, wl_month, name = "n_records") |>
-  filter(n_records > 1) |>
-  arrange(desc(n_records))
-
-waitlist_25_repeated_pairs
+colSums(is.na(waitlist_25_records))
 ```
 
-Checking combinations of waitlist ID and month identifies 12 combinations that each appear twice, involving three waitlist IDs. WL-0928 appears twice in all nine observed months, WL-1090 appears twice in July and August 2024, and WL-1435 appears twice in January 2025. These repetitions account for 12 excess records beyond one record per identified ID–month combination. Together, the 4,921 distinct identified combinations, 12 excess records, and eight records missing a waitlist ID account for all 4,941 records. These are repeated ID–month combinations, but the other fields must be compared before determining whether they are exact duplicates or records containing different information.
+FY25 contains eight records missing a waitlist ID and 2,020 missing a client ID, while every nonempty record has a recorded observation month. Missing values in the remaining columns indicate where information is unavailable for particular analyses. These counts describe records rather than distinct people because individuals can appear in multiple months. A recorded value also does not guarantee accurate information, so this check identifies missingness rather than confirming data quality.
 
-Final Conclusions:
-FY25 appears to contain monthly observations, generally one record per waitlist ID per observed month, with some repeated ID–month combinations and missing IDs. Only nine months are represented; November 2024, December 2024, and May 2025 have no recorded observations. These absent months should be treated as missing data rather than evidence of an empty waitlist, and they limit conclusions about continuous waiting or movement throughout the fiscal year. For later summaries, distinct nonmissing waitlist IDs should be counted to describe identified people, and distinct IDs within each observed month should be counted to describe monthly waitlist size. Counting all rows would count the same people repeatedly across months and include within-month repetitions.
+ZIP codes invalid or outside Durham County?
 
+Zip Codes:
+```{r}
+#| label: waitlist-25-zip-codes
+
+waitlist_25_records |>
+  count(zipcode, sort = TRUE)
+```
+
+Ages?
+
+Recorded Ages:
+```{r}
+#| label: waitlist-25-age-check
+
+range(waitlist_25_records$age, na.rm = TRUE)
+
+waitlist_25_records |>
+  filter(age < 0 | age > 110) |>
+  select(waitlist_id, wl_month, dob, age)
+```
+
+Unique values of race, funding, meal type, and service-end reason?
+
+Race Categories
+```{r}
+#| label: recorded-race-categories
+
+unique(waitlist_25_records$race)
+
+unique(clients$race)
+```
+
+Funding, Meal Type, and Service-End Categories:
+```{r}
+#| label: client-service-categories
+
+unique(clients$funding)
+
+unique(clients$meal_type)
+
+unique(clients$service_end_reason)
+```
+
+Reviewing the recorded categories helps establish what information is available and whether labels are consistent across datasets. Race can be examined in both the FY25 waitlist and clients data, but any equivalent categories recorded differently should be standardized before comparison. Funding, meal type, and service-end reason are available in the clients dataset. The waitlist’s “enrolled while on WL” field contains additional descriptions, but it should not automatically be treated as equivalent to client funding. Service-end reasons also need interpretation because some may describe administrative changes rather than an actual departure from service.
+
+CLIENT DATA ANALYSIS:
+
+End dates before start dates?
+
+```{r}
+#| label: client-service-date-order
+
+date_errors <- clients |>
+  filter(service_end_date < service_start_date) |>
+  select(
+    client_id,
+    service_start_date,
+    service_end_date,
+    service_end_reason
+  )
+
+nrow(date_errors)
+
+date_errors
+```
+
+No.
+
+Which ZIP Codes Have the Most Clients?
+
+```{r}
+#| label: clients-by-zip
+
+clients_by_zip <- clients |>
+  mutate(zip = substr(residential_zipcode, 1, 5)) |>
+  distinct(client_id, zip) |>
+  count(zip, sort = TRUE)
+
+clients_by_zip
+
+ggplot(clients_by_zip, aes(x = zip, y = n)) +
+  geom_col() +
+  coord_flip()
+```
+
+ZIP code 27704 has the most clients (339), followed by 27707 (318) and 27703 (303).
+
+Which Funding Sources are Associated with the Most Clients?
+
+```{r}
+#| label: clients-by-funding
+
+clients_by_funding <- clients |>
+  filter(!is.na(funding)) |>
+  distinct(client_id, funding) |>
+  count(funding, sort = TRUE)
+
+clients_by_funding
+
+ggplot(head(clients_by_funding, 10), aes(x = funding, y = n)) +
+  geom_col() +
+  coord_flip()
+```

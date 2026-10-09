@@ -217,99 +217,454 @@ $ city        &lt;chr&gt; "Durham", "Durham", "Durham", "Durham", "Durham", "Dur
 $ zipcode     &lt;dbl&gt; 27707, 27712, 27701, 27703, 27704, 27701, 27707, 27704, 27…</code></pre>
 </div>
 </div>
-<p>Waitlist Analysis:</p>
-<p>What Does Each Row Represent?</p>
+<div style="page-break-after: always;"></div>
+<p>WAITLIST DATA ANALYSIS:</p>
+<p>What Does Each Waitlist Row Represent?</p>
 <p>Comparing Rows, IDs, and Months:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>waitlist_25_records <span class="ot">&lt;-</span> waitlist_25 <span class="sc">|&gt;</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">if_any</span>(<span class="fu">everything</span>(), <span class="sc">~</span> <span class="sc">!</span><span class="fu">is.na</span>(.x)))</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(wl_month))</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>waitlist_25_structure <span class="ot">&lt;-</span> waitlist_25_records <span class="sc">|&gt;</span></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_rows =</span> <span class="fu">n</span>(),</span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_waitlist_ids =</span> <span class="fu">n_distinct</span>(waitlist_id, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_months =</span> <span class="fu">n_distinct</span>(wl_month, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_id_month_pairs =</span> <span class="fu">n_distinct</span>(</span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>      waitlist_id, wl_month,</span>
-<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>      <span class="at">na.rm =</span> <span class="cn">TRUE</span></span>
-<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_rows_missing_waitlist_id =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(waitlist_id)),</span>
-<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_rows_missing_month =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(wl_month))</span>
-<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>waitlist_25_structure</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(waitlist_25_records)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 1 × 6
-  n_rows n_waitlist_ids n_months n_id_month_pairs n_rows_missing_waitlist_id
-   &lt;int&gt;          &lt;int&gt;    &lt;int&gt;            &lt;int&gt;                      &lt;int&gt;
-1   4941            786        9             4921                          8
-# ℹ 1 more variable: n_rows_missing_month &lt;int&gt;</code></pre>
+<pre><code>[1] 4941</code></pre>
 </div>
-</div>
-<p>After excluding completely empty rows, the FY25 waitlist contains 4,941 records, 786 distinct nonmissing waitlist IDs, and nine observed months. Because the number of records substantially exceeds the number of distinct IDs, the dataset does not contain only one row per waitlist ID. There are 4,921 distinct combinations of a nonmissing waitlist ID and month, indicating that the data largely follow a monthly observation structure. Eight records are missing a waitlist ID, while none are missing a month. Therefore, the 786 distinct IDs describe the identified waitlist population; they do not necessarily capture every person represented in the dataset.</p>
-<p>IDs Repeated Across Months:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>waitlist_25_id_summary <span class="ot">&lt;-</span> waitlist_25_records <span class="sc">|&gt;</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(waitlist_id)) <span class="sc">|&gt;</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(waitlist_id) <span class="sc">|&gt;</span></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_records =</span> <span class="fu">n</span>(),</span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_months_observed =</span> <span class="fu">n_distinct</span>(wl_month, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
-<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(n_months_observed), <span class="fu">desc</span>(n_records))</span>
-<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>waitlist_25_id_summary <span class="sc">|&gt;</span></span>
-<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">10</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">n_distinct</span>(waitlist_25_records<span class="sc">$</span>waitlist_id, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 10 × 3
-   waitlist_id n_records n_months_observed
-   &lt;chr&gt;           &lt;int&gt;             &lt;int&gt;
- 1 WL-0928            18                 9
- 2 WL-1090            11                 9
- 3 WL-0088             9                 9
- 4 WL-0125             9                 9
- 5 WL-0133             9                 9
- 6 WL-0139             9                 9
- 7 WL-0193             9                 9
- 8 WL-0242             9                 9
- 9 WL-0260             9                 9
-10 WL-0287             9                 9</code></pre>
+<pre><code>[1] 786</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">n_distinct</span>(waitlist_25_records<span class="sc">$</span>wl_month, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 9</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">is.na</span>(waitlist_25_records<span class="sc">$</span>waitlist_id))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 8</code></pre>
 </div>
 </div>
-<p>Examining the ten waitlist IDs observed in the most months shows that all ten appear in each of the nine available monthly snapshots. Several, including WL-0088 and WL-0125, have nine records across nine months, meaning they appear exactly once in each observed month. This supports interpreting the dataset as repeated monthly observations of the same waitlist IDs. However, WL-0928 has 18 records across nine months, and WL-1090 has 11 records across nine months, indicating additional records within some months. Appearance in all nine observed months does not establish uninterrupted waiting throughout the fiscal year or distinguish separate waiting spells.</p>
-<p>IDs Repeated Within the Same Month:</p>
+<p>FY25 contains 4,941 records, 786 distinct recorded waitlist IDs, and nine observed months. The larger number of records than IDs shows that IDs repeat in the dataset. Eight records are missing a waitlist ID.</p>
+<p>Check Repeated IDs Within a Month:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>waitlist_25_repeated_pairs <span class="ot">&lt;-</span> waitlist_25_records <span class="sc">|&gt;</span></span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    <span class="sc">!</span><span class="fu">is.na</span>(waitlist_id),</span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    <span class="sc">!</span><span class="fu">is.na</span>(wl_month)</span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(waitlist_id, wl_month, <span class="at">name =</span> <span class="st">"n_records"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(n_records <span class="sc">&gt;</span> <span class="dv">1</span>) <span class="sc">|&gt;</span></span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(n_records))</span>
-<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>waitlist_25_repeated_pairs</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>waitlist_25_records <span class="sc">|&gt;</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(waitlist_id)) <span class="sc">|&gt;</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(waitlist_id, wl_month) <span class="sc">|&gt;</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;</span> <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 12 × 3
-   waitlist_id wl_month            n_records
-   &lt;chr&gt;       &lt;dttm&gt;                  &lt;int&gt;
- 1 WL-0928     2024-07-01 00:00:00         2
- 2 WL-0928     2024-08-01 00:00:00         2
- 3 WL-0928     2024-09-01 00:00:00         2
- 4 WL-0928     2024-10-01 00:00:00         2
- 5 WL-0928     2025-01-01 00:00:00         2
- 6 WL-0928     2025-02-01 00:00:00         2
- 7 WL-0928     2025-03-01 00:00:00         2
- 8 WL-0928     2025-04-01 00:00:00         2
- 9 WL-0928     2025-06-01 00:00:00         2
-10 WL-1090     2024-07-01 00:00:00         2
-11 WL-1090     2024-08-01 00:00:00         2
-12 WL-1435     2025-01-01 00:00:00         2</code></pre>
+   waitlist_id wl_month                n
+   &lt;chr&gt;       &lt;dttm&gt;              &lt;int&gt;
+ 1 WL-0928     2024-07-01 00:00:00     2
+ 2 WL-0928     2024-08-01 00:00:00     2
+ 3 WL-0928     2024-09-01 00:00:00     2
+ 4 WL-0928     2024-10-01 00:00:00     2
+ 5 WL-0928     2025-01-01 00:00:00     2
+ 6 WL-0928     2025-02-01 00:00:00     2
+ 7 WL-0928     2025-03-01 00:00:00     2
+ 8 WL-0928     2025-04-01 00:00:00     2
+ 9 WL-0928     2025-06-01 00:00:00     2
+10 WL-1090     2024-07-01 00:00:00     2
+11 WL-1090     2024-08-01 00:00:00     2
+12 WL-1435     2025-01-01 00:00:00     2</code></pre>
 </div>
 </div>
-<p>Checking combinations of waitlist ID and month identifies 12 combinations that each appear twice, involving three waitlist IDs. WL-0928 appears twice in all nine observed months, WL-1090 appears twice in July and August 2024, and WL-1435 appears twice in January 2025. These repetitions account for 12 excess records beyond one record per identified ID–month combination. Together, the 4,921 distinct identified combinations, 12 excess records, and eight records missing a waitlist ID account for all 4,941 records. These are repeated ID–month combinations, but the other fields must be compared before determining whether they are exact duplicates or records containing different information.</p>
-<p>Final Conclusions: FY25 appears to contain monthly observations, generally one record per waitlist ID per observed month, with some repeated ID–month combinations and missing IDs. Only nine months are represented; November 2024, December 2024, and May 2025 have no recorded observations. These absent months should be treated as missing data rather than evidence of an empty waitlist, and they limit conclusions about continuous waiting or movement throughout the fiscal year. For later summaries, distinct nonmissing waitlist IDs should be counted to describe identified people, and distinct IDs within each observed month should be counted to describe monthly waitlist size. Counting all rows would count the same people repeatedly across months and include within-month repetitions.</p>
+<p>Twelve ID–month combinations appear twice. WL-0928 repeats in all nine observed months, WL-1090 repeats in July and August 2024, and WL-1435 repeats in January 2025. These records need inspection to determine whether their other information is identical.</p>
+<p>The FY25 waitlist appears to contain monthly observations, generally one record per waitlist ID per observed month, rather than one row per person or waiting spell. This is supported by IDs appearing across multiple monthly snapshots, although some ID–month combinations occur twice. Only nine months are represented: November 2024, December 2024, and May 2025 have no recorded observations. These absent months should be treated as missing data, not as months with an empty waitlist. The dataset therefore cannot establish continuous waiting or separate waiting spells from these counts alone. For later summaries, distinct nonmissing waitlist IDs should be counted to describe identified people, while distinct IDs within each observed month should be counted to describe monthly waitlist size.</p>
+<p>Records Missing a Client ID?</p>
+<p>Missing Client IDs:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">is.na</span>(waitlist_25_records<span class="sc">$</span>client_id))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2020</code></pre>
+</div>
+</div>
+<p>Of the 4,941 nonempty FY25 records, 2,020 are missing a client ID. This is a count of records, not distinct people, because the same waitlisted person can appear in multiple months. Missing client IDs limit our ability to match these records to the clients dataset using that identifier. However, a missing client ID alone does not establish that someone never received service; the identifier may simply be unrecorded.</p>
+<p>Waitlist IDs and client IDs repeat across fiscal years?</p>
+<p>Waitlist IDs Shared Across Fiscal Years:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>fy25_waitlist_ids <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(waitlist_25_records<span class="sc">$</span>waitlist_id)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">intersect</span>(fy25_waitlist_ids, waitlist_22<span class="sc">$</span>waitlist_id))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 41</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">intersect</span>(fy25_waitlist_ids, waitlist_23<span class="sc">$</span>waitlist_id))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 186</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">intersect</span>(fy25_waitlist_ids, waitlist_24<span class="sc">$</span>waitlist_id))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 516</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">intersect</span>(fy25_waitlist_ids, waitlist_26<span class="sc">$</span>waitlist_id))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 647</code></pre>
+</div>
+</div>
+<p>Client IDs Shared Across Fiscal Years:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>fy25_client_ids <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(waitlist_25_records<span class="sc">$</span>client_id)</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">intersect</span>(fy25_client_ids, waitlist_22<span class="sc">$</span>client_id))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 32</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">intersect</span>(fy25_client_ids, waitlist_23<span class="sc">$</span>client_id))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 122</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">intersect</span>(fy25_client_ids, waitlist_24<span class="sc">$</span>client_id))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 307</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">intersect</span>(fy25_client_ids, waitlist_26<span class="sc">$</span>client_id))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 366</code></pre>
+</div>
+</div>
+<p>Comparing FY25 with the other fiscal years checks whether the yearly sheets contain overlapping populations. Shared IDs indicate that some individuals are represented in multiple years, assuming identifiers remain consistent. Therefore, adding each year’s distinct-person count would count some people more than once. However, appearing in multiple years does not establish continuous waiting: someone may have remained on the waitlist or left and later returned. The client-ID comparison also excludes people whose identifiers are missing, so it describes only the overlap visible among recorded IDs.</p>
+<p>Waitlist Client IDs in Clients Dataset?</p>
+<p>Client ID Matches:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>fy25_client_ids <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(waitlist_25_records<span class="sc">$</span>client_id)</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">unique</span>(fy25_client_ids))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 417</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">intersect</span>(fy25_client_ids, clients<span class="sc">$</span>client_id))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 417</code></pre>
+</div>
+</div>
+<p>Waitlist ID Matches:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>matched_waitlist_25 <span class="ot">&lt;-</span> waitlist_25_records <span class="sc">|&gt;</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>    <span class="sc">!</span><span class="fu">is.na</span>(client_id),</span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>    client_id <span class="sc">%in%</span> clients<span class="sc">$</span>client_id</span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a><span class="fu">n_distinct</span>(matched_waitlist_25<span class="sc">$</span>waitlist_id, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 417</code></pre>
+</div>
+</div>
+<p>All 417 distinct recorded FY25 client IDs appear in the clients dataset, and these matches are associated with [N] distinct waitlist IDs. This shows that records for these identified individuals can be linked across the two datasets. However, matching IDs alone does not establish that they moved from the FY25 waitlist into service during that fiscal year. Service dates and enrollment information would need to be checked to confirm when that transition occurred. Records missing a client ID cannot be linked using this field.</p>
+<p>Range of wl_month?</p>
+<p>Waitlist Month Coverage</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">range</span>(waitlist_25_records<span class="sc">$</span>wl_month)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "2024-07-01 UTC" "2025-06-01 UTC"</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sort</span>(<span class="fu">unique</span>(waitlist_25_records<span class="sc">$</span>wl_month))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "2024-07-01 UTC" "2024-08-01 UTC" "2024-09-01 UTC" "2024-10-01 UTC"
+[5] "2025-01-01 UTC" "2025-02-01 UTC" "2025-03-01 UTC" "2025-04-01 UTC"
+[9] "2025-06-01 UTC"</code></pre>
+</div>
+</div>
+<p>FY25 waitlist observations range from July 1, 2024 through June 1, 2025, with nine distinct monthly dates recorded. November 2024, December 2024, and May 2025 are absent. Although the observations span the beginning and final month of FY25, they do not provide complete monthly coverage. The missing months should be treated as unavailable observations rather than zero waitlist counts; their absence needs clarification from the project manager or client.</p>
+<p>Missing Values in Each Column?</p>
+<p>Missing Values by Column:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(waitlist_25_records))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>         waitlist_id            client_id                   fy 
+                   8                 2020                    0 
+            wl_month enrolled_while_on_wl     application_date 
+                   0                 4098                    5 
+                 dob                  age             under_60 
+                   3                    0                    2 
+          is_66_plus                 race                 city 
+                   0                    5                   11 
+             zipcode 
+                   3 </code></pre>
+</div>
+</div>
+<p>FY25 contains eight records missing a waitlist ID and 2,020 missing a client ID, while every nonempty record has a recorded observation month. Missing values in the remaining columns indicate where information is unavailable for particular analyses. These counts describe records rather than distinct people because individuals can appear in multiple months. A recorded value also does not guarantee accurate information, so this check identifies missingness rather than confirming data quality.</p>
+<p>ZIP codes invalid or outside Durham County?</p>
+<p>Zip Codes:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>waitlist_25_records <span class="sc">|&gt;</span></span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(zipcode, <span class="at">sort =</span> <span class="cn">TRUE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 16 × 2
+   zipcode     n
+   &lt;chr&gt;   &lt;int&gt;
+ 1 27707     974
+ 2 27704     939
+ 3 27703     878
+ 4 27701     704
+ 5 27713     571
+ 6 27705     502
+ 7 27712     230
+ 8 27503      45
+ 9 27572      36
+10 27517      25
+11 Durham     19
+12 27278       9
+13 27702       4
+14 &lt;NA&gt;        3
+15 Bahama      1
+16 Zipcode     1</code></pre>
+</div>
+</div>
+<p>Ages?</p>
+<p>Recorded Ages:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">range</span>(waitlist_25_records<span class="sc">$</span>age, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "#####" "Age"  </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>waitlist_25_records <span class="sc">|&gt;</span></span>
+<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(age <span class="sc">&lt;</span> <span class="dv">0</span> <span class="sc">|</span> age <span class="sc">&gt;</span> <span class="dv">110</span>) <span class="sc">|&gt;</span></span>
+<span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(waitlist_id, wl_month, dob, age)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4,934 × 4
+   waitlist_id wl_month            dob   age  
+   &lt;chr&gt;       &lt;dttm&gt;              &lt;chr&gt; &lt;chr&gt;
+ 1 WL-1344     2024-07-01 00:00:00 22630 62   
+ 2 WL-1350     2024-07-01 00:00:00 28114 47   
+ 3 WL-1351     2024-07-01 00:00:00 25352 55   
+ 4 WL-1251     2024-07-01 00:00:00 17527 76   
+ 5 WL-0727     2024-07-01 00:00:00 19902 72   
+ 6 WL-0413     2024-07-01 00:00:00 10185 98   
+ 7 WL-1019     2024-07-01 00:00:00 22353 62   
+ 8 WL-1284     2024-07-01 00:00:00 17812 75   
+ 9 WL-1192     2024-07-01 00:00:00 20140 71   
+10 WL-1325     2024-07-01 00:00:00 11351 93   
+# ℹ 4,924 more rows</code></pre>
+</div>
+</div>
+<p>Unique values of race, funding, meal type, and service-end reason?</p>
+<p>Race Categories</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="fu">unique</span>(waitlist_25_records<span class="sc">$</span>race)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> [1] "Cauc"              "AA"                "NA/Ala/AA"        
+ [4] "Refused to Answer" "Unknown"           NA                 
+ [7] "Unkn"              "AA/Cauc/Hisp"      "Hisp/Cauc"        
+[10] "Asian/Cauc"        "Other"             "Hisp"             
+[13] "AA/Hispanic"       "Hispanic"          "AA/Cauc"          
+[16] "Cau"               "AA/Hisp."          "Unknown Race"     
+[19] "NA/AA"             "N. Am/Cauc"        "NA/Alas./AA"      
+[22] "Asian"             "Nat. Amer."        "Refused"          
+[25] "Eyptian"           "Asian-American"    "NO"               
+[28] "FALSE"             "Race"              "Unknkown"         
+[31] "CAU"               "AA/H"              "Unk"              
+[34] "Native A/A"       </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a><span class="fu">unique</span>(clients<span class="sc">$</span>race)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> [1] "African American"                               
+ [2] "White"                                          
+ [3] "Hispanic"                                       
+ [4] "Unknown Race"                                   
+ [5] "Asian"                                          
+ [6] NA                                               
+ [7] "African American/Non-Hispanic"                  
+ [8] "African American &amp; White"                       
+ [9] "Other"                                          
+[10] "African American &amp; Hispanic"                    
+[11] "Refuse to Answer"                               
+[12] "Hispanic &amp; White"                               
+[13] "African American &amp; White/Hispanic"              
+[14] "Other Multi-Racial/Hispanic"                    
+[15] "Native American/Alaskan &amp; African American"     
+[16] "Native American/Alaskan &amp; White"                
+[17] "Native American/Alaskan &amp; African Amer/Hispanic"</code></pre>
+</div>
+</div>
+<p>Funding, Meal Type, and Service-End Categories:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="fu">unique</span>(clients<span class="sc">$</span>funding)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> [1] "DSS HCCBG"                             
+ [2] "DSS SSBG"                              
+ [3] "Weekend Meal Program"                  
+ [4] "DSS County Only Below 60 CM"           
+ [5] "CAPS"                                  
+ [6] "Private Pay"                           
+ [7] "DSS Non-HCCBG"                         
+ [8] "Unfunded Emergency Meals"              
+ [9] "Donor Funded_Long Term"                
+[10] "Commodity Supplemental Food Program"   
+[11] "Families First CRA"                    
+[12] "Donated Goods"                         
+[13] "Donated Ensure"                        
+[14] "Private Pay PACE"                      
+[15] "Private Pay SNAP"                      
+[16] "CAPS 7.47"                             
+[17] "DSS HDC5"                              
+[18] "MacKenzie Scott Donation"              
+[19] "Donor Funded_2 Weeks"                  
+[20] "DSS ARPA Funding"                      
+[21] "MOW NC_NC Care 360 Discharge Pilot"    
+[22] "APS"                                   
+[23] "Durham County Food Security Grant 2023"
+[24] "Client Signature"                      
+[25] "Brown"                                 
+[26] "Durham County Food Security Grant 2024"
+[27] "2025 Trinity Ave_WL Pantry"            
+[28] "Durham County Food Security Grant 2025"
+[29] "Pace"                                  
+[30] "Donor Funded"                          
+[31] "PEAS"                                  
+[32] "DSS PEAS"                              
+[33] "MOWA 2026"                             
+[34] NA                                      </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="fu">unique</span>(clients<span class="sc">$</span>meal_type)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> [1] "5 Frozen Meals"  "Weekend Meal"    "Hot Lunch"       "CSFP Box"       
+ [5] "Family 1st Box"  "Pet Food"        "Mask"            "Ensure"         
+ [9] "Glucerna"        "10 Frozen B D"   "5 FRZ BREAKFAST" "ClientSignature"
+[13] "7 Frozen Meals"  "Produce Box"     "2 Frozen Meals"  "Menu"           
+[17] "Shelf Stable"    NA               </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="fu">unique</span>(clients<span class="sc">$</span>service_end_reason)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> [1] "Moved/relocated"                                
+ [2] "Being provided"                                 
+ [3] "Meal plan change"                               
+ [4] "Deceased"                                       
+ [5] "Ineligible"                                     
+ [6] "Exceeded long hold"                             
+ [7] "Route Reconfiguration"                          
+ [8] "Service completed"                              
+ [9] "Illness"                                        
+[10] "ECAP Termination"                               
+[11] "Transfered to different funding stream"         
+[12] "Per DHS"                                        
+[13] "Moved to asstd living facility"                 
+[14] NA                                               
+[15] "Service Ended by Referrer"                      
+[16] "No longer needs help"                           
+[17] "Moved in with family"                           
+[18] "In hospital"                                    
+[19] "Condition improved"                             
+[20] "Not eating meals"                               
+[21] "Out of Compliance-Not Home"                     
+[22] "Self-termination"                               
+[23] "Doesnt like the food"                           
+[24] "Out of Compliance - Did not complete assessment"
+[25] "Careplan changes"                               
+[26] "End of life"                                    
+[27] "Rehab"                                          
+[28] "Authorization Ended"                            
+[29] "Out of town"                                    
+[30] "Financial burden"                               
+[31] "Out of Compliance-Outstanding Balance"          
+[32] "Services provided by other agency"              
+[33] "Services not needed"                            
+[34] "Work conflict"                                  
+[35] "Can not provide diet"                           
+[36] "Refused services"                               
+[37] "Other"                                          
+[38] "Unknown"                                        
+[39] "Vacation"                                       
+[40] "Schedule Conflict"                              
+[41] "Dissatisfied with service"                      
+[42] "Aged Out"                                       </code></pre>
+</div>
+</div>
+<p>Reviewing the recorded categories helps establish what information is available and whether labels are consistent across datasets. Race can be examined in both the FY25 waitlist and clients data, but any equivalent categories recorded differently should be standardized before comparison. Funding, meal type, and service-end reason are available in the clients dataset. The waitlist’s “enrolled while on WL” field contains additional descriptions, but it should not automatically be treated as equivalent to client funding. Service-end reasons also need interpretation because some may describe administrative changes rather than an actual departure from service.</p>
+<p>CLIENT DATA ANALYSIS:</p>
+<p>End dates before start dates?</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a>date_errors <span class="ot">&lt;-</span> clients <span class="sc">|&gt;</span></span>
+<span id="cb70-2"><a href="#cb70-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(service_end_date <span class="sc">&lt;</span> service_start_date) <span class="sc">|&gt;</span></span>
+<span id="cb70-3"><a href="#cb70-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
+<span id="cb70-4"><a href="#cb70-4" aria-hidden="true" tabindex="-1"></a>    client_id,</span>
+<span id="cb70-5"><a href="#cb70-5" aria-hidden="true" tabindex="-1"></a>    service_start_date,</span>
+<span id="cb70-6"><a href="#cb70-6" aria-hidden="true" tabindex="-1"></a>    service_end_date,</span>
+<span id="cb70-7"><a href="#cb70-7" aria-hidden="true" tabindex="-1"></a>    service_end_reason</span>
+<span id="cb70-8"><a href="#cb70-8" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb70-9"><a href="#cb70-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb70-10"><a href="#cb70-10" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(date_errors)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb72"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a>date_errors</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 0 × 4
+# ℹ 4 variables: client_id &lt;dbl&gt;, service_start_date &lt;dttm&gt;,
+#   service_end_date &lt;dttm&gt;, service_end_reason &lt;chr&gt;</code></pre>
+</div>
+</div>
+<p>No.</p>
+<p>Which ZIP Codes Have the Most Clients?</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a>clients_by_zip <span class="ot">&lt;-</span> clients <span class="sc">|&gt;</span></span>
+<span id="cb74-2"><a href="#cb74-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">zip =</span> <span class="fu">substr</span>(residential_zipcode, <span class="dv">1</span>, <span class="dv">5</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb74-3"><a href="#cb74-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(client_id, zip) <span class="sc">|&gt;</span></span>
+<span id="cb74-4"><a href="#cb74-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(zip, <span class="at">sort =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb74-5"><a href="#cb74-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb74-6"><a href="#cb74-6" aria-hidden="true" tabindex="-1"></a>clients_by_zip</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 25 × 2
+   zip       n
+   &lt;chr&gt; &lt;int&gt;
+ 1 27704   339
+ 2 27707   318
+ 3 27703   303
+ 4 27713   242
+ 5 27701   226
+ 6 27705   207
+ 7 27712   119
+ 8 27503    27
+ 9 27517    25
+10 27572    16
+# ℹ 15 more rows</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb76"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(clients_by_zip, <span class="fu">aes</span>(<span class="at">x =</span> zip, <span class="at">y =</span> n)) <span class="sc">+</span></span>
+<span id="cb76-2"><a href="#cb76-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb76-3"><a href="#cb76-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_flip</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="margaret_files/figure-html/clients-by-zip-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>ZIP code 27704 has the most clients (339), followed by 27707 (318) and 27703 (303).</p>
+<p>Which Funding Sources are Associated with the Most Clients?</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb77"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a>clients_by_funding <span class="ot">&lt;-</span> clients <span class="sc">|&gt;</span></span>
+<span id="cb77-2"><a href="#cb77-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(funding)) <span class="sc">|&gt;</span></span>
+<span id="cb77-3"><a href="#cb77-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(client_id, funding) <span class="sc">|&gt;</span></span>
+<span id="cb77-4"><a href="#cb77-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(funding, <span class="at">sort =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb77-5"><a href="#cb77-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb77-6"><a href="#cb77-6" aria-hidden="true" tabindex="-1"></a>clients_by_funding</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 33 × 2
+   funding                                n
+   &lt;chr&gt;                              &lt;int&gt;
+ 1 Private Pay                          459
+ 2 DSS HCCBG                            417
+ 3 DSS Non-HCCBG                        398
+ 4 MOW NC_NC Care 360 Discharge Pilot   319
+ 5 2025 Trinity Ave_WL Pantry           228
+ 6 Donated Goods                        220
+ 7 MOWA 2026                            134
+ 8 MacKenzie Scott Donation              91
+ 9 DSS ARPA Funding                      89
+10 DSS County Only Below 60 CM           70
+# ℹ 23 more rows</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb79"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">head</span>(clients_by_funding, <span class="dv">10</span>), <span class="fu">aes</span>(<span class="at">x =</span> funding, <span class="at">y =</span> n)) <span class="sc">+</span></span>
+<span id="cb79-2"><a href="#cb79-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb79-3"><a href="#cb79-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_flip</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="margaret_files/figure-html/clients-by-funding-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
 
 </main>
 <!-- /main column -->
