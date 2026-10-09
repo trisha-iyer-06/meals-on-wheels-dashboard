@@ -1,5 +1,6 @@
 ---
 title: "Trisha Work Doc"
+date: "October 2, 2026"
 format: html
 ---
 
@@ -10,6 +11,8 @@ library(tidyverse)
 library(janitor)
 library(sf)
 library(readxl)
+library(broom)
+library(knitr)
 ```
 
 ```{r} 
@@ -17,7 +20,10 @@ library(readxl)
 #| warning: false
 
 clients <- read_excel("Data/Duke Analysis_Clients 2022-2026.xlsx") |>
-  clean_names()
+  clean_names() |>
+  mutate(service_start_date = as.Date(service_start_date),
+         service_end_date = as.Date(service_end_date),
+         date_of_birth = as.Date(date_of_birth))
 
 waitlist_22 <- read_excel(
   "Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
@@ -53,13 +59,155 @@ waitlist_26 <- read_excel(
   sheet = 5
   ) |>
   clean_names() |>
-  rename(is_66_plus = x66_or_over)
+  rename(is_66_plus = x66_or_over) |>
+  mutate(wl_month = as.Date(wl_month),
+         application_date = as.Date(application_date),
+         dob = as.Date(dob))
 
 glimpse(clients)
 glimpse(waitlist_22)
 glimpse(waitlist_23)
 ```
 
-Actual project planning: 
+Waitlist 2026 analysis
+
+Is each table one row per person or month? (n_distinct vs nrow)
+
+For clients, each row is a distinct program the client was in for a period of time (indicated by `service_start_date` and `service_end_date`), distinguished by the type of meal provided, the funding source for that program, and reason the service ended if applicable. Time range: start dates span from October 2011 to present (September 2026).
+
+For waitlist, each row is a distinct instance of an individual being on the Meals on Wheels waitlist for a given month. Time range: July 2025 to June 2026 (which is the fiscal year for MOW).
+```{r}
+#| label: understand-rows
+
+clients |>
+  count(client_id, funding, meal_type, 
+        service_start_date, 
+        service_end_date,
+        service_end_reason) |>
+  arrange(desc(n))
+
+summary(clients$service_start_date)
+
+
+waitlist_26 |>
+  #group_by(waitlist_id) |>
+  count(waitlist_id, wl_month) |>
+  arrange(desc(n))
+
+waitlist_26 |>
+  filter(waitlist_id == "WL-0928")
+
+#time range
+summary(waitlist_26$wl_month)
+```
+
+What share of client_id is missing? For waitlists - by FY?
+
+Client ID NAs: none
+
+Waitlist ID NAs: 10 rows out of 6,330.
+```{r}
+#| label: missing-data
+
+
+clients |>
+  filter(is.na(client_id))
+
+waitlist_26 |>
+  filter(is.na(waitlist_id))
+```
+
+Do waitlist_id and client_id repeat across FYs?
+
+Presumably for `waitlist_id` yes because people can be on the waitlist for multiple years.
+```{r}
+#| label: repeats
+
+waitlist_26
+```
+
+What share of waitlist client_ids appear in clients? + number of waitlists who crossed over?
+
+The thing is this number is inflated because there are instances of someone ending a service (like moving away for instance - client ID 18) but then appearing on the waitlist afterward in a bid to resume service (e.g., client 18 might have moved back to Durham?).
+```{r}
+#| label: share-26-ids-crossover
+
+cross_waitlist26_ids <- waitlist_26 |> distinct(client_id) |> pull()
+
+total_wls <- nrow(waitlist_26 |> distinct(waitlist_id))
+enrolled_wls <- length(cross_waitlist26_ids)
+
+enrolled_wls/total_wls
+
+clients |>
+  filter(client_id %in% cross_waitlist26_ids)
+
+#we see some cases 
+distinct(client_id)
+```
+
+What is the missing # per column?
+
+```{r}
+#| label: missing-number
+
+colSums(is.na(clients)) |> tidy()
+
+colSums(is.na(waitlist_26)) |> tidy()
+```
+
+Are any zips invalid or outside Durham County? 
+
+For clients, several more ZIP codes - I think these are all counties that contain a little bit of Durham, like Hillsborough County see below. https://gemini.google.com/app/673c97eadef01e67?dest=create
+
+For waitlists, Mainly just 27278 which is not listed as an official Durham County ZIP code according to Zillow but apparently does include part of Durham - represents city of Hillsborough according to this website: https://www.zip-codes.com/zip-code/27278/zip-code-27278.asp
+
+Durham ZIP code from Zillow lol: https://www.zillow.com/browse/homes/nc/durham-county/
+```{r}
+#| label: investigate-zip-codes
+
+durham_zips <- c(27703, 27713, 27705, 27707, 27613, 27560, 27704, 27517, 
+                 27701, 27712, 27572, 27503, 27710, 27708, 27709, 27711,
+                 27702, 27706, 27717, 27715, 27722)
+
+durham_zip_pattern <- paste(durham_zips, collapse = "|")
+
+clients |> 
+  filter(!is.na(residential_zipcode) & !str_detect(residential_zipcode, 
+                                                   durham_zip_pattern)) |>
+  mutate(residential_zipcode = str_remove(residential_zipcode, "-[0-9]*")) |>
+  distinct(residential_zipcode)
+  
+
+waitlist_26 |> 
+  filter(!is.na(zipcode) & zipcode %in% durham_zips == FALSE)
+```
+
+
+Are ages implausible, and does is_66_plus match dob?
+
+```{r}
+#| label: age
+
+today <- as.Date("2026-10-01")
+
+clients |>
+  mutate(manual_is_66_plus = (today - date_of_birth))
+```
+
+
+
+What are the unique levels of race, funding, meal_type and end reason?
+
+
+Are there end dates before start dates? 
+
+
+
+How do we join all of the waitlist sheets together -> what makes most sense/is tidy?
+Workarounds for missing columns?
+
+If columns are all the same and rows are constructed the same way for every waitlist sheet (one month on the waitlist for one individual) we could do a simple rowbind. Need a workaround for the FY 2023 missing columns.
+
 
 
