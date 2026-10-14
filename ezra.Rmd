@@ -103,6 +103,16 @@ waitlist_23|>
   arrange(desc(n))
 ```
 
+```{r}
+waitlist_23|>
+  filter(waitlist_id == "WL-0152")
+
+clients |>
+  filter(client_id == "4163")
+
+
+```
+
 ---------- CLIENT DATA ---------------
 
 ```{r}
