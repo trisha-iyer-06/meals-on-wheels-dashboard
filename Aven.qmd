@@ -5,6 +5,8 @@ library(tidyverse)
 library(janitor)
 library(sf)
 library(readxl)
+library(dplyr)
+library(lubridate)
 ```
 
 ```{r}
@@ -24,7 +26,18 @@ waitlist_22 <- read_excel(
   sheet = 1
   ) |>
   clean_names() |>
-  rename(is_66_plus = x66_or_over)
+  rename(is_66_plus = x66_or_over) |>
+  mutate(
+    num = suppressWarnings(as.numeric(wl_month)),
+    wl_month = case_when(
+      !is.na(num) ~ as.Date(num, origin = "1899-12-30"),
+      TRUE ~ my(sub("Sept","Sep",wl_month))
+    )
+  )
+
+  # mutate(wl_month = as.Date(as.numeric(wl_month), origin = "1989-12-30"),
+        # application_date = as.Date(application_date),
+        # dob = as.Date(dob))
 
 waitlist_23 <- read_excel(
   "Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
@@ -146,11 +159,7 @@ Claude said that these dates seem to correlate to excel date serial numbers.
 waitlist_22 |>
   distinct(wl_month)
 
-waitlist_22 |>
-  filter(wl_month == 46224)
 
-waitlist_22 |>
-  filter(wl_month == 44470)
 
 ```
 
