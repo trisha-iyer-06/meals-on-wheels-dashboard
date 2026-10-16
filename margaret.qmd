@@ -60,8 +60,6 @@ glimpse(waitlist_22)
 glimpse(waitlist_23)
 ```
 
-\pagebreak
-
 WAITLIST DATA ANALYSIS:
 
 What Does Each Waitlist Row Represent?
