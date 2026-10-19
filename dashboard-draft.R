@@ -1,135 +1,171 @@
-#combining
+# everything marked PLACEHOLDER is fake data/text that should be replaced
+
 library(shiny)
 library(bslib)
-library(tidyRSS)
 library(tidyverse)
 library(janitor)
-library(fredr)
 library(plotly)
 library(shinythemes)
 library(readxl)
 library(scales)
+library(DT)
+library(sf)
+#library(leaflet) #for if we want to make maps interactive later
 
-sector_queries <- list(
-  "All" = "US economy sectors",
-  "Technology" = "technology sector",
-  "Healthcare" = "healthcare sector",
-  "Financials" = "financial services sector",
-  "Consumer Staples" = "consumer staples sector",
-  "Energy" = "energy sector",
-  "Industrials" = "industrials sector",
-  "Materials" = "basic materials sector",
-  "Real Estate" = "real estate sector",
-  "Utilities" = "utilities sector"
-)
+# Data import -----
+# Load in data that is already cleaned/wrangled with EDA code in other files 
+# save these from the EDA scripts with saveRDS(), then read them in here, e.g.
+# ex. numbers_df <- readRDS("data/numbers_by_month.rds")
 
-sector_etfs <- list(
-  "Technology" = "XLK",
-  "Healthcare" = "XLV",
-  "Financials" = "XLF",
-  "Consumer Staples" = "XLP",
-  "Energy" = "XLE",
-  "Industrials" = "XLI",
-  "Materials" = "XLB",
-  "Real Estate" = "XLRE",
-  "Utilities" = "XLU"
-)
-
-
-fredr_set_key("c3aeed7e14895e43a1ded08b12b46c28")
-
-htmlFrame <- function(path, height = "800px") {
-  content <- paste(readLines(path, warn = FALSE), collapse = "\n")
-  tags$iframe(
-    srcdoc = content,
-    style = paste0("width:100%; height:", height, "; border:none;"),
-    sandbox = "allow-same-origin allow-scripts"
-  )
+# Define any functions you'll need to use upfront
+# ex. hide any group smaller than 10 people
+suppress_small <- function(n, k = 10) {
+  ifelse(n < k, NA, n)
 }
+
+# a blank plotly for copy/pasting
+placeholder_plot <- function(msg) {
+  plotly_empty() |>
+    layout(title = msg)
+}
+
+# Read in data frames here
+
+# for real maps with sf:
+# zcta_shapes <- tidycensus::get_acs(geography = "zcta", variables = "B01001_001", geometry = TRUE)
+# geo_sf <- zcta_shapes |> left_join(geo_df, by = c("GEOID" = "zip"))
+# save the joined/simplified sf object with saveRDS() so the app loads it instead of downloading each time
+
+# UI -----
 
 ui <- fluidPage(
   theme = shinytheme("cerulean"),
   navset_tab(
+    
+    # Tab 1: GEOGRAPHY
     nav_panel(
-      "title of the tab", 
-      tags$h2("title at the top of the page"), # an HTML header, can change to h3 for different size etc.
+      "Geography",
+      tags$h2("Where we serve"), # an HTML header, can change to h3 for different size etc.
       fluidRow(
         column(
           4,
           selectInput(
-            "overview_period",
-            label = "Performance Timeframe",
-            choices = c(
-              "5 Days" = "5D",
-              "1 Month" = "1M",
-              "6 Months" = "6M",
-              "1 Year" = "1Y"
-            ),
-            selected = "5D"
+            "geo_layer",
+            label = "Map Layer",
+            choices = c("Clients" = "clients", "Waitlist" = "waitlist"),
+            selected = "clients"
           )
         ),
-        column(8, htmlOutput("newsFeed"))
+        column(8, tags$p("PLACEHOLDER: one sentence on what this map shows."))
       ),
       fluidRow(
-        column(6, DT::dataTableOutput("overview_select")),
-        column(6, plotlyOutput("overview_select_plot", height = "300px"))
-      ),
+        column(8, plotlyOutput("geo_plot", height = "400px")),
+        column(
+          4,
+          tags$h4("Notes"),
+          tags$p("PLACEHOLDER: caveats (ZIP-level only, margins of error on population estimates, etc.)")
+        )
+      )
+    ),
+    
+    # Tab 2: MOBILITY
+    nav_panel(
+      "Mobility",
+      tags$h2("Moving through the waitlist"),
       fluidRow(
         column(
-          9,
+          4,
+          selectInput(
+            "mob_group",
+            label = "Compare by",
+            choices = c("Age group", "Race", "Fiscal year"),
+            selected = "Age group"
+          )
+        ),
+        column(8, tags$p("PLACEHOLDER: one sentence on what these charts show."))
+      ),
+      fluidRow(
+        column(6, plotlyOutput("mob_time_plot", height = "300px")),
+        column(6, plotlyOutput("mob_transitions_plot", height = "300px"))
+      )
+    ),
+    ``
+    # Tab 3: NUMBERS OF CLIENTS & DEMOGRAPHICS SERVED
+    nav_panel(
+      "Clients & Demographics",
+      tags$h2("Who we serve"),
+      fluidRow(
+        column(
+          12,
           tabsetPanel(
             tabPanel(
-              "PCE",
-              plotlyOutput("pce_plot", height = "300px"),
+              "Numbers of Clients",
+              plotlyOutput("numbers_plot", height = "300px"),
+              tableOutput("numbers_table")
+            ),
+            tabPanel(
+              "Demographics Served",
+              plotlyOutput("demo_plot", height = "300px"),
               tags$div(
                 style = "display: flex; justify-content: center; margin-top: 15px;",
                 radioButtons(
-                  "pce_type",
+                  "demo_pop",
                   label = NULL,
-                  choices = c("Inflation Rate", "Index Value"),
-                  selected = "Inflation Rate",
+                  choices = c("Clients", "Waitlist"),
+                  selected = "Clients",
                   inline = TRUE
                 )
               )
-            ),
-            tabPanel("GDP", plotlyOutput("gdp_plot", height = "300px"))
-          )
-        ),
-        column(
-          3,
-          tags$h4("Exchange Rates"),
-          tags$p("How much $1 USD could buy in each currency"),
-          tableOutput("exchangerates"),
-          tags$p("Exchange rates are from 1 day ago."),
-          tags$p(
-            "Sourcing Note: Data on this page is sourced from the Federal Reserve Bank of St. Louis (FRED) and Yahoo Finance"
+            )
           )
         )
       )
     ),
     
+    # Tab 4: FUNDING SOURCES
     nav_panel(
-      "Write Up",
-      tags$h2("Proposal and Write Up"),
+      "Funding Sources",
+      tags$h2("How services are funded"),
       fluidRow(
         column(
-          12,
-          tabsetPanel(
-            tabPanel("Proposal", htmlFrame("proposal.html")),
-            tabPanel("Write Up", htmlFrame("index.html"))
+          4,
+          selectInput(
+            "funding_fy",
+            label = "Fiscal Year",
+            choices = c("FY22", "FY23", "FY24", "FY25", "FY26"),
+            selected = "FY26"
           )
-        )
+        ),
+        column(8, tags$p("PLACEHOLDER: one sentence on the funding mix."))
+      ),
+      fluidRow(
+        column(6, DT::dataTableOutput("funding_table")),
+        column(6, plotlyOutput("funding_plot", height = "300px"))
       )
     ),
+    
+    #Tab 5: FINAL RECOMMENDATIONS
     nav_panel(
-      "About/References",
-      tags$h2("About the Creators and References"),
+      "Recommendations",
+      tags$h2("Final Recommendations"),
+      tags$p("PLACEHOLDER: short intro on how the recommendations connect to the findings."),
       fluidRow(
         column(
           12,
-          tabsetPanel(
-            tabPanel("About", htmlFrame("about.html")),
-            tabPanel("References", htmlFrame("data/README.html"))
+          tags$h4("Recommendation 1"),
+          tags$p(tags$b("Finding: "), "PLACEHOLDER"),
+          tags$p(tags$b("Evidence: "), "PLACEHOLDER (which tab/chart, and how strong the evidence is)"),
+          tags$p(tags$b("Recommendation: "), "PLACEHOLDER"),
+          tags$hr(),
+          tags$h4("Recommendation 2"),
+          tags$p(tags$b("Finding: "), "PLACEHOLDER"),
+          tags$p(tags$b("Evidence: "), "PLACEHOLDER"),
+          tags$p(tags$b("Recommendation: "), "PLACEHOLDER"),
+          tags$hr(),
+          tags$h4("Suggested data to collect in the future"),
+          tags$ul(
+            tags$li("PLACEHOLDER"),
+            tags$li("PLACEHOLDER")
           )
         )
       )
@@ -137,169 +173,116 @@ ui <- fluidPage(
   )
 )
 
+# Server------
+
 server <- function(input, output, session) {
   
-  #Define any functions you'll need to use upfront
-  ##...
-  
-  #Access a data frame interactively
-  ##helpful for filtering/sorting by a user selection e.g. waitlist/client radio buttons 
-  
-  sp_df <- reactive({
-    data.frame(GSPC) |>
-      clean_names() |>
-      tibble::rownames_to_column(var = "date") |>
-      mutate(date = as.Date(date)) |>
-      filter(date >= timeframe_start(input$overview_period)) |> #why we need the reactive element
-      rename_with(~ stringr::str_remove(.x, "[a-z]+_")) |>
-      mutate(
-        label_text = paste0(
-          "Date: ",
-          date,
-          "<br>Closing Price: $",
-          round(close, 2)
-        )
-      ) |>
-      mutate(df = "S&P 500", value_type = "stock")
+  # Access a data frame interactively
+  # helpful for filtering/sorting by a user selection e.g. waitlist/client radio buttons
+  # call it like a function, like demo_filtered(), everywhere you use it
+  demo_filtered <- reactive({
+    demo_df |> filter(group_type == input$demo_pop) #why we need the reactive element
   })
   
-  output$about_page <- renderUI({
-    # Render qmd and return as HTML
-    HTML(knitr::knit_child("about.qmd", quiet = TRUE))
+  funding_filtered <- reactive({
+    funding_df |>
+      filter(fy == input$funding_fy) |>
+      select(`Funding Group` = funding_group, `People` = n)
   })
   
-  #Access data as dataframes
-  ##e.g. clean_df <- read_excel(...) |> cleaning pipeline
+  ## Geography----------------
+  
+  #Make a map (placeholder until the sf object is ready)
+  ##swap in geo_sf and geom_sf() once the ZIP shapes are joined; input$geo_layer picks which data to show
+  output$geo_plot <- renderPlotly({
+    placeholder_plot("PLACEHOLDER: map of clients per 1,000 adults 60+ by ZIP")
+  })
+  
+  ##Mobility----------------
+  
+  output$mob_time_plot <- renderPlotly({
+    placeholder_plot("PLACEHOLDER: time to enrollment, by the group chosen above")
+  })
+  
+  output$mob_transitions_plot <- renderPlotly({
+    placeholder_plot("PLACEHOLDER: number of moves on/off the waitlist per person")
+  })
+  
+  ##Clients of Numbers----------------
   
   #Make a plot you can hover over
-  output$pce_plot <- renderPlotly({
-    
-    #set a default selection
-    if (input$pce_type == "Inflation Rate") {
-      type_selected <- "rate"
-    } else {
-      type_selected <- "absolute"
-    }
-    
-    pce_df_plot <- pce_df |> filter(value_type == type_selected)
-    
+  ##PLOTLY EXAMPLE 1: line chart
+  ##the text shown on hover is the label_text column (built when the data was made, can also mutate it here)
+  output$numbers_plot <- renderPlotly({
     ggplotly(
       ggplot(
-        pce_df_plot,
+        numbers_df,
         aes(
-          x = x,
-          y = y,
+          x = date,
+          y = active_clients,
           label = label_text #column in df or can mutate
         )
       ) +
         geom_line(color = "#012169") +
         theme_minimal() +
-        labs(...),
+        labs(
+          x = "Month",
+          y = "Active clients",
+          title = "Active Clients by Month",
+          caption = "Source: PLACEHOLDER"
+        ),
       tooltip = c("label")
     ) |>
-      style(hovertemplate = paste0(df$label_text, "<extra></extra>"))
+      style(hovertemplate = paste0(numbers_df$label_text, "<extra></extra>"))
   })
   
-  output$gdp_plot <- renderPlotly({
+  output$numbers_table <- renderTable({
+    #make df or call one
+    
+    #code to make table e.g.
+    numbers_df |>
+      slice_max(date, n = 1) |>
+      mutate(Month = format(date, "%b %Y")) |>
+      select(Month, `Active Clients` = active_clients)
+  })
+  
+  ##Demographics----------------
+  
+  ##PLOTLY EXAMPLE 2: bar chart that changes with the radio buttons
+  ##R may print "Ignoring unknown aesthetics: label", that's fine, plotly still uses it for the hover text
+  output$demo_plot <- renderPlotly({
     ggplotly(
       ggplot(
-        gdp_df,
+        demo_filtered(),
         aes(
-          x = date,
-          y = value,
+          x = age_group,
+          y = n,
           label = label_text
         )
       ) +
-        geom_line(color = "#012169") +
+        geom_col(fill = "#012169") +
         theme_minimal() +
-        labs(...),
+        labs(
+          x = "Age Group",
+          y = "People",
+          title = paste("Age Groups:", input$demo_pop),
+          caption = "Groups under 10 people are hidden. Source: PLACEHOLDER"
+        ),
       tooltip = c("label")
-    ) |>
-      style(hovertemplate = paste0(df$label_text, "<extra></extra>"))
+    )
   })
   
-  #make dataframe of today's overview stats
+  #Funding Sources----------------
   
-  agg_df <- reactive({
-    bind_rows(
-      dow_df(),
-      sp_df(),
-      nasdaq_df(),
-      nikkei_df(),
-      pce_df |> filter(value_type == "rate"),
-      gdp_df
-    ) |>
-      mutate(value = ifelse(is.na(value), close, value))
-  })
-  
-  agg_df_sum <- reactive({
-    agg_df() |>
-      drop_na(value) |>
-      slice_max(date, by = df) |>
-      select(df, date, value) |>
-      mutate(value = round(value, 2)) |>
-      mutate(
-        value = ifelse(
-          df == "PCE Inflation",
-          paste0(value, "%"),
-          paste0("$", value)
-        )
-      ) |>
-      rename(Metric = df, Date = date, `Today's Value` = value)
-  })
-  
-  output$overview_select <- DT::renderDT(
-    agg_df_sum(),
+  #Make an interactive table
+  output$funding_table <- DT::renderDT(
+    funding_filtered(),
     server = TRUE,
     selection = "single"
   )
   
-  output$overview_select_plot <- renderPlotly({
-    selected <- "Dow"
-    
-    if (length(input$overview_select_rows_selected) > 0) {
-      selected_row <- input$overview_select_rows_selected
-      selected <- agg_df_sum()$Metric[selected_row]
-    }
-    
-    if (selected %in% c("GDP", "PCE Inflation")) {
-      title_text <- "Current Rate"
-    } else {
-      title_text <- "Closing Price"
-    }
-    
-    ggplotly(
-      ggplot(
-        agg_df() |> filter(df == selected),
-        aes(
-          x = date,
-          y = value,
-          label = label_text
-        )
-      ) +
-        geom_line(color = "#012169") +
-        theme_minimal() +
-        labs(
-          x = "Date",
-          y = title_text,
-          title = paste(
-            title_text,
-            "of",
-            selected,
-            "Over the Selected Time Period"
-          ),
-          caption = "Source: St. Louis Federal Reserve Bank & FRED"
-        ),
-      tooltip = c("label")
-    ) |>
-      style(hovertemplate = paste0(agg_df()$label_text, "<extra></extra>"))
-  })
-  
-  output$anothertable <- renderTable({
-    #make df or call one
-    
-    #code to make table e.g.
-    # df name (to display)
+  output$funding_plot <- renderPlotly({
+    placeholder_plot("PLACEHOLDER: funding mix over time / end reasons by funding")
   })
 }
 
