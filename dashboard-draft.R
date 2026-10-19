@@ -89,7 +89,7 @@ ui <- fluidPage(
         column(6, plotlyOutput("mob_transitions_plot", height = "300px"))
       )
     ),
-    ``
+    
     # Tab 3: NUMBERS OF CLIENTS & DEMOGRAPHICS SERVED
     nav_panel(
       "Clients & Demographics",
@@ -168,6 +168,22 @@ ui <- fluidPage(
             tags$li("PLACEHOLDER")
           )
         )
+      )
+    ),
+    
+    #Tab 6: ABOUT
+    nav_panel(
+      "About/References",
+      tags$h2("About the Creators and References"),
+      fluidRow(
+        # example of using html files for write-ups
+        # column(
+        #   12,
+        #   tabsetPanel(
+        #     tabPanel("About", htmlFrame("about.html")),
+        #     tabPanel("References", htmlFrame("data/README.html"))
+        #   )
+        # )
       )
     )
   )
