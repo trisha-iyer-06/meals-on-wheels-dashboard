@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
-✔ dplyr     1.1.4     ✔ readr     2.1.5
+✔ dplyr     1.2.1     ✔ readr     2.1.5
 ✔ forcats   1.0.0     ✔ stringr   1.5.1
 ✔ ggplot2   3.5.1     ✔ tibble    3.2.1
 ✔ lubridate 1.9.3     ✔ tidyr     1.3.1
@@ -107,7 +107,9 @@ The following objects are masked from 'package:stats':
 <div class="cell-output cell-output-stderr">
 <pre><code>Linking to GEOS 3.10.2, GDAL 3.4.1, PROJ 8.2.1; sf_use_s2() is TRUE</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readxl)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readxl)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lubridate)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
@@ -123,38 +125,49 @@ The following objects are masked from 'package:stats':
 <span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">sheet =</span> <span class="dv">1</span></span>
 <span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
 <span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>() <span class="sc">|&gt;</span></span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">is_66_plus =</span> x66_or_over)</span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>waitlist_23 <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(</span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx"</span>,</span>
-<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">sheet =</span> <span class="dv">2</span></span>
-<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>() <span class="sc">|&gt;</span></span>
-<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span><span class="fu">c</span>(x5, x6, x10, x11)) <span class="sc">|&gt;</span></span>
-<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">is_66_plus =</span> x66_or_over)</span>
-<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>waitlist_24 <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(</span>
-<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx"</span>,</span>
-<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>  <span class="at">sheet =</span> <span class="dv">3</span></span>
-<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>() <span class="sc">|&gt;</span></span>
-<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">is_66_plus =</span> x66_or_over)</span>
-<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>waitlist_25 <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(</span>
-<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx"</span>,</span>
-<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>  <span class="at">sheet =</span> <span class="dv">4</span></span>
-<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>() <span class="sc">|&gt;</span></span>
-<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">is_66_plus =</span> x66_or_over)</span>
-<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>waitlist_26 <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(</span>
-<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx"</span>,</span>
-<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a>  <span class="at">sheet =</span> <span class="dv">5</span></span>
-<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>() <span class="sc">|&gt;</span></span>
-<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">is_66_plus =</span> x66_or_over)</span>
-<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(clients)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">is_66_plus =</span> x66_or_over) <span class="sc">|&gt;</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">num =</span> <span class="fu">suppressWarnings</span>(<span class="fu">as.numeric</span>(wl_month)),</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">wl_month =</span> <span class="fu">case_when</span>(</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>      <span class="sc">!</span><span class="fu">is.na</span>(num) <span class="sc">~</span> <span class="fu">as.Date</span>(num, <span class="at">origin =</span> <span class="st">"1899-12-30"</span>),</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="fu">my</span>(<span class="fu">sub</span>(<span class="st">"Sept"</span>,<span class="st">"Sep"</span>,wl_month))</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>  <span class="co"># mutate(wl_month = as.Date(as.numeric(wl_month), origin = "1989-12-30"),</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>        <span class="co"># application_date = as.Date(application_date),</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>        <span class="co"># dob = as.Date(dob))</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>waitlist_23 <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx"</span>,</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>  <span class="at">sheet =</span> <span class="dv">2</span></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>() <span class="sc">|&gt;</span></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span><span class="fu">c</span>(x5, x6, x10, x11)) <span class="sc">|&gt;</span></span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">is_66_plus =</span> x66_or_over)</span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>waitlist_24 <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(</span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx"</span>,</span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>  <span class="at">sheet =</span> <span class="dv">3</span></span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>() <span class="sc">|&gt;</span></span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">is_66_plus =</span> x66_or_over)</span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a>waitlist_25 <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(</span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx"</span>,</span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a>  <span class="at">sheet =</span> <span class="dv">4</span></span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>() <span class="sc">|&gt;</span></span>
+<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">is_66_plus =</span> x66_or_over)</span>
+<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a>waitlist_26 <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(</span>
+<span id="cb8-50"><a href="#cb8-50" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx"</span>,</span>
+<span id="cb8-51"><a href="#cb8-51" aria-hidden="true" tabindex="-1"></a>  <span class="at">sheet =</span> <span class="dv">5</span></span>
+<span id="cb8-52"><a href="#cb8-52" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb8-53"><a href="#cb8-53" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>() <span class="sc">|&gt;</span></span>
+<span id="cb8-54"><a href="#cb8-54" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">is_66_plus =</span> x66_or_over)</span>
+<span id="cb8-55"><a href="#cb8-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-56"><a href="#cb8-56" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(clients)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 4,565
 Columns: 14
@@ -176,11 +189,11 @@ $ veteran_y_n_or_u                       &lt;chr&gt; "N", "N", "N", "N", "N", "N
 <div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(waitlist_22)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 2,641
-Columns: 13
+Columns: 14
 $ waitlist_id          &lt;chr&gt; "WL-0001", "WL-0002", "WL-0003", "WL-0004", "WL-0…
 $ client_id            &lt;dbl&gt; 1990, NA, NA, NA, NA, NA, NA, 4797, NA, NA, 4731,…
 $ fy                   &lt;chr&gt; "FY22", "FY22", "FY22", "FY22", "FY22", "FY22", "…
-$ wl_month             &lt;chr&gt; "46224", "46224", "46224", "46224", "46224", "462…
+$ wl_month             &lt;date&gt; 2026-07-21, 2026-07-21, 2026-07-21, 2026-07-21, …
 $ enrolled_while_on_wl &lt;chr&gt; "Enrolled in CARES", NA, NA, NA, "Enrolled in CAR…
 $ application_date     &lt;chr&gt; "44180", "44348", "44363", "44285", "44162", "442…
 $ dob                  &lt;dttm&gt; 1932-12-14, 1997-07-23, 1945-02-21, 1955-11-24, …
@@ -189,7 +202,8 @@ $ under_60             &lt;chr&gt; "N", "Y", "N", "N", "N", "Y", "Y", "N", "N", 
 $ is_66_plus           &lt;chr&gt; "Y", "N", "Y", "Y", "Y", "N", "N", "Y", "Y", "Y",…
 $ race                 &lt;chr&gt; "Cauc", "AA", "Cauc", "Black", "AA", "AA", NA, "C…
 $ city                 &lt;chr&gt; "Durham", "Durham", "Durham", "Durham", "Durham",…
-$ zipcode              &lt;dbl&gt; 27703, 27707, 27712, 27703, 27713, 27703, 27703, …</code></pre>
+$ zipcode              &lt;dbl&gt; 27703, 27707, 27712, 27703, 27713, 27703, 27703, …
+$ num                  &lt;dbl&gt; 46224, 46224, 46224, 46224, 46224, 46224, 46224, …</code></pre>
 </div>
 <div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(waitlist_23)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -243,21 +257,21 @@ $ zipcode     &lt;dbl&gt; 27707, 27712, 27701, 27703, 27704, 27701, 27707, 27704
 <div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>waitlist_22 <span class="sc">|&gt;</span></span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(waitlist_id <span class="sc">==</span> <span class="st">"WL-0001"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 10 × 13
-   waitlist_id client_id fy    wl_month  enrolled_while_on_wl application_date
-   &lt;chr&gt;           &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt;     &lt;chr&gt;                &lt;chr&gt;           
- 1 WL-0001          1990 FY22  46224     Enrolled in CARES    44180           
- 2 WL-0001          1990 FY22  44409     Enrolled in CARES    44180           
- 3 WL-0001          1990 FY22  Sept-2021 Enrolled in CARES    44180           
- 4 WL-0001          1990 FY22  44470     Enrolled in HDC5     44180           
- 5 WL-0001          1990 FY22  44531     Enrolled in HDC5     44180           
- 6 WL-0001          1990 FY22  44562     Enrolled in HDC5     44180           
- 7 WL-0001          1990 FY22  44621     Enrolled in HDC5     44180           
- 8 WL-0001          1990 FY22  44664     Enrolled in HDC5     44180           
- 9 WL-0001          1990 FY22  44682     Enrolled in HDC5     44180           
-10 WL-0001          1990 FY22  44713     Enrolled in HDC5     44180           
-# ℹ 7 more variables: dob &lt;dttm&gt;, age &lt;dbl&gt;, under_60 &lt;chr&gt;, is_66_plus &lt;chr&gt;,
-#   race &lt;chr&gt;, city &lt;chr&gt;, zipcode &lt;dbl&gt;</code></pre>
+<pre><code># A tibble: 10 × 14
+   waitlist_id client_id fy    wl_month   enrolled_while_on_wl application_date
+   &lt;chr&gt;           &lt;dbl&gt; &lt;chr&gt; &lt;date&gt;     &lt;chr&gt;                &lt;chr&gt;           
+ 1 WL-0001          1990 FY22  2026-07-21 Enrolled in CARES    44180           
+ 2 WL-0001          1990 FY22  2021-08-01 Enrolled in CARES    44180           
+ 3 WL-0001          1990 FY22  2021-09-01 Enrolled in CARES    44180           
+ 4 WL-0001          1990 FY22  2021-10-01 Enrolled in HDC5     44180           
+ 5 WL-0001          1990 FY22  2021-12-01 Enrolled in HDC5     44180           
+ 6 WL-0001          1990 FY22  2022-01-01 Enrolled in HDC5     44180           
+ 7 WL-0001          1990 FY22  2022-03-01 Enrolled in HDC5     44180           
+ 8 WL-0001          1990 FY22  2022-04-13 Enrolled in HDC5     44180           
+ 9 WL-0001          1990 FY22  2022-05-01 Enrolled in HDC5     44180           
+10 WL-0001          1990 FY22  2022-06-01 Enrolled in HDC5     44180           
+# ℹ 8 more variables: dob &lt;dttm&gt;, age &lt;dbl&gt;, under_60 &lt;chr&gt;, is_66_plus &lt;chr&gt;,
+#   race &lt;chr&gt;, city &lt;chr&gt;, zipcode &lt;dbl&gt;, num &lt;dbl&gt;</code></pre>
 </div>
 </div>
 <p>No client is missing a waitlist id but many are missing client_id. If they are not given a client_id does that mean they never came off the waitlist. People are the same across waitlist years – does that signal that they stayed on the waitlist?</p>
@@ -265,41 +279,41 @@ $ zipcode     &lt;dbl&gt; 27707, 27712, 27701, 27703, 27704, 27701, 27707, 27704
 <div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>waitlist_22 <span class="sc">|&gt;</span></span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">is.na</span>(client_id))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 1,402 × 13
-   waitlist_id client_id fy    wl_month enrolled_while_on_wl  application_date
-   &lt;chr&gt;           &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt;    &lt;chr&gt;                 &lt;chr&gt;           
- 1 WL-0002            NA FY22  46224    &lt;NA&gt;                  44348           
- 2 WL-0003            NA FY22  46224    &lt;NA&gt;                  44363           
- 3 WL-0004            NA FY22  46224    &lt;NA&gt;                  44285           
- 4 WL-0005            NA FY22  46224    Enrolled in CARES     44162           
- 5 WL-0006            NA FY22  46224    Assigned to non-HCCBG 44270           
- 6 WL-0007            NA FY22  46224    &lt;NA&gt;                  44357           
- 7 WL-0009            NA FY22  46224    &lt;NA&gt;                  44362           
- 8 WL-0010            NA FY22  46224    Enrolled in CARES     44193           
- 9 WL-0013            NA FY22  46224    &lt;NA&gt;                  44362           
-10 WL-0014            NA FY22  46224    &lt;NA&gt;                  44362           
+<pre><code># A tibble: 1,402 × 14
+   waitlist_id client_id fy    wl_month   enrolled_while_on_wl  application_date
+   &lt;chr&gt;           &lt;dbl&gt; &lt;chr&gt; &lt;date&gt;     &lt;chr&gt;                 &lt;chr&gt;           
+ 1 WL-0002            NA FY22  2026-07-21 &lt;NA&gt;                  44348           
+ 2 WL-0003            NA FY22  2026-07-21 &lt;NA&gt;                  44363           
+ 3 WL-0004            NA FY22  2026-07-21 &lt;NA&gt;                  44285           
+ 4 WL-0005            NA FY22  2026-07-21 Enrolled in CARES     44162           
+ 5 WL-0006            NA FY22  2026-07-21 Assigned to non-HCCBG 44270           
+ 6 WL-0007            NA FY22  2026-07-21 &lt;NA&gt;                  44357           
+ 7 WL-0009            NA FY22  2026-07-21 &lt;NA&gt;                  44362           
+ 8 WL-0010            NA FY22  2026-07-21 Enrolled in CARES     44193           
+ 9 WL-0013            NA FY22  2026-07-21 &lt;NA&gt;                  44362           
+10 WL-0014            NA FY22  2026-07-21 &lt;NA&gt;                  44362           
 # ℹ 1,392 more rows
-# ℹ 7 more variables: dob &lt;dttm&gt;, age &lt;dbl&gt;, under_60 &lt;chr&gt;, is_66_plus &lt;chr&gt;,
-#   race &lt;chr&gt;, city &lt;chr&gt;, zipcode &lt;dbl&gt;</code></pre>
+# ℹ 8 more variables: dob &lt;dttm&gt;, age &lt;dbl&gt;, under_60 &lt;chr&gt;, is_66_plus &lt;chr&gt;,
+#   race &lt;chr&gt;, city &lt;chr&gt;, zipcode &lt;dbl&gt;, num &lt;dbl&gt;</code></pre>
 </div>
 <div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>waitlist_22 <span class="sc">|&gt;</span></span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(waitlist_id <span class="sc">==</span> <span class="st">"WL-0152"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 10 × 13
-   waitlist_id client_id fy    wl_month  enrolled_while_on_wl   application_date
-   &lt;chr&gt;           &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt;     &lt;chr&gt;                  &lt;chr&gt;           
- 1 WL-0152          4163 FY22  46224     Eligible for CARES     44173           
- 2 WL-0152          4163 FY22  44409     Eligible for CARES     44173           
- 3 WL-0152          4163 FY22  Sept-2021 Eligible for CARES     44173           
- 4 WL-0152          4163 FY22  44470     Private Pay            44173           
- 5 WL-0152          4163 FY22  44531     Private Pay            44173           
- 6 WL-0152          4163 FY22  44562     Enrolled in PP, waiti… 44173           
- 7 WL-0152          4163 FY22  44621     Enrolled in PP, waiti… 44173           
- 8 WL-0152          4163 FY22  44664     Enrolled in PP, waiti… 44173           
- 9 WL-0152          4163 FY22  44682     Enrolled in PP, waiti… 44173           
-10 WL-0152          4163 FY22  44713     Enrolled in PP, waiti… 44173           
-# ℹ 7 more variables: dob &lt;dttm&gt;, age &lt;dbl&gt;, under_60 &lt;chr&gt;, is_66_plus &lt;chr&gt;,
-#   race &lt;chr&gt;, city &lt;chr&gt;, zipcode &lt;dbl&gt;</code></pre>
+<pre><code># A tibble: 10 × 14
+   waitlist_id client_id fy    wl_month   enrolled_while_on_wl  application_date
+   &lt;chr&gt;           &lt;dbl&gt; &lt;chr&gt; &lt;date&gt;     &lt;chr&gt;                 &lt;chr&gt;           
+ 1 WL-0152          4163 FY22  2026-07-21 Eligible for CARES    44173           
+ 2 WL-0152          4163 FY22  2021-08-01 Eligible for CARES    44173           
+ 3 WL-0152          4163 FY22  2021-09-01 Eligible for CARES    44173           
+ 4 WL-0152          4163 FY22  2021-10-01 Private Pay           44173           
+ 5 WL-0152          4163 FY22  2021-12-01 Private Pay           44173           
+ 6 WL-0152          4163 FY22  2022-01-01 Enrolled in PP, wait… 44173           
+ 7 WL-0152          4163 FY22  2022-03-01 Enrolled in PP, wait… 44173           
+ 8 WL-0152          4163 FY22  2022-04-13 Enrolled in PP, wait… 44173           
+ 9 WL-0152          4163 FY22  2022-05-01 Enrolled in PP, wait… 44173           
+10 WL-0152          4163 FY22  2022-06-01 Enrolled in PP, wait… 44173           
+# ℹ 8 more variables: dob &lt;dttm&gt;, age &lt;dbl&gt;, under_60 &lt;chr&gt;, is_66_plus &lt;chr&gt;,
+#   race &lt;chr&gt;, city &lt;chr&gt;, zipcode &lt;dbl&gt;, num &lt;dbl&gt;</code></pre>
 </div>
 <div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>waitlist_23 <span class="sc">|&gt;</span></span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(waitlist_id <span class="sc">==</span> <span class="st">"WL-0152"</span>) </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -319,64 +333,64 @@ $ zipcode     &lt;dbl&gt; 27707, 27712, 27701, 27703, 27704, 27701, 27707, 27704
 <span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(clients, <span class="at">by =</span> <span class="st">"client_id"</span>) <span class="sc">|&gt;</span></span>
 <span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(waitlist_id)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 269 × 13
-   waitlist_id client_id fy    wl_month enrolled_while_on_wl application_date
-   &lt;chr&gt;           &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt;    &lt;chr&gt;                &lt;chr&gt;           
- 1 WL-0001          1990 FY22  46224    Enrolled in CARES    44180           
- 2 WL-0008          4797 FY22  46224    Enrolled in CARES    44074           
- 3 WL-0011          4731 FY22  46224    Enrolled in CARES    44203           
- 4 WL-0012          4030 FY22  46224    Enrolled in CARES    44203           
- 5 WL-0018          4719 FY22  46224    Enrolled in CARES    44173           
- 6 WL-0026          4213 FY22  46224    Enrolled in CARES    43658           
- 7 WL-0027          4720 FY22  46224    Enrolled in CARES    44173           
- 8 WL-0029          4123 FY22  46224    Enrolled in CARES    43577           
- 9 WL-0030          4984 FY22  46224    &lt;NA&gt;                 44238           
-10 WL-0032          5036 FY22  46224    &lt;NA&gt;                 44348           
+<pre><code># A tibble: 269 × 14
+   waitlist_id client_id fy    wl_month   enrolled_while_on_wl application_date
+   &lt;chr&gt;           &lt;dbl&gt; &lt;chr&gt; &lt;date&gt;     &lt;chr&gt;                &lt;chr&gt;           
+ 1 WL-0001          1990 FY22  2026-07-21 Enrolled in CARES    44180           
+ 2 WL-0008          4797 FY22  2026-07-21 Enrolled in CARES    44074           
+ 3 WL-0011          4731 FY22  2026-07-21 Enrolled in CARES    44203           
+ 4 WL-0012          4030 FY22  2026-07-21 Enrolled in CARES    44203           
+ 5 WL-0018          4719 FY22  2026-07-21 Enrolled in CARES    44173           
+ 6 WL-0026          4213 FY22  2026-07-21 Enrolled in CARES    43658           
+ 7 WL-0027          4720 FY22  2026-07-21 Enrolled in CARES    44173           
+ 8 WL-0029          4123 FY22  2026-07-21 Enrolled in CARES    43577           
+ 9 WL-0030          4984 FY22  2026-07-21 &lt;NA&gt;                 44238           
+10 WL-0032          5036 FY22  2026-07-21 &lt;NA&gt;                 44348           
 # ℹ 259 more rows
-# ℹ 7 more variables: dob &lt;dttm&gt;, age &lt;dbl&gt;, under_60 &lt;chr&gt;, is_66_plus &lt;chr&gt;,
-#   race &lt;chr&gt;, city &lt;chr&gt;, zipcode &lt;dbl&gt;</code></pre>
+# ℹ 8 more variables: dob &lt;dttm&gt;, age &lt;dbl&gt;, under_60 &lt;chr&gt;, is_66_plus &lt;chr&gt;,
+#   race &lt;chr&gt;, city &lt;chr&gt;, zipcode &lt;dbl&gt;, num &lt;dbl&gt;</code></pre>
 </div>
 <div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>waitlist_22 <span class="sc">|&gt;</span></span>
 <span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(client_id, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
 <span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(clients, <span class="at">by =</span> <span class="st">"client_id"</span>) <span class="sc">|&gt;</span></span>
 <span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(client_id)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 269 × 13
-   waitlist_id client_id fy    wl_month enrolled_while_on_wl    application_date
-   &lt;chr&gt;           &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt;    &lt;chr&gt;                   &lt;chr&gt;           
- 1 WL-0398            13 FY22  44531    &lt;NA&gt;                    44516           
- 2 WL-0440           266 FY22  44621    Enrolled on MacKenzie … 44564           
- 3 WL-0035           327 FY22  46224    &lt;NA&gt;                    44236           
- 4 WL-0066          1543 FY22  46224    Enrolled in CARES       43609           
- 5 WL-0243          1728 FY22  46224    Enrolled in CARES       44113           
- 6 WL-0204          1899 FY22  46224    &lt;NA&gt;                    44301           
- 7 WL-0001          1990 FY22  46224    Enrolled in CARES       44180           
- 8 WL-0069          2496 FY22  46224    Enrolled in CARES       43676           
- 9 WL-0060          2558 FY22  46224    &lt;NA&gt;                    44301           
-10 WL-0287          2865 FY22  44409    &lt;NA&gt;                    44407           
+<pre><code># A tibble: 269 × 14
+   waitlist_id client_id fy    wl_month   enrolled_while_on_wl  application_date
+   &lt;chr&gt;           &lt;dbl&gt; &lt;chr&gt; &lt;date&gt;     &lt;chr&gt;                 &lt;chr&gt;           
+ 1 WL-0398            13 FY22  2021-12-01 &lt;NA&gt;                  44516           
+ 2 WL-0440           266 FY22  2022-03-01 Enrolled on MacKenzi… 44564           
+ 3 WL-0035           327 FY22  2026-07-21 &lt;NA&gt;                  44236           
+ 4 WL-0066          1543 FY22  2026-07-21 Enrolled in CARES     43609           
+ 5 WL-0243          1728 FY22  2026-07-21 Enrolled in CARES     44113           
+ 6 WL-0204          1899 FY22  2026-07-21 &lt;NA&gt;                  44301           
+ 7 WL-0001          1990 FY22  2026-07-21 Enrolled in CARES     44180           
+ 8 WL-0069          2496 FY22  2026-07-21 Enrolled in CARES     43676           
+ 9 WL-0060          2558 FY22  2026-07-21 &lt;NA&gt;                  44301           
+10 WL-0287          2865 FY22  2021-08-01 &lt;NA&gt;                  44407           
 # ℹ 259 more rows
-# ℹ 7 more variables: dob &lt;dttm&gt;, age &lt;dbl&gt;, under_60 &lt;chr&gt;, is_66_plus &lt;chr&gt;,
-#   race &lt;chr&gt;, city &lt;chr&gt;, zipcode &lt;dbl&gt;</code></pre>
+# ℹ 8 more variables: dob &lt;dttm&gt;, age &lt;dbl&gt;, under_60 &lt;chr&gt;, is_66_plus &lt;chr&gt;,
+#   race &lt;chr&gt;, city &lt;chr&gt;, zipcode &lt;dbl&gt;, num &lt;dbl&gt;</code></pre>
 </div>
 <div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>waitlist_22 <span class="sc">|&gt;</span></span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(client_id <span class="sc">==</span> <span class="st">"13"</span> <span class="sc">|</span> client_id <span class="sc">==</span> <span class="st">"266"</span> <span class="sc">|</span> client_id <span class="sc">==</span> <span class="st">"327"</span>) <span class="sc">|&gt;</span></span>
 <span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(client_id)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 10 × 13
-   waitlist_id client_id fy    wl_month  enrolled_while_on_wl   application_date
-   &lt;chr&gt;           &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt;     &lt;chr&gt;                  &lt;chr&gt;           
- 1 WL-0398            13 FY22  44531     &lt;NA&gt;                   44516           
- 2 WL-0398            13 FY22  44562     Enrolled on MacKenzie… 44516           
- 3 WL-0398            13 FY22  44621     Enrolled on MacKenzie… 44516           
- 4 WL-0398            13 FY22  44664     Enrolled on MacKenzie… 44516           
- 5 WL-0440           266 FY22  44621     Enrolled on MacKenzie… 44564           
- 6 WL-0440           266 FY22  44664     Enrolled on MacKenzie… 44564           
- 7 WL-0440           266 FY22  44682     Enrolled on MacKenzie… 44564           
- 8 WL-0035           327 FY22  46224     &lt;NA&gt;                   44236           
- 9 WL-0035           327 FY22  44409     &lt;NA&gt;                   44236           
-10 WL-0035           327 FY22  Sept-2021 &lt;NA&gt;                   44236           
-# ℹ 7 more variables: dob &lt;dttm&gt;, age &lt;dbl&gt;, under_60 &lt;chr&gt;, is_66_plus &lt;chr&gt;,
-#   race &lt;chr&gt;, city &lt;chr&gt;, zipcode &lt;dbl&gt;</code></pre>
+<pre><code># A tibble: 10 × 14
+   waitlist_id client_id fy    wl_month   enrolled_while_on_wl  application_date
+   &lt;chr&gt;           &lt;dbl&gt; &lt;chr&gt; &lt;date&gt;     &lt;chr&gt;                 &lt;chr&gt;           
+ 1 WL-0398            13 FY22  2021-12-01 &lt;NA&gt;                  44516           
+ 2 WL-0398            13 FY22  2022-01-01 Enrolled on MacKenzi… 44516           
+ 3 WL-0398            13 FY22  2022-03-01 Enrolled on MacKenzi… 44516           
+ 4 WL-0398            13 FY22  2022-04-13 Enrolled on MacKenzi… 44516           
+ 5 WL-0440           266 FY22  2022-03-01 Enrolled on MacKenzi… 44564           
+ 6 WL-0440           266 FY22  2022-04-13 Enrolled on MacKenzi… 44564           
+ 7 WL-0440           266 FY22  2022-05-01 Enrolled on MacKenzi… 44564           
+ 8 WL-0035           327 FY22  2026-07-21 &lt;NA&gt;                  44236           
+ 9 WL-0035           327 FY22  2021-08-01 &lt;NA&gt;                  44236           
+10 WL-0035           327 FY22  2021-09-01 &lt;NA&gt;                  44236           
+# ℹ 8 more variables: dob &lt;dttm&gt;, age &lt;dbl&gt;, under_60 &lt;chr&gt;, is_66_plus &lt;chr&gt;,
+#   race &lt;chr&gt;, city &lt;chr&gt;, zipcode &lt;dbl&gt;, num &lt;dbl&gt;</code></pre>
 </div>
 <div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>clients <span class="sc">|&gt;</span></span>
 <span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(client_id <span class="sc">==</span> <span class="st">"13"</span> <span class="sc">|</span> client_id <span class="sc">==</span> <span class="st">"266"</span> <span class="sc">|</span> client_id <span class="sc">==</span> <span class="st">"327"</span>) <span class="sc">|&gt;</span></span>
@@ -426,77 +440,37 @@ $ zipcode     &lt;dbl&gt; 27707, 27712, 27701, 27703, 27704, 27701, 27707, 27704
 <span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(wl_month)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 21 × 1
-   wl_month 
-   &lt;chr&gt;    
- 1 46224    
- 2 44409    
- 3 Sept-2021
- 4 44470    
- 5 44531    
- 6 44562    
- 7 44621    
- 8 44653    
- 9 44654    
-10 44655    
+   wl_month  
+   &lt;date&gt;    
+ 1 2026-07-21
+ 2 2021-08-01
+ 3 2021-09-01
+ 4 2021-10-01
+ 5 2021-12-01
+ 6 2022-01-01
+ 7 2022-03-01
+ 8 2022-04-02
+ 9 2022-04-03
+10 2022-04-04
 # ℹ 11 more rows</code></pre>
-</div>
-<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>waitlist_22 <span class="sc">|&gt;</span></span>
-<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(wl_month <span class="sc">==</span> <span class="dv">46224</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 270 × 13
-   waitlist_id client_id fy    wl_month enrolled_while_on_wl  application_date
-   &lt;chr&gt;           &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt;    &lt;chr&gt;                 &lt;chr&gt;           
- 1 WL-0001          1990 FY22  46224    Enrolled in CARES     44180           
- 2 WL-0002            NA FY22  46224    &lt;NA&gt;                  44348           
- 3 WL-0003            NA FY22  46224    &lt;NA&gt;                  44363           
- 4 WL-0004            NA FY22  46224    &lt;NA&gt;                  44285           
- 5 WL-0005            NA FY22  46224    Enrolled in CARES     44162           
- 6 WL-0006            NA FY22  46224    Assigned to non-HCCBG 44270           
- 7 WL-0007            NA FY22  46224    &lt;NA&gt;                  44357           
- 8 WL-0008          4797 FY22  46224    Enrolled in CARES     44074           
- 9 WL-0009            NA FY22  46224    &lt;NA&gt;                  44362           
-10 WL-0010            NA FY22  46224    Enrolled in CARES     44193           
-# ℹ 260 more rows
-# ℹ 7 more variables: dob &lt;dttm&gt;, age &lt;dbl&gt;, under_60 &lt;chr&gt;, is_66_plus &lt;chr&gt;,
-#   race &lt;chr&gt;, city &lt;chr&gt;, zipcode &lt;dbl&gt;</code></pre>
-</div>
-<div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>waitlist_22 <span class="sc">|&gt;</span></span>
-<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(wl_month <span class="sc">==</span> <span class="dv">44470</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 229 × 13
-   waitlist_id client_id fy    wl_month enrolled_while_on_wl application_date
-   &lt;chr&gt;           &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt;    &lt;chr&gt;                &lt;chr&gt;           
- 1 WL-0095          3970 FY22  44470    Enrolled in HDC5     43468           
- 2 WL-0029          4123 FY22  44470    Enrolled in HDC5     43577           
- 3 WL-0053            NA FY22  44470    Enrolled in HDC5     43586           
- 4 WL-0067            NA FY22  44470    Enrolled in HDC5     43587           
- 5 WL-0158          4180 FY22  44470    Enrolled in HDC5     43635           
- 6 WL-0161          4190 FY22  44470    Enrolled in HDC5     43636           
- 7 WL-0026          4213 FY22  44470    Enrolled in HDC5     43658           
- 8 WL-0073          4216 FY22  44470    Enrolled in HDC5     43663           
- 9 WL-0107          4224 FY22  44470    Enrolled in HDC5     43663           
-10 WL-0124          4226 FY22  44470    Enrolled in HDC5     43663           
-# ℹ 219 more rows
-# ℹ 7 more variables: dob &lt;dttm&gt;, age &lt;dbl&gt;, under_60 &lt;chr&gt;, is_66_plus &lt;chr&gt;,
-#   race &lt;chr&gt;, city &lt;chr&gt;, zipcode &lt;dbl&gt;</code></pre>
 </div>
 </div>
 <p>Mainly missing client_id – again, is this number just people that remained on the waitlist? There are 270 distinct client ids within waitlist 22, but 623 distinct waitlist ids. 1402 rows missing client_id.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
-<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>waitlist_22 <span class="sc">|&gt;</span></span>
-<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), <span class="sc">~</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(.x))))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>waitlist_22 <span class="sc">|&gt;</span></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), <span class="sc">~</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(.x))))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 1 × 13
+<pre><code># A tibble: 1 × 14
   waitlist_id client_id    fy wl_month enrolled_while_on_wl application_date
         &lt;int&gt;     &lt;int&gt; &lt;int&gt;    &lt;int&gt;                &lt;int&gt;            &lt;int&gt;
 1           0      1402     0        0                 1370                0
-# ℹ 7 more variables: dob &lt;int&gt;, age &lt;int&gt;, under_60 &lt;int&gt;, is_66_plus &lt;int&gt;,
-#   race &lt;int&gt;, city &lt;int&gt;, zipcode &lt;int&gt;</code></pre>
+# ℹ 8 more variables: dob &lt;int&gt;, age &lt;int&gt;, under_60 &lt;int&gt;, is_66_plus &lt;int&gt;,
+#   race &lt;int&gt;, city &lt;int&gt;, zipcode &lt;int&gt;, num &lt;int&gt;</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>waitlist_22 <span class="sc">|&gt;</span></span>
-<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(client_id)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>waitlist_22 <span class="sc">|&gt;</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(client_id)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 270 × 1
    client_id
@@ -513,8 +487,8 @@ $ zipcode     &lt;dbl&gt; 27707, 27712, 27701, 27703, 27704, 27701, 27707, 27704
 10      4984
 # ℹ 260 more rows</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>waitlist_22 <span class="sc">|&gt;</span></span>
-<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(waitlist_id)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>waitlist_22 <span class="sc">|&gt;</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(waitlist_id)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 623 × 1
    waitlist_id
@@ -556,10 +530,10 @@ $ zipcode     &lt;dbl&gt; 27707, 27712, 27701, 27703, 27704, 27701, 27707, 27704
 <li><p>28433 –&gt; CLARKTON NC</p></li>
 </ul>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>waitlist_22 <span class="sc">|&gt;</span></span>
-<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(zipcode) <span class="sc">|&gt;</span></span>
-<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(zipcode) <span class="sc">|&gt;</span></span>
-<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(zipcode)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>waitlist_22 <span class="sc">|&gt;</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(zipcode) <span class="sc">|&gt;</span></span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(zipcode) <span class="sc">|&gt;</span></span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(zipcode)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 21 × 2
 # Groups:   zipcode [21]
@@ -577,31 +551,31 @@ $ zipcode     &lt;dbl&gt; 27707, 27712, 27701, 27703, 27704, 27701, 27707, 27704
 10   27702    14
 # ℹ 11 more rows</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>waitlist_22 <span class="sc">|&gt;</span></span>
-<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(zipcode <span class="sc">==</span> <span class="dv">20877</span> <span class="sc">|</span> zipcode <span class="sc">==</span> <span class="dv">27113</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>waitlist_22 <span class="sc">|&gt;</span></span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(zipcode <span class="sc">==</span> <span class="dv">20877</span> <span class="sc">|</span> zipcode <span class="sc">==</span> <span class="dv">27113</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 9 × 13
-  waitlist_id client_id fy    wl_month enrolled_while_on_wl     application_date
-  &lt;chr&gt;           &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt;    &lt;chr&gt;                    &lt;chr&gt;           
-1 WL-0386          5109 FY22  44531    &lt;NA&gt;                     44516           
-2 WL-0386          5109 FY22  44562    Enrolled on MacKenzie S… 44516           
-3 WL-0386          5109 FY22  44621    Enrolled on MacKenzie S… 44516           
-4 WL-0386          5109 FY22  44664    Enrolled on MacKenzie S… 44516           
-5 WL-0535          5328 FY22  44664    &lt;NA&gt;                     44650           
-6 WL-0386          5109 FY22  44682    Enrolled on MacKenzie S… 44516           
-7 WL-0535          5328 FY22  44682    &lt;NA&gt;                     44650           
-8 WL-0386          5109 FY22  44713    Enrolled on MacKenzie S… 44516           
-9 WL-0535          5328 FY22  44713    &lt;NA&gt;                     44650           
-# ℹ 7 more variables: dob &lt;dttm&gt;, age &lt;dbl&gt;, under_60 &lt;chr&gt;, is_66_plus &lt;chr&gt;,
-#   race &lt;chr&gt;, city &lt;chr&gt;, zipcode &lt;dbl&gt;</code></pre>
+<pre><code># A tibble: 9 × 14
+  waitlist_id client_id fy    wl_month   enrolled_while_on_wl   application_date
+  &lt;chr&gt;           &lt;dbl&gt; &lt;chr&gt; &lt;date&gt;     &lt;chr&gt;                  &lt;chr&gt;           
+1 WL-0386          5109 FY22  2021-12-01 &lt;NA&gt;                   44516           
+2 WL-0386          5109 FY22  2022-01-01 Enrolled on MacKenzie… 44516           
+3 WL-0386          5109 FY22  2022-03-01 Enrolled on MacKenzie… 44516           
+4 WL-0386          5109 FY22  2022-04-13 Enrolled on MacKenzie… 44516           
+5 WL-0535          5328 FY22  2022-04-13 &lt;NA&gt;                   44650           
+6 WL-0386          5109 FY22  2022-05-01 Enrolled on MacKenzie… 44516           
+7 WL-0535          5328 FY22  2022-05-01 &lt;NA&gt;                   44650           
+8 WL-0386          5109 FY22  2022-06-01 Enrolled on MacKenzie… 44516           
+9 WL-0535          5328 FY22  2022-06-01 &lt;NA&gt;                   44650           
+# ℹ 8 more variables: dob &lt;dttm&gt;, age &lt;dbl&gt;, under_60 &lt;chr&gt;, is_66_plus &lt;chr&gt;,
+#   race &lt;chr&gt;, city &lt;chr&gt;, zipcode &lt;dbl&gt;, num &lt;dbl&gt;</code></pre>
 </div>
 </div>
 <p>The ages seemed to be stored correctly.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>waitlist_22 <span class="sc">|&gt;</span></span>
-<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(age) <span class="sc">|&gt;</span></span>
-<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(age) <span class="sc">|&gt;</span></span>
-<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(age)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>waitlist_22 <span class="sc">|&gt;</span></span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(age) <span class="sc">|&gt;</span></span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(age) <span class="sc">|&gt;</span></span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(age)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 73 × 2
 # Groups:   age [73]
@@ -619,9 +593,9 @@ $ zipcode     &lt;dbl&gt; 27707, 27712, 27701, 27703, 27704, 27701, 27707, 27704
 10    38     5
 # ℹ 63 more rows</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a>waitlist_22 <span class="sc">|&gt;</span></span>
-<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(under_60 <span class="sc">==</span> <span class="st">"N"</span> <span class="sc">&amp;</span> is_66_plus <span class="sc">==</span> <span class="st">"N"</span> ) <span class="sc">|&gt;</span></span>
-<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(waitlist_id, age, under_60, is_66_plus)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>waitlist_22 <span class="sc">|&gt;</span></span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(under_60 <span class="sc">==</span> <span class="st">"N"</span> <span class="sc">&amp;</span> is_66_plus <span class="sc">==</span> <span class="st">"N"</span> ) <span class="sc">|&gt;</span></span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(waitlist_id, age, under_60, is_66_plus)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 116 × 4
    waitlist_id   age under_60 is_66_plus
@@ -640,10 +614,10 @@ $ zipcode     &lt;dbl&gt; 27707, 27712, 27701, 27703, 27704, 27701, 27707, 27704
 </div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>waitlist_22 <span class="sc">|&gt;</span></span>
-<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(enrolled_while_on_wl) <span class="sc">|&gt;</span></span>
-<span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(enrolled_while_on_wl) <span class="sc">|&gt;</span></span>
-<span id="cb58-4"><a href="#cb58-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(enrolled_while_on_wl)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>waitlist_22 <span class="sc">|&gt;</span></span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(enrolled_while_on_wl) <span class="sc">|&gt;</span></span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(enrolled_while_on_wl) <span class="sc">|&gt;</span></span>
+<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(enrolled_while_on_wl)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 17 × 2
 # Groups:   enrolled_while_on_wl [17]
@@ -667,10 +641,10 @@ $ zipcode     &lt;dbl&gt; 27707, 27712, 27701, 27703, 27704, 27701, 27707, 27704
 16 Transferred from MacKenzie Scott to DSS funding stream          23
 17 &lt;NA&gt;                                                          1370</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a>waitlist_22 <span class="sc">|&gt;</span></span>
-<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(race) <span class="sc">|&gt;</span></span>
-<span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(race) <span class="sc">|&gt;</span></span>
-<span id="cb60-4"><a href="#cb60-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(race)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a>waitlist_22 <span class="sc">|&gt;</span></span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(race) <span class="sc">|&gt;</span></span>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(race) <span class="sc">|&gt;</span></span>
+<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(race)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 24 × 2
 # Groups:   race [24]
@@ -693,10 +667,10 @@ $ zipcode     &lt;dbl&gt; 27707, 27712, 27701, 27703, 27704, 27701, 27707, 27704
 <section id="client-sheet-analysis" class="level1">
 <h1>Client Sheet Analysis</h1>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a>clients <span class="sc">|&gt;</span></span>
-<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(funding) <span class="sc">|&gt;</span></span>
-<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(funding) <span class="sc">|&gt;</span></span>
-<span id="cb62-4"><a href="#cb62-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(funding)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>clients <span class="sc">|&gt;</span></span>
+<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(funding) <span class="sc">|&gt;</span></span>
+<span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(funding) <span class="sc">|&gt;</span></span>
+<span id="cb58-4"><a href="#cb58-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(funding)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 34 × 2
 # Groups:   funding [34]
@@ -714,10 +688,10 @@ $ zipcode     &lt;dbl&gt; 27707, 27712, 27701, 27703, 27704, 27701, 27707, 27704
 10 DSS HCCBG                             858
 # ℹ 24 more rows</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a>clients <span class="sc">|&gt;</span></span>
-<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(meal_type) <span class="sc">|&gt;</span></span>
-<span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(meal_type) <span class="sc">|&gt;</span></span>
-<span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(meal_type)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a>clients <span class="sc">|&gt;</span></span>
+<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(meal_type) <span class="sc">|&gt;</span></span>
+<span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(meal_type) <span class="sc">|&gt;</span></span>
+<span id="cb60-4"><a href="#cb60-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(meal_type)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 18 × 2
 # Groups:   meal_type [18]
@@ -742,10 +716,10 @@ $ zipcode     &lt;dbl&gt; 27707, 27712, 27701, 27703, 27704, 27701, 27707, 27704
 17 Weekend Meal      574
 18 &lt;NA&gt;                7</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a>clients <span class="sc">|&gt;</span></span>
-<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(service_end_reason) <span class="sc">|&gt;</span></span>
-<span id="cb66-3"><a href="#cb66-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(service_end_reason) <span class="sc">|&gt;</span></span>
-<span id="cb66-4"><a href="#cb66-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(service_end_reason)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a>clients <span class="sc">|&gt;</span></span>
+<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(service_end_reason) <span class="sc">|&gt;</span></span>
+<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(service_end_reason) <span class="sc">|&gt;</span></span>
+<span id="cb62-4"><a href="#cb62-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(service_end_reason)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 42 × 2
 # Groups:   service_end_reason [42]

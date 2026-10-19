@@ -71,14 +71,14 @@ ui <- fluidPage(
     # Tab 2: MOBILITY
     nav_panel(
       "Mobility",
-      tags$h2("Moving through the waitlist"),
+      tags$h2("Mobility On and Off the Waitlist"),
       fluidRow(
         column(
           4,
           selectInput(
             "mob_group",
             label = "Compare by",
-            choices = c("Age group", "Race", "Fiscal year"),
+            choices = c("Age group", "Race", "Veteran Status", "Zipcode"),
             selected = "Age group"
           )
         ),
@@ -87,7 +87,10 @@ ui <- fluidPage(
       fluidRow(
         column(6, plotlyOutput("mob_time_plot", height = "300px")),
         column(6, plotlyOutput("mob_transitions_plot", height = "300px"))
-      )
+      ),
+    fluidRow(
+      column(12, tags$p("Individual Journeys"))
+    )
     ),
     
     # Tab 3: NUMBERS OF CLIENTS & DEMOGRAPHICS SERVED
