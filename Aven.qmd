@@ -340,4 +340,64 @@ waitlist26_clients |>
   filter(is.na(client_id)) |>
   count(waitlist_id) |>
   arrange(waitlist_id)
+
+across_waitlist_22start <- waitlist_22 |>
+  mutate(in_waitlist23 = waitlist_id %in% waitlist_23$waitlist_id) |>
+  mutate(in_waitlist24 = waitlist_id %in% waitlist_24$waitlist_id) |>
+  mutate(in_waitlist25 = waitlist_id %in% waitlist_25$waitlist_id) |>
+  mutate(in_waitlist26 = waitlist_id %in% waitlist_26$waitlist_id) |>
+  mutate(in_clients = client_id %in% clients$client_id)
+
+across_waitlist_23start <- waitlist_23 |>
+  mutate(in_waitlist22 = waitlist_id %in% waitlist_22$waitlist_id) |>
+  mutate(in_waitlist24 = waitlist_id %in% waitlist_24$waitlist_id) |>
+  mutate(in_waitlist25 = waitlist_id %in% waitlist_25$waitlist_id) |>
+  mutate(in_waitlist26 = waitlist_id %in% waitlist_26$waitlist_id) |>
+  mutate(in_clients = client_id %in% clients$client_id)
+
+across_waitlist_24start <- waitlist_24 |>
+  mutate(in_waitlist22 = waitlist_id %in% waitlist_22$waitlist_id) |>
+  mutate(in_waitlist23 = waitlist_id %in% waitlist_23$waitlist_id) |>
+  mutate(in_waitlist25 = waitlist_id %in% waitlist_25$waitlist_id) |>
+  mutate(in_waitlist26 = waitlist_id %in% waitlist_26$waitlist_id) |>
+  mutate(in_clients = client_id %in% clients$client_id)
+
+across_waitlist_25start <- waitlist_25 |>
+  mutate(in_waitlist22 = waitlist_id %in% waitlist_22$waitlist_id) |>
+  mutate(in_waitlist23 = waitlist_id %in% waitlist_23$waitlist_id) |>
+  mutate(in_waitlist24 = waitlist_id %in% waitlist_24$waitlist_id) |>
+  mutate(in_waitlist26 = waitlist_id %in% waitlist_26$waitlist_id) |>
+  mutate(in_clients = client_id %in% clients$client_id)
+
+across_waitlist_26start <- waitlist_26 |>
+  mutate(in_waitlist22 = waitlist_id %in% waitlist_22$waitlist_id) |>
+  mutate(in_waitlist23 = waitlist_id %in% waitlist_23$waitlist_id) |>
+  mutate(in_waitlist24 = waitlist_id %in% waitlist_24$waitlist_id) |>
+  mutate(in_waitlist25 = waitlist_id %in% waitlist_25$waitlist_id) |>
+  mutate(in_clients = client_id %in% clients$client_id)
+
+
+```
+
+```{r}
+#| label: counting-mobility-across-waitlist
+
+#df <- data.frame(
+  #waitlist_id = 1:4,
+ # wl1 = c(TRUE, TRUE, TRUE, FALSE),
+  #wl2 = c(TRUE, FALSE, FALSE, TRUE)
+#)
+
+# Route 1: sum() counts the TRUEs
+#sum(df$wl1 & !df$wl2)   # 2 (people 2 and 3)
+
+# Route 2: label first, then count the labels
+#df %>%
+  #mutate(path = case_when(
+  #  wl1 & wl2  ~ "stayed",
+   # wl1 & !wl2 ~ "dropped",
+  #  TRUE       ~ "joined later"
+#  )) %>%
+ # count(path)
+
 ```
