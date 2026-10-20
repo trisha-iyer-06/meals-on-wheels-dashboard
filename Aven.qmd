@@ -382,19 +382,10 @@ across_waitlist_26start <- waitlist_26 |>
 ```{r}
 #| label: counting-mobility-across-waitlist
 
-#df <- data.frame(
-  #waitlist_id = 1:4,
- # wl1 = c(TRUE, TRUE, TRUE, FALSE),
-  #wl2 = c(TRUE, FALSE, FALSE, TRUE)
-#)
-
-# Route 1: sum() counts the TRUEs
-#sum(df$wl1 & !df$wl2)   # 2 (people 2 and 3)
-
 # Route 2: label first, then count the labels
-#df %>%
-  #mutate(path = case_when(
-  #  wl1 & wl2  ~ "stayed",
+#across_waitlist_22start |>
+ # mutate(path = case_when(
+ # in_waitlist22 & in_waitlist23 & in_waitlist24 & in_waitlist25 & in_waitlist26  ~ "stayed",
    # wl1 & !wl2 ~ "dropped",
   #  TRUE       ~ "joined later"
 #  )) %>%
