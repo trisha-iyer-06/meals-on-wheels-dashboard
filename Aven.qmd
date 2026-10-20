@@ -287,3 +287,57 @@ clients |>
   count(service_end_reason) |>
   arrange(service_end_reason)
 ```
+
+# Beginning of Mobility Analysis
+
+```{r}
+#| label: mobility
+
+waitlist_22 |>
+  count(waitlist_id)
+
+waitlist_22 |>
+  filter(is.na(client_id))
+
+waitlist_23 |>
+  count(waitlist_id)
+
+waitlist_23 |>
+  filter(waitlist_id == "WL-0004")
+
+waitlist_24 |>
+  count(waitlist_id)
+
+waitlist_25 |>
+  count(waitlist_id)
+
+waitlist_26 |>
+  count(waitlist_id)
+  
+
+```
+
+```{r}
+#| label: join-waitlist-client-data
+
+waitlist22_clients <- full_join(waitlist_22, clients, by = join_by(client_id))
+
+waitlist23_clients <- full_join(waitlist_23, clients, by = join_by(client_id))
+
+waitlist24_clients <- full_join(waitlist_24, clients, by = join_by(client_id))
+
+waitlist25_clients <- full_join(waitlist_25, clients, by = join_by(client_id))
+
+waitlist26_clients <- full_join(waitlist_26, clients, by = join_by(client_id))
+
+
+```
+
+```{r}
+#| label: mobility-analysis
+
+waitlist26_clients |>
+  filter(is.na(client_id)) |>
+  count(waitlist_id) |>
+  arrange(waitlist_id)
+```
