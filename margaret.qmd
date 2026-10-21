@@ -1,6 +1,6 @@
 ---
 title: "Margaret Work Doc"
-format: html
+format: pdf
 ---
 
 ```{r}
@@ -59,6 +59,8 @@ glimpse(clients)
 glimpse(waitlist_22)
 glimpse(waitlist_23)
 ```
+
+{{< pagebreak >}}
 
 WAITLIST DATA ANALYSIS:
 
