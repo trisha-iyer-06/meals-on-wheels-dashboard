@@ -342,6 +342,7 @@ waitlist26_clients |>
   arrange(waitlist_id)
 
 across_waitlist_22start <- waitlist_22 |>
+  distinct(waitlist_id, .keep_all = TRUE) |>
   mutate(in_waitlist23 = waitlist_id %in% waitlist_23$waitlist_id) |>
   mutate(in_waitlist24 = waitlist_id %in% waitlist_24$waitlist_id) |>
   mutate(in_waitlist25 = waitlist_id %in% waitlist_25$waitlist_id) |>
@@ -349,6 +350,7 @@ across_waitlist_22start <- waitlist_22 |>
   mutate(in_clients = client_id %in% clients$client_id)
 
 across_waitlist_23start <- waitlist_23 |>
+  distinct(waitlist_id, .keep_all = TRUE) |>
   mutate(in_waitlist22 = waitlist_id %in% waitlist_22$waitlist_id) |>
   mutate(in_waitlist24 = waitlist_id %in% waitlist_24$waitlist_id) |>
   mutate(in_waitlist25 = waitlist_id %in% waitlist_25$waitlist_id) |>
@@ -356,6 +358,7 @@ across_waitlist_23start <- waitlist_23 |>
   mutate(in_clients = client_id %in% clients$client_id)
 
 across_waitlist_24start <- waitlist_24 |>
+  distinct(waitlist_id, .keep_all = TRUE) |>
   mutate(in_waitlist22 = waitlist_id %in% waitlist_22$waitlist_id) |>
   mutate(in_waitlist23 = waitlist_id %in% waitlist_23$waitlist_id) |>
   mutate(in_waitlist25 = waitlist_id %in% waitlist_25$waitlist_id) |>
@@ -363,6 +366,7 @@ across_waitlist_24start <- waitlist_24 |>
   mutate(in_clients = client_id %in% clients$client_id)
 
 across_waitlist_25start <- waitlist_25 |>
+  distinct(waitlist_id, .keep_all = TRUE) |>
   mutate(in_waitlist22 = waitlist_id %in% waitlist_22$waitlist_id) |>
   mutate(in_waitlist23 = waitlist_id %in% waitlist_23$waitlist_id) |>
   mutate(in_waitlist24 = waitlist_id %in% waitlist_24$waitlist_id) |>
@@ -370,25 +374,60 @@ across_waitlist_25start <- waitlist_25 |>
   mutate(in_clients = client_id %in% clients$client_id)
 
 across_waitlist_26start <- waitlist_26 |>
+  distinct(waitlist_id, .keep_all = TRUE) |>
   mutate(in_waitlist22 = waitlist_id %in% waitlist_22$waitlist_id) |>
   mutate(in_waitlist23 = waitlist_id %in% waitlist_23$waitlist_id) |>
   mutate(in_waitlist24 = waitlist_id %in% waitlist_24$waitlist_id) |>
   mutate(in_waitlist25 = waitlist_id %in% waitlist_25$waitlist_id) |>
   mutate(in_clients = client_id %in% clients$client_id)
 
-
 ```
 
 ```{r}
 #| label: counting-mobility-across-waitlist
 
-# Route 2: label first, then count the labels
-#across_waitlist_22start |>
- # mutate(path = case_when(
- # in_waitlist22 & in_waitlist23 & in_waitlist24 & in_waitlist25 & in_waitlist26  ~ "stayed",
-   # wl1 & !wl2 ~ "dropped",
-  #  TRUE       ~ "joined later"
-#  )) %>%
- # count(path)
+#Those who were on waitlist 22
+across_waitlist_22start |>
+ mutate(path = case_when(
+  in_waitlist23 & in_waitlist24 & in_waitlist25 & in_waitlist26  ~ "4 years",
+  in_waitlist23 & in_waitlist24 & in_waitlist25 & !in_waitlist26 ~ "3 years",
+  in_waitlist23 & in_waitlist24 & !in_waitlist25 & !in_waitlist26 ~ "2 years",
+  in_waitlist23 & !in_waitlist24 & !in_waitlist25 & !in_waitlist26 ~ "1 year",
+  !in_waitlist23 & (in_waitlist24 | in_waitlist25 | in_waitlist26) ~ "left & then rejoined",
+  !in_waitlist23 & !in_waitlist24 & !in_waitlist25 & !in_waitlist26 & in_clients ~ "less than a year", 
+  !in_waitlist23 & !in_waitlist24 & !in_waitlist25 & !in_waitlist26 & !in_clients ~ "left waitlist without being served"
+ )) |>
+ count(path)
 
+#Includes those added to waitlist in 23, but not those who were in waitlist_22
+across_waitlist_23start |>
+   mutate(path = case_when(
+  !in_waitlist22 & in_waitlist24 & in_waitlist25 & in_waitlist26  ~ "3 years",
+  !in_waitlist22 & in_waitlist24 & in_waitlist25 & !in_waitlist26 ~ "2 years",
+  !in_waitlist22 & in_waitlist24 & !in_waitlist25 & !in_waitlist26 ~ "1 year",
+  !in_waitlist22 & !in_waitlist24 & !in_waitlist25 & !in_waitlist26 & in_clients ~ "less than a year",
+  !in_waitlist22 & !in_waitlist24 & (in_waitlist25 | in_waitlist26) ~ "left & then rejoined",
+  !in_waitlist22 & !in_waitlist24 & !in_waitlist25 & !in_waitlist26 & !in_clients ~ "left waitlist without being served"
+ )) |>
+ count(path)
+
+#Includes those added to waitlist in 24, but not those who were in waitlist 22 or 23
+across_waitlist_24start |>
+   mutate(path = case_when(
+  !in_waitlist22 & !in_waitlist23 & in_waitlist25 & in_waitlist26  ~ "2 years",
+  !in_waitlist22 & !in_waitlist23 & in_waitlist25 & !in_waitlist26 ~ "1 year",
+  !in_waitlist22 & !in_waitlist23 & !in_waitlist25 & !in_waitlist26 & in_clients ~ "less than a year",
+  !in_waitlist22 & !in_waitlist23 & !in_waitlist25 & in_waitlist26 ~ "left & then rejoined",
+  !in_waitlist22 & !in_waitlist23 & !in_waitlist25 & !in_waitlist26 & !in_clients ~ "left waitlist without being served"
+ )) |>
+ count(path)
+
+#Includes those added to waitlist in 25, but not those were were in waitlist 22 or 23 or 24
+across_waitlist_25start |>
+   mutate(path = case_when(
+  !in_waitlist22 & !in_waitlist23 & !in_waitlist24 & in_waitlist26  ~ "1 year",
+  !in_waitlist22 & !in_waitlist23 & !in_waitlist24 & !in_waitlist26 & in_clients ~ "less than a year",
+  !in_waitlist22 & !in_waitlist23 & !in_waitlist24 & !in_waitlist26 & !in_clients ~ "left waitlist without being served"
+ )) |>
+ count(path)
 ```
