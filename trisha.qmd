@@ -26,36 +26,45 @@ clients <- read_excel("Data/Duke Analysis_Clients 2022-2026.xlsx") |>
          date_of_birth = as.Date(date_of_birth))
 
 waitlist_22 <- read_excel(
-  "Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
+  "Data/Duke_ Waiting List_FY2026 by month (redacted)_2.0.xlsx",
   sheet = 1
   ) |>
   clean_names() |>
-  rename(is_66_plus = x66_or_over)
+  rename(is_66_plus = x66_or_over) |>
+  #mutate(application_date = as.Date(application_date)) |>
+  mutate(
+    num = suppressWarnings(as.numeric(wl_month)),
+    wl_month = case_when(
+      !is.na(num) ~ as.Date(num, origin = "1899-12-30"),
+      TRUE ~ my(sub("Sept","Sep",wl_month))
+    ),
+    application_date = as.Date(as.numeric(application_date), 
+                               origin = "1899-12-30")
+  )
 
 waitlist_23 <- read_excel(
-  "Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
+  "Data/Duke_ Waiting List_FY2026 by month (redacted)_2.0.xlsx",
   sheet = 2
   ) |>
   clean_names() |>
-  select(-c(x5, x6, x10, x11)) |>
   rename(is_66_plus = x66_or_over)
 
 waitlist_24 <- read_excel(
-  "Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
+  "Data/Duke_ Waiting List_FY2026 by month (redacted)_2.0.xlsx",
   sheet = 3
   ) |>
   clean_names() |>
   rename(is_66_plus = x66_or_over)
 
 waitlist_25 <- read_excel(
-  "Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
+  "Data/Duke_ Waiting List_FY2026 by month (redacted)_2.0.xlsx",
   sheet = 4
   ) |>
   clean_names() |>
   rename(is_66_plus = x66_or_over)
 
 waitlist_26 <- read_excel(
-  "Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
+  "Data/Duke_ Waiting List_FY2026 by month (redacted)_2.0.xlsx",
   sheet = 5
   ) |>
   clean_names() |>
@@ -68,6 +77,51 @@ glimpse(clients)
 glimpse(waitlist_22)
 glimpse(waitlist_23)
 ```
+
+Cleaning up the `race` column:
+
+```{r}
+
+
+waitlist_all <- bind_rows(list(waitlist_22, waitlist_23, waitlist_24,
+                               waitlist_26, waitlist_26)) |>
+  mutate(
+  race = replace_values(
+    str_squish(race),
+
+    # single categories
+    c("AA", "Black", "African American") ~ "African American",
+    c("Hispanic", "Hisp", "Hisp.") ~ "Hispanic",
+    c("Cauc", "CAU", "Cau", "Cacu") ~ "White",
+    c("Asian", "Asian-American") ~ "Asian",
+    c("Nat. Amer.", "Native American/Alaskan", 
+      "NA/Alaskan", "NA") ~ "Native American",
+    "Nat. Hawaiian" ~ "Native Hawaiian",
+    c("Refused", "Refused to Answer") ~ "Refused to Answer",
+    c("Unknown", "Unkn", "Unk", "unk", "Unko",
+      "Unkown", "Unknkown", "Unknown Race")     ~ "Unknown",
+
+    # multiracial (alphabetical order, " / " delimiter)
+    c("AA/Cauc")                                ~ "African American / White",
+    c("AA/Hisp.", "AA/Hispanic", "AA/H")        ~ "African American / Hispanic",
+    c("AA/Cauc/Hisp", "AA/Cauc/Hisp.",
+      "AA and Cauc/Hisp")                       ~ "African American / Hispanic / White",
+    c("Hisp/Cauc", "Hispanic/Cauc")             ~ "Hispanic / White",
+    "Asian/Cauc"                                ~ "Asian / White",
+    "N. Am/Cauc"                                ~ "Native American / White",
+    c("NA/AA", "NA/Ala/AA", "NA/Alas./AA",
+      "Nat. Amer/AA", "NA/A and AA",
+      "Native A/A")                             ~ "African American / Native American"
+
+    # undecided, uncomment once you've chosen:
+    # "NA"                          ~ ???,
+    # c("Mix", "Mixed")             ~ ???,
+    # "Eyptian"                     ~ ???,
+    # c("Race", "TRUE", "FALSE", "NO") ~ ???
+  )
+)
+```
+
 
 Waitlist 2026 analysis
 
