@@ -82,17 +82,38 @@ ui <- fluidPage(
             selected = "Age group"
           )
         ),
-        column(8, tags$p("PLACEHOLDER: one sentence on what these charts show."))
+        column(8, tags$p("An Analysis of Experience on the Waitlist"))
       ),
       fluidRow(
         column(6, plotlyOutput("mob_time_plot", height = "300px")),
-        column(6, plotlyOutput("mob_transitions_plot", height = "300px"))
-      ),
+        column(6, 
+          tabsetPanel(
+            tabPanel("Still on waitlist",
+              plotlyOutput("mob_transitions_plot", height = "300px")
+              ),
+            tabPanel("Left Waitlist",
+                     plotlyOutput("mob_trainsitions_plot_2", height = "300px")
+                  )
+                )
+             )
+          ),
     fluidRow(
-      column(12, tags$p("Individual Journeys"))
-    )
-    ),
-    
+      column(12, tags$p("Individual Journeys")), 
+      column(12, 
+             tabsetPanel(
+               tabPanel("Person 1", 
+                  plotlyOutput("person_1_journey_plot", height = "300px")
+                ),
+               tabPanel("Person 2", 
+                        plotlyOutput("person_2_journey_plot", height = "300px")
+                      ),
+               tabPanel("Person 3", 
+                        plotlyOutput("person_3_journey_plot", height = "300px")
+                    )
+                  )
+                )
+              )
+           ),
     # Tab 3: NUMBERS OF CLIENTS & DEMOGRAPHICS SERVED
     nav_panel(
       "Clients & Demographics",
@@ -220,11 +241,27 @@ server <- function(input, output, session) {
   ##Mobility----------------
   
   output$mob_time_plot <- renderPlotly({
-    placeholder_plot("PLACEHOLDER: time to enrollment, by the group chosen above")
+    placeholder_plot("Average Time Spent on Waitlist")
   })
   
   output$mob_transitions_plot <- renderPlotly({
-    placeholder_plot("PLACEHOLDER: number of moves on/off the waitlist per person")
+    placeholder_plot("People Still Waiting")
+  })
+  
+  output$mob_trainsitions_plot_2 <- renderPlotly({
+    placeholder_plot("People Never Enrolled")
+  })
+  
+  output$person_1_journey_plot <- renderPlotly({
+    placeholder_plot("Person 1 Pathway")
+  })
+  
+  output$person_2_journey_plot <- renderPlotly({
+    placeholder_plot("Person 2 Pathway")
+  })
+  
+  output$person_3_journey_plot <- renderPlotly({
+    placeholder_plot("Person 3 Pathway")
   })
   
   ##Clients of Numbers----------------
