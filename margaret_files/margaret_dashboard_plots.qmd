@@ -1333,3 +1333,67 @@ plot_6 <- ggplot(
 
 plot_6
 ```
+
+```{r}
+#| label: save-margaret-dashboard-data
+#| purl: false
+
+margaret_folder <- file.path(
+  dirname(mow_data_dir),
+  "Margaret_Dashboard_Plots"
+)
+
+margaret_data_to_save <- list(
+  plot_1 = annual_counts,
+
+  plot_2 = service_counts |>
+    rename(category = service_type),
+
+  plot_3 = funding_counts |>
+    rename(category = funding_group),
+
+  plot_4 = age_counts |>
+    rename(category = age_group),
+
+  plot_5 = race_counts |>
+    rename(category = race),
+
+  plot_6 = veteran_counts
+)
+
+for (i in seq_along(margaret_data_to_save)) {
+
+  plot_folder <- file.path(
+    margaret_folder,
+    paste0("Plot_", i)
+  )
+  dir.create(
+    plot_folder,
+    recursive = TRUE,
+    showWarnings = FALSE
+  )
+  saveRDS(
+    margaret_data_to_save[[i]],
+    file.path(
+      plot_folder,
+      paste0("plot_", i, "_data.rds")
+    )
+  )
+}
+
+margaret_plot_context <- tibble(
+  period_title = period_title,
+  population_subtitle = population_subtitle,
+  age_reference = age_reference,
+  total_served = total_served,
+  service_note = service_note,
+  overlap_note = overlap_note,
+  comparison_note = comparison_note
+)
+
+saveRDS(
+  margaret_plot_context,
+  file.path(margaret_folder, "plot_context.rds")
+)
+
+```

@@ -16,6 +16,7 @@ library(sf)
 # Load in data that is already cleaned/wrangled with EDA code in other files 
 # save these from the EDA scripts with saveRDS(), then read them in here, e.g.
 # ex. numbers_df <- readRDS("data/numbers_by_month.rds")
+source("Margaret_Dashboard_Plots/margaret_setup.R")
 
 # Define any functions you'll need to use upfront
 # ex. hide any group smaller than 10 people
@@ -114,38 +115,42 @@ ui <- fluidPage(
                 )
               )
            ),
-    # Tab 3: NUMBERS OF CLIENTS & DEMOGRAPHICS SERVED
+    # Tab 3: NUMBERS OF CLIENTS & DEMOGRAPHICS SERVED - MARGARET
     nav_panel(
       "Clients & Demographics",
+      
       tags$h2("Who we serve"),
-      fluidRow(
-        column(
-          12,
-          tabsetPanel(
-            tabPanel(
-              "Numbers of Clients",
-              plotlyOutput("numbers_plot", height = "300px"),
-              tableOutput("numbers_table")
-            ),
-            tabPanel(
-              "Demographics Served",
-              plotlyOutput("demo_plot", height = "300px"),
-              tags$div(
-                style = "display: flex; justify-content: center; margin-top: 15px;",
-                radioButtons(
-                  "demo_pop",
-                  label = NULL,
-                  choices = c("Clients", "Waitlist"),
-                  selected = "Clients",
-                  inline = TRUE
-                )
-              )
-            )
-          )
+      
+      tabsetPanel(
+        id = "margaret_subtabs",
+        
+        tabPanel(
+          "Numbers of Clients",
+          
+          tags$br(),
+          plotOutput("margaret_plot_1", height = "600px"),
+          
+          tags$hr(),
+          plotOutput("margaret_plot_2", height = "650px"),
+          
+          tags$hr(),
+          plotOutput("margaret_plot_3", height = "750px")
+        ),
+        
+        tabPanel(
+          "Demographics Served",
+          
+          tags$br(),
+          plotOutput("margaret_plot_4", height = "700px"),
+          
+          tags$hr(),
+          plotOutput("margaret_plot_5", height = "1000px"),
+          
+          tags$hr(),
+          plotOutput("margaret_plot_6", height = "750px")
         )
       )
     ),
-    
     # Tab 4: FUNDING SOURCES
     nav_panel(
       "Funding Sources",
@@ -220,9 +225,6 @@ server <- function(input, output, session) {
   # Access a data frame interactively
   # helpful for filtering/sorting by a user selection e.g. waitlist/client radio buttons
   # call it like a function, like demo_filtered(), everywhere you use it
-  demo_filtered <- reactive({
-    demo_df |> filter(group_type == input$demo_pop) #why we need the reactive element
-  })
   
   funding_filtered <- reactive({
     funding_df |>
@@ -264,68 +266,207 @@ server <- function(input, output, session) {
     placeholder_plot("Person 3 Pathway")
   })
   
-  ##Clients of Numbers----------------
+  ## Clients and Demographics ----
   
-  #Make a plot you can hover over
-  ##PLOTLY EXAMPLE 1: line chart
-  ##the text shown on hover is the label_text column (built when the data was made, can also mutate it here)
-  output$numbers_plot <- renderPlotly({
-    ggplotly(
-      ggplot(
-        numbers_df,
-        aes(
-          x = date,
-          y = active_clients,
-          label = label_text #column in df or can mutate
-        )
-      ) +
-        geom_line(color = "#012169") +
-        theme_minimal() +
-        labs(
-          x = "Month",
-          y = "Active clients",
-          title = "Active Clients by Month",
-          caption = "Source: PLACEHOLDER"
-        ),
-      tooltip = c("label")
-    ) |>
-      style(hovertemplate = paste0(numbers_df$label_text, "<extra></extra>"))
-  })
+  ### Plot 1: Annual Service Reach----
   
-  output$numbers_table <- renderTable({
-    #make df or call one
+  output$margaret_plot_1 <- renderPlot({
     
-    #code to make table e.g.
-    numbers_df |>
-      slice_max(date, n = 1) |>
-      mutate(Month = format(date, "%b %Y")) |>
-      select(Month, `Active Clients` = active_clients)
-  })
-  
-  ##Demographics----------------
-  
-  ##PLOTLY EXAMPLE 2: bar chart that changes with the radio buttons
-  ##R may print "Ignoring unknown aesthetics: label", that's fine, plotly still uses it for the hover text
-  output$demo_plot <- renderPlotly({
-    ggplotly(
-      ggplot(
-        demo_filtered(),
-        aes(
-          x = age_group,
-          y = n,
-          label = label_text
+    ggplot(
+      margaret_data$plot_1,
+      aes(x = period_label, y = n_plot)
+    ) +
+      geom_col(
+        fill = "#012169",
+        width = 0.65
+      ) +
+      
+      geom_text(
+        aes(label = count_label),
+        vjust = -0.5,
+        size = 4
+      ) +
+      
+      scale_x_discrete(
+        labels = function(x) str_wrap(x, 19)
+      ) +
+      
+      scale_y_continuous(
+        labels = label_comma(),
+        expand = expansion(mult = c(0, 0.13))
+      ) +
+      
+      labs(
+        title = "Recorded MOW service reach by fiscal year",
+        
+        subtitle = "Each person counts once within each fiscal year.",
+        
+        x = "Fiscal year (July-June)",
+        y = "Distinct people",
+        
+        caption = margaret_caption(
+          margaret_context$service_note,
+          "FY26 is partial and is not directly comparable with a full fiscal year."
         )
       ) +
-        geom_col(fill = "#012169") +
-        theme_minimal() +
-        labs(
-          x = "Age Group",
-          y = "People",
-          title = paste("Age Groups:", input$demo_pop),
-          caption = "Groups under 10 people are hidden. Source: PLACEHOLDER"
-        ),
-      tooltip = c("label")
+      
+      margaret_theme() +
+      
+      theme(
+        axis.title.y = element_text()
+      )
+  })
+  
+  ### Plot 2: Types of Support ----
+  
+  output$margaret_plot_2 <- renderPlot({
+    
+    margaret_count_plot(
+      data = margaret_data$plot_2,
+      
+      title = "Types of MOW support received",
+      
+      subtitle = paste0(
+        margaret_context$period_title,
+        " | ",
+        comma(margaret_context$total_served),
+        " distinct people served"
+      ),
+      
+      caption = margaret_caption(
+        margaret_context$overlap_note,
+        margaret_context$service_note
+      ),
+      
+      headroom = 0.32
     )
+  })
+  
+  ### Plot 3: Funding Categories ----
+  
+  output$margaret_plot_3 <- renderPlot({
+    
+    margaret_count_plot(
+      data = margaret_data$plot_3,
+      
+      title = "People reached by funding category",
+      
+      subtitle = paste0(
+        margaret_context$period_title,
+        " | ",
+        comma(margaret_context$total_served),
+        " distinct people served"
+      ),
+      
+      caption = margaret_caption(
+        margaret_context$overlap_note,
+        "Client-funded includes Private Pay, Private Pay SNAP, and Private Pay PACE.",
+        margaret_context$service_note
+      ),
+      
+      label_width = 27
+    )
+  })
+  
+  ### Plot 4: Age Comparison ----
+  
+  output$margaret_plot_4 <- renderPlot({
+    
+    margaret_comparison_plot(
+      data = margaret_data$plot_4,
+      
+      title = "Age of people served and waitlisted applicants",
+      
+      subtitle = paste0(
+        margaret_context$population_subtitle,
+        "\nAge calculated as of ",
+        margaret_context$age_reference
+      ),
+      
+      caption = margaret_caption(
+        margaret_context$comparison_note,
+        "Unusable or conflicting DOBs remain unknown.",
+        margaret_context$service_note
+      )
+    )
+  })
+  
+  ### Plot 5: Race/Ethnicity Comparison ----
+  
+  output$margaret_plot_5 <- renderPlot({
+    
+    margaret_comparison_plot(
+      data = margaret_data$plot_5,
+      
+      title = "Recorded race/ethnicity of served and waitlisted populations",
+      
+      subtitle = margaret_context$population_subtitle,
+      
+      caption = margaret_caption(
+        margaret_context$comparison_note,
+        "Multiple recorded identities are grouped together.",
+        "Ambiguous Native A/A entries are treated as unknown.",
+        margaret_context$service_note
+      )
+    )
+  })
+  
+  ### Plot 6: Veteran and Spouse Status ----
+  
+  output$margaret_plot_6 <- renderPlot({
+    
+    ggplot(
+      margaret_data$plot_6,
+      aes(x = n_plot, y = status)
+    ) +
+      geom_col(
+        fill = "#012169",
+        width = 0.6
+      ) +
+      
+      geom_text(
+        aes(label = count_label),
+        hjust = -0.08,
+        size = 3.5
+      ) +
+      
+      facet_wrap(
+        ~ measure,
+        ncol = 1,
+        scales = "fixed"
+      ) +
+      
+      scale_y_discrete(
+        drop = FALSE
+      ) +
+      
+      scale_x_continuous(
+        labels = label_comma(),
+        expand = expansion(mult = c(0, 0.35))
+      ) +
+      
+      labs(
+        title = "Veterans and spouses of veterans in client records",
+        
+        subtitle = paste0(
+          margaret_context$period_title,
+          " | ",
+          comma(margaret_context$total_served),
+          " distinct people served"
+        ),
+        
+        x = "Distinct people",
+        
+        caption = margaret_caption(
+          "Both panels use all people served in the selected FY.",
+          "Veteran and spouse status can overlap.",
+          "These are recorded profile fields, not dated assessments.",
+          "Veteran status is unavailable for the complete waitlist.",
+          margaret_context$service_note
+        )
+      ) +
+      
+      margaret_theme()
   })
   
   #Funding Sources----------------
