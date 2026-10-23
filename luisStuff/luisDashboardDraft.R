@@ -1,3 +1,20 @@
+# IDEAS FOR PAGE
+# 2 Graphs (Segmented Bar Plots), with 5 different versions for different FYs
+# 1) Amount of money coming from each source
+# -Split into bars by different broad category (private funding, public funding, etc.)
+# -Segmented by individual source
+# 2) Funding sources of people who left the program
+# -Same categories as other graph, plus a non-funding category (dying/leaving the county, etc.)
+# 
+# Data table can either be the same data as the graphs
+#   Or put all of the data for one funding source together to see change over time more easily
+
+
+
+
+
+
+
 # everything marked PLACEHOLDER is fake data/text that should be replaced
 
 library(shiny)
