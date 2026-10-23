@@ -63,7 +63,7 @@ glimpse(waitlist_23)
 Actual project planning: 
 
 ```{r}
-# same IDs, people appear MANY times
+# same IDs, people appear MANY times — one entry per month
 # seems people have unique waitlist IDs but kinda hard to verify with such little identifying info
 rows <- nrow(waitlist_24)
 distinct_waitlistIDs <- n_distinct(waitlist_24$waitlist_id)
@@ -102,7 +102,7 @@ zipcodes
 # All zip codes can be found in Durham (no way to know if in Durham tho)
 
 # unique levels of stuff
-unique(waitlist_24$race) # definitely some overlap ("Cau" vs. "Cauc", "Hisp" vs "Hispanic, etc.)
+unique(waitlist_24$race) # definitely some overlap ("Cau" vs. "Cauc", "Hisp" vs "Hispanic", etc.)
 unique(waitlist_24$city) # all have parts in Durham County (except NA)
 
 ```
