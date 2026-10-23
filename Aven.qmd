@@ -397,7 +397,7 @@ across_waitlist_22start |>
   !in_waitlist23 & !in_waitlist24 & !in_waitlist25 & !in_waitlist26 & in_clients ~ "less than a year", 
   !in_waitlist23 & !in_waitlist24 & !in_waitlist25 & !in_waitlist26 & !in_clients ~ "left waitlist without being served"
  )) |>
- count(path)
+ count(path) 
 
 #Includes those added to waitlist in 23, but not those who were in waitlist_22
 across_waitlist_23start |>
@@ -430,4 +430,7 @@ across_waitlist_25start |>
   !in_waitlist22 & !in_waitlist23 & !in_waitlist24 & !in_waitlist26 & !in_clients ~ "left waitlist without being served"
  )) |>
  count(path)
+
+across_waitlist_22start |>
+  filter(is.na(path))
 ```
