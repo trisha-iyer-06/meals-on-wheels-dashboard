@@ -22,7 +22,7 @@ clients <- read_excel("Data/Duke Analysis_Clients 2022-2026.xlsx") |>
   clean_names()
 
 waitlist_22 <- read_excel(
-  "Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
+  "Data/Duke_ Waiting List_FY2026 by month (redacted)_2.0.xlsx",
   sheet = 1
   ) |>
   clean_names() |>
@@ -40,7 +40,7 @@ waitlist_22 <- read_excel(
         # dob = as.Date(dob))
 
 waitlist_23 <- read_excel(
-  "Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
+  "Data/Duke_ Waiting List_FY2026 by month (redacted)_2.0.xlsx",
   sheet = 2
   ) |>
   clean_names() |>
@@ -48,29 +48,26 @@ waitlist_23 <- read_excel(
   rename(is_66_plus = x66_or_over)
 
 waitlist_24 <- read_excel(
-  "Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
+  "Data/Duke_ Waiting List_FY2026 by month (redacted)_2.0.xlsx",
   sheet = 3
   ) |>
   clean_names() |>
   rename(is_66_plus = x66_or_over)
 
 waitlist_25 <- read_excel(
-  "Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
+  "Data/Duke_ Waiting List_FY2026 by month (redacted)_2.0.xlsx",
   sheet = 4
   ) |>
   clean_names() |>
   rename(is_66_plus = x66_or_over)
 
 waitlist_26 <- read_excel(
-  "Data/Duke_ Waiting List_FY2026 by month (redacted).xlsx",
+  "Data/Duke_ Waiting List_FY2026 by month (redacted)_2.0.xlsx",
   sheet = 5
   ) |>
   clean_names() |>
   rename(is_66_plus = x66_or_over)
 
-glimpse(clients)
-glimpse(waitlist_22)
-glimpse(waitlist_23)
 ```
 
 # Waitlist 2022 Analysis
@@ -387,50 +384,108 @@ across_waitlist_26start <- waitlist_26 |>
 #| label: counting-mobility-across-waitlist
 
 #Those who were on waitlist 22
-across_waitlist_22start |>
+across_waitlist_22start <- across_waitlist_22start |>
  mutate(path = case_when(
   in_waitlist23 & in_waitlist24 & in_waitlist25 & in_waitlist26  ~ "4 years",
   in_waitlist23 & in_waitlist24 & in_waitlist25 & !in_waitlist26 ~ "3 years",
   in_waitlist23 & in_waitlist24 & !in_waitlist25 & !in_waitlist26 ~ "2 years",
   in_waitlist23 & !in_waitlist24 & !in_waitlist25 & !in_waitlist26 ~ "1 year",
   !in_waitlist23 & (in_waitlist24 | in_waitlist25 | in_waitlist26) ~ "left & then rejoined",
+   !in_waitlist24 & (in_waitlist23 | in_waitlist25 | in_waitlist26) ~ "left & then rejoined",
+   !in_waitlist25 & (in_waitlist23 | in_waitlist24 | in_waitlist26) ~ "left & then rejoined",
   !in_waitlist23 & !in_waitlist24 & !in_waitlist25 & !in_waitlist26 & in_clients ~ "less than a year", 
   !in_waitlist23 & !in_waitlist24 & !in_waitlist25 & !in_waitlist26 & !in_clients ~ "left waitlist without being served"
- )) |>
- count(path) 
+ ))
 
 #Includes those added to waitlist in 23, but not those who were in waitlist_22
-across_waitlist_23start |>
+across_waitlist_23start <- across_waitlist_23start |>
    mutate(path = case_when(
   !in_waitlist22 & in_waitlist24 & in_waitlist25 & in_waitlist26  ~ "3 years",
   !in_waitlist22 & in_waitlist24 & in_waitlist25 & !in_waitlist26 ~ "2 years",
   !in_waitlist22 & in_waitlist24 & !in_waitlist25 & !in_waitlist26 ~ "1 year",
   !in_waitlist22 & !in_waitlist24 & !in_waitlist25 & !in_waitlist26 & in_clients ~ "less than a year",
-  !in_waitlist22 & !in_waitlist24 & (in_waitlist25 | in_waitlist26) ~ "left & then rejoined",
-  !in_waitlist22 & !in_waitlist24 & !in_waitlist25 & !in_waitlist26 & !in_clients ~ "left waitlist without being served"
- )) |>
- count(path)
+  !in_waitlist22 & !in_waitlist24 & (in_waitlist25 | in_waitlist26) ~ "left in 24 & then rejoined",
+  !in_waitlist22 & !in_waitlist25 & (in_waitlist24 | in_waitlist26) ~ "left in 25 & then rejoined",
+  !in_waitlist22 & !in_waitlist24 & !in_waitlist25 & !in_waitlist26 & !in_clients ~ "left waitlist without being served",
+  in_waitlist22 ~ "carry over from waitlist 22"
+ )) 
 
 #Includes those added to waitlist in 24, but not those who were in waitlist 22 or 23
-across_waitlist_24start |>
+across_waitlist_24start <- across_waitlist_24start |>
    mutate(path = case_when(
   !in_waitlist22 & !in_waitlist23 & in_waitlist25 & in_waitlist26  ~ "2 years",
   !in_waitlist22 & !in_waitlist23 & in_waitlist25 & !in_waitlist26 ~ "1 year",
   !in_waitlist22 & !in_waitlist23 & !in_waitlist25 & !in_waitlist26 & in_clients ~ "less than a year",
   !in_waitlist22 & !in_waitlist23 & !in_waitlist25 & in_waitlist26 ~ "left & then rejoined",
-  !in_waitlist22 & !in_waitlist23 & !in_waitlist25 & !in_waitlist26 & !in_clients ~ "left waitlist without being served"
- )) |>
- count(path)
+  !in_waitlist22 & !in_waitlist23 & !in_waitlist25 & !in_waitlist26 & !in_clients ~ "left waitlist without being served",
+   in_waitlist22 | in_waitlist23 ~ "carry over from waitlist 22 or 23",
+   
+ ))
 
 #Includes those added to waitlist in 25, but not those were were in waitlist 22 or 23 or 24
-across_waitlist_25start |>
+across_waitlist_25start <- across_waitlist_25start |>
    mutate(path = case_when(
   !in_waitlist22 & !in_waitlist23 & !in_waitlist24 & in_waitlist26  ~ "1 year",
   !in_waitlist22 & !in_waitlist23 & !in_waitlist24 & !in_waitlist26 & in_clients ~ "less than a year",
-  !in_waitlist22 & !in_waitlist23 & !in_waitlist24 & !in_waitlist26 & !in_clients ~ "left waitlist without being served"
- )) |>
- count(path)
+  !in_waitlist22 & !in_waitlist23 & !in_waitlist24 & !in_waitlist26 & !in_clients ~ "left waitlist without being served",
+  in_waitlist22 | in_waitlist23 | in_waitlist24 ~ "carry over from waitlist 22, 23, or 24"
+ )) 
+
+```
+
+
+```{r}
+#| label: analysis-of-mobility
 
 across_waitlist_22start |>
-  filter(is.na(path))
+  count(path) 
+
+across_waitlist_23start |>
+  count(path)
+
+across_waitlist_24start |>
+  count(path)
+
+across_waitlist_25start |>
+  count(path)
+```
+
+```{r}
+#| label: fixing-race-category
+
+across_waitlist_22start <- across_waitlist_22start |>
+  mutate(race = case_when(
+    race %in% c("AA", "Black") ~ "African American",
+    .default = race
+  ))
+
+across_waitlist_23start <- across_waitlist_23start |>
+  mutate(race = case_when(
+    race %in% c("AA", "Black") ~ "African American",
+    .default = race
+  ))
+
+across_waitlist_24start <- across_waitlist_24start |>
+  mutate(race = case_when(
+    race %in% c("AA", "Black") ~ "African American",
+    .default = race
+  ))
+
+across_waitlist_25start <- across_waitlist_25start |>
+  mutate(race = case_when(
+    race %in% c("AA", "Black") ~ "African American",
+    .default = race
+  ))
+
+
+
+```
+
+```{r}
+#| label: mobility-by-race
+
+across_waitlist_22start |>
+  group_by(race) |>
+  count(path)
+
 ```
