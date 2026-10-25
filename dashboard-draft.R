@@ -116,41 +116,321 @@ ui <- fluidPage(
               )
            ),
     # Tab 3: NUMBERS OF CLIENTS & DEMOGRAPHICS SERVED - MARGARET
+    
     nav_panel(
       "Clients & Demographics",
       
-      tags$h2("Who we serve"),
-      
-      tabsetPanel(
-        id = "margaret_subtabs",
+      tags$div(
+        id = "margaret-page",
         
-        tabPanel(
-          "Numbers of Clients",
-          
-          tags$br(),
-          plotOutput("margaret_plot_1", height = "600px"),
-          
-          tags$hr(),
-          plotOutput("margaret_plot_2", height = "650px"),
-          
-          tags$hr(),
-          plotOutput("margaret_plot_3", height = "750px")
+        tags$style(HTML("
+          #margaret-page {
+            max-width:1400px;
+            margin:0 auto;
+            padding:12px 0 30px;
+          }
+
+          #margaret-page h2,
+          #margaret-page h3 {
+            color:#012169;
+          }
+
+          #margaret-page h3 {
+            font-size:21px;
+            margin-top:0;
+            line-height:1.3;
+          }
+
+          #margaret-page .margaret-card {
+            background:white;
+            border:1px solid #dce3eb;
+            border-radius:10px;
+            padding:22px;
+            margin:0 0 22px;
+            min-width:0;
+          }
+
+          #margaret-page .margaret-grid {
+            display:grid;
+            grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+            gap:22px;
+          }
+
+          #margaret-page .margaret-controls {
+            display:flex;
+            flex-wrap:wrap;
+            gap:15px 35px;
+            align-items:flex-start;
+          }
+
+          #margaret-page .margaret-note {
+            color:#526174;
+            font-size:13px;
+          }
+
+          #margaret-page .margaret-alert {
+            border-left:4px solid #C38218;
+            background:#fff8eb;
+            padding:10px 14px;
+            margin:12px 0;
+          }
+
+          #margaret-page summary {
+            cursor:pointer;
+            color:#012169;
+            font-weight:bold;
+          }
+
+          #margaret-page details li {
+            margin:8px 0;
+          }
+
+          @media(max-width:1050px) {
+            #margaret-page .margaret-grid {
+              grid-template-columns:minmax(0,1fr);
+            }
+          }
+        ")),
+        
+        tags$h2("Who we serve"),
+        
+        tags$p(
+          "Explore service reach and compare recorded client and applicant characteristics."
         ),
         
-        tabPanel(
-          "Demographics Served",
+        
+        # Plot 1: Full-width annual reach
+        
+        tags$div(
+          class = "margaret-card",
           
-          tags$br(),
-          plotOutput("margaret_plot_4", height = "700px"),
+          tags$h3(
+            "Recorded MOW service reach by fiscal year"
+          ),
           
-          tags$hr(),
-          plotOutput("margaret_plot_5", height = "1000px"),
+          tags$p(
+            "Each person counts once within each fiscal year. Hover over a bar for details.",
+            class = "margaret-note"
+          ),
           
-          tags$hr(),
-          plotOutput("margaret_plot_6", height = "750px")
-        )
+          plotlyOutput(
+            "margaret_plot_1",
+            height = "380px"
+          )
+        ),
+        
+        
+        # Fiscal-year selection for detailed charts
+        
+        tags$div(
+          class = "margaret-card",
+          
+          selectInput(
+            "margaret_fy",
+            "Fiscal year for the charts below",
+            
+            choices = margaret_year_choices,
+            selected = margaret_default_fy
+          ),
+          
+          uiOutput("margaret_period_summary"),
+          
+          tags$p(
+            "The selected fiscal year applies to all detailed charts below. Annual reach above always shows all available years.",
+            class = "margaret-note"
+          )
+        ),
+        
+        
+        # Plots 2 and 3: Side by side on wider screens
+        
+        tags$div(
+          class = "margaret-grid",
+          
+          tags$div(
+            class = "margaret-card",
+            
+            tags$h3(
+              "Types of MOW support received"
+            ),
+            
+            radioButtons(
+              "margaret_support_display",
+              "Display",
+              
+              choices = c(
+                "Number" = "count",
+                "Percentage" = "share"
+              ),
+              
+              selected = "count",
+              inline = TRUE
+            ),
+            
+            plotlyOutput(
+              "margaret_plot_2",
+              height = "560px"
+            ),
+            
+            tags$p(
+              "People can receive multiple types of support. Percentages use all people served and can total more than 100%.",
+              class = "margaret-note"
+            )
+          ),
+          
+          tags$div(
+            class = "margaret-card",
+            
+            tags$h3(
+              "People reached by funding category"
+            ),
+            
+            radioButtons(
+              "margaret_funding_display",
+              "Display",
+              
+              choices = c(
+                "Number" = "count",
+                "Percentage" = "share"
+              ),
+              
+              selected = "count",
+              inline = TRUE
+            ),
+            
+            plotlyOutput(
+              "margaret_plot_3",
+              height = "560px"
+            ),
+            
+            tags$p(
+              "People can appear in multiple funding categories. Percentages use all people served and can total more than 100%.",
+              class = "margaret-note"
+            )
+          )
+        ),
+        
+        
+        # Plots 4 and 5: Combined demographics chart
+        
+        tags$div(
+          class = "margaret-card",
+          
+          tags$h3("Population demographics"),
+          
+          tags$div(
+            class = "margaret-controls",
+            
+            radioButtons(
+              "margaret_demo_measure",
+              "Compare by",
+              
+              choices = c(
+                "Age" = "age",
+                "Race / ethnicity" = "race"
+              ),
+              
+              selected = "age",
+              inline = TRUE
+            ),
+            
+            radioButtons(
+              "margaret_demo_display",
+              "Display",
+              
+              choices = c(
+                "Percentage" = "share",
+                "Number" = "count"
+              ),
+              
+              selected = "share",
+              inline = TRUE
+            ),
+            
+            checkboxGroupInput(
+              "margaret_demo_populations",
+              "Populations",
+              
+              choices = c(
+                "Served",
+                "Waitlisted"
+              ),
+              
+              selected = c(
+                "Served",
+                "Waitlisted"
+              ),
+              
+              inline = TRUE
+            )
+          ),
+          
+          uiOutput("margaret_demo_note"),
+          
+          uiOutput("margaret_demo_chart")
+        ),
+        
+        
+        # Plot 6: Veteran/spouse status
+        
+        tags$div(
+          class = "margaret-card",
+          
+          tags$h3(
+            "Veteran and spouse status in client records"
+          ),
+          
+          tags$div(
+            class = "margaret-controls",
+            
+            radioButtons(
+              "margaret_veteran_measure",
+              "Show",
+              
+              choices = c(
+                "Veteran status" =
+                  "Recorded veteran status",
+                
+                "Spouse of veteran" =
+                  "Recorded spouse-of-veteran status"
+              ),
+              
+              selected = "Recorded veteran status",
+              inline = TRUE
+            ),
+            
+            radioButtons(
+              "margaret_veteran_display",
+              "Display",
+              
+              choices = c(
+                "Number" = "count",
+                "Percentage" = "share"
+              ),
+              
+              selected = "count",
+              inline = TRUE
+            )
+          ),
+          
+          plotlyOutput(
+            "margaret_plot_6",
+            height = "310px"
+          ),
+          
+          tags$p(
+            "Both measures use all people served in the selected fiscal year. Veteran and spouse status can overlap. These are recorded profile fields, not dated assessments. Veteran status is unavailable for the complete waitlist.",
+            class = "margaret-note"
+          )
+        ),
+        
+        
+        # Expandable explanatory notes
+        
+        uiOutput("margaret_data_notes")
       )
     ),
+    
     # Tab 4: FUNDING SOURCES
     nav_panel(
       "Funding Sources",
@@ -268,205 +548,200 @@ server <- function(input, output, session) {
   
   ## Clients and Demographics ----
   
-  ### Plot 1: Annual Service Reach----
-  
-  output$margaret_plot_1 <- renderPlot({
+  margaret_selected <- reactive({
+    req(input$margaret_fy)
     
-    ggplot(
-      margaret_data$plot_1,
-      aes(x = period_label, y = n_plot)
-    ) +
-      geom_col(
-        fill = "#012169",
-        width = 0.65
-      ) +
-      
-      geom_text(
-        aes(label = count_label),
-        vjust = -0.5,
-        size = 4
-      ) +
-      
-      scale_x_discrete(
-        labels = function(x) str_wrap(x, 19)
-      ) +
-      
-      scale_y_continuous(
-        labels = label_comma(),
-        expand = expansion(mult = c(0, 0.13))
-      ) +
-      
-      labs(
-        title = "Recorded MOW service reach by fiscal year",
-        
-        subtitle = "Each person counts once within each fiscal year.",
-        
-        x = "Fiscal year (July-June)",
-        y = "Distinct people",
-        
-        caption = margaret_caption(
-          margaret_context$service_note,
-          "FY26 is partial and is not directly comparable with a full fiscal year."
-        )
-      ) +
-      
-      margaret_theme() +
-      
-      theme(
-        axis.title.y = element_text()
-      )
-  })
-  
-  ### Plot 2: Types of Support ----
-  
-  output$margaret_plot_2 <- renderPlot({
+    selected <- margaret_bundle$by_fy[[input$margaret_fy]]
     
-    margaret_count_plot(
-      data = margaret_data$plot_2,
-      
-      title = "Types of MOW support received",
-      
-      subtitle = paste0(
-        margaret_context$period_title,
-        " | ",
-        comma(margaret_context$total_served),
-        " distinct people served"
-      ),
-      
-      caption = margaret_caption(
-        margaret_context$overlap_note,
-        margaret_context$service_note
-      ),
-      
-      headroom = 0.32
-    )
-  })
-  
-  ### Plot 3: Funding Categories ----
-  
-  output$margaret_plot_3 <- renderPlot({
-    
-    margaret_count_plot(
-      data = margaret_data$plot_3,
-      
-      title = "People reached by funding category",
-      
-      subtitle = paste0(
-        margaret_context$period_title,
-        " | ",
-        comma(margaret_context$total_served),
-        " distinct people served"
-      ),
-      
-      caption = margaret_caption(
-        margaret_context$overlap_note,
-        "Client-funded includes Private Pay, Private Pay SNAP, and Private Pay PACE.",
-        margaret_context$service_note
-      ),
-      
-      label_width = 27
-    )
-  })
-  
-  ### Plot 4: Age Comparison ----
-  
-  output$margaret_plot_4 <- renderPlot({
-    
-    margaret_comparison_plot(
-      data = margaret_data$plot_4,
-      
-      title = "Age of people served and waitlisted applicants",
-      
-      subtitle = paste0(
-        margaret_context$population_subtitle,
-        "\nAge calculated as of ",
-        margaret_context$age_reference
-      ),
-      
-      caption = margaret_caption(
-        margaret_context$comparison_note,
-        "Unusable or conflicting DOBs remain unknown.",
-        margaret_context$service_note
+    validate(
+      need(
+        !is.null(selected),
+        "No prepared summary for this fiscal year."
       )
     )
+    
+    selected
   })
   
-  ### Plot 5: Race/Ethnicity Comparison ----
   
-  output$margaret_plot_5 <- renderPlot({
-    
-    margaret_comparison_plot(
-      data = margaret_data$plot_5,
-      
-      title = "Recorded race/ethnicity of served and waitlisted populations",
-      
-      subtitle = margaret_context$population_subtitle,
-      
-      caption = margaret_caption(
-        margaret_context$comparison_note,
-        "Multiple recorded identities are grouped together.",
-        "Ambiguous Native A/A entries are treated as unknown.",
-        margaret_context$service_note
-      )
+  output$margaret_period_summary <- renderUI({
+    tags$p(
+      margaret_selected()$context$population_subtitle
     )
   })
   
-  ### Plot 6: Veteran and Spouse Status ----
   
-  output$margaret_plot_6 <- renderPlot({
+  output$margaret_data_notes <- renderUI({
+    context <- margaret_selected()$context
     
-    ggplot(
-      margaret_data$plot_6,
-      aes(x = n_plot, y = status)
-    ) +
-      geom_col(
-        fill = "#012169",
-        width = 0.6
-      ) +
+    tags$details(
+      class = "margaret-card",
       
-      geom_text(
-        aes(label = count_label),
-        hjust = -0.08,
-        size = 3.5
-      ) +
+      tags$summary(
+        "Definitions and data notes"
+      ),
       
-      facet_wrap(
-        ~ measure,
-        ncol = 1,
-        scales = "fixed"
-      ) +
-      
-      scale_y_discrete(
-        drop = FALSE
-      ) +
-      
-      scale_x_continuous(
-        labels = label_comma(),
-        expand = expansion(mult = c(0, 0.35))
-      ) +
-      
-      labs(
-        title = "Veterans and spouses of veterans in client records",
+      tags$ul(
+        tags$li(context$service_note),
         
-        subtitle = paste0(
-          margaret_context$period_title,
-          " | ",
-          comma(margaret_context$total_served),
-          " distinct people served"
+        tags$li(context$overlap_note),
+        
+        tags$li(context$comparison_note),
+        
+        tags$li(
+          "Client-funded includes Private Pay, Private Pay SNAP, and Private Pay PACE."
         ),
         
-        x = "Distinct people",
+        tags$li(
+          "Unusable or conflicting dates of birth remain unknown."
+        ),
         
-        caption = margaret_caption(
-          "Both panels use all people served in the selected FY.",
-          "Veteran and spouse status can overlap.",
-          "These are recorded profile fields, not dated assessments.",
-          "Veteran status is unavailable for the complete waitlist.",
-          margaret_context$service_note
+        tags$li(
+          "Multiple recorded race/ethnicity identities are grouped together. Ambiguous Native A/A entries are treated as unknown."
+        ),
+        
+        tags$li(
+          "Unknown categories remain in the percentage denominators. Hiding a population does not change the other population's percentages."
+        ),
+        
+        tags$li(
+          "Any values flagged as hidden in the saved summaries remain suppressed in both labels and hover text."
         )
-      ) +
+      )
+    )
+  })
+  ### Plot 1: Annual Service Reach ----
+  
+  output$margaret_plot_1 <- renderPlotly({
+    margaret_annual_plot()
+  })
+  ### Plot 2: Types of Support ----
+  
+  output$margaret_plot_2 <- renderPlotly({
+    req(input$margaret_support_display)
+    
+    margaret_bar_plot(
+      margaret_selected()$data$plot_2,
       
-      margaret_theme()
+      display = input$margaret_support_display
+    )
+  })
+  ### Plot 3: Funding Categories ----
+  
+  output$margaret_plot_3 <- renderPlotly({
+    req(input$margaret_funding_display)
+    
+    margaret_bar_plot(
+      margaret_selected()$data$plot_3,
+      
+      display = input$margaret_funding_display
+    )
+  })
+  ### Plots 4 and 5: Combined Demographic Comparison ----
+  
+  output$margaret_demo_chart <- renderUI({
+    req(input$margaret_demo_measure)
+    
+    plotlyOutput(
+      "margaret_plot_4",
+      
+      height = if (input$margaret_demo_measure == "age") {
+        "480px"
+      } else {
+        "800px"
+      }
+    )
+  })
+  
+  
+  output$margaret_demo_note <- renderUI({
+    req(input$margaret_demo_measure)
+    
+    context <- margaret_selected()$context
+    
+    tags$div(
+      class = "margaret-note",
+      
+      tags$p(
+        context$comparison_note
+      ),
+      
+      tags$p(
+        "Percentages use each population's full total, including unknown categories. Waitlisted counts represent distinct applicant IDs."
+      ),
+      
+      if (input$margaret_demo_measure == "age") {
+        tags$p(
+          paste(
+            "Age calculated as of",
+            context$age_reference
+          )
+        )
+      }
+    )
+  })
+  
+  
+  output$margaret_plot_4 <- renderPlotly({
+    req(
+      input$margaret_demo_measure,
+      input$margaret_demo_display
+    )
+    
+    validate(
+      need(
+        length(input$margaret_demo_populations) > 0,
+        "Select at least one population above."
+      )
+    )
+    
+    plot_name <- if (input$margaret_demo_measure == "age") {
+      "plot_4"
+    } else {
+      "plot_5"
+    }
+    
+    d <- margaret_selected()$data[[plot_name]]
+    
+    d <- d[
+      as.character(d$population) %in%
+        input$margaret_demo_populations,
+      ,
+      drop = FALSE
+    ]
+    
+    margaret_bar_plot(
+      d,
+      
+      display = input$margaret_demo_display,
+      
+      grouped = TRUE
+    )
+  })
+  ### Plot 6: Veteran and Spouse Status ----
+  
+  output$margaret_plot_6 <- renderPlotly({
+    req(
+      input$margaret_veteran_measure,
+      input$margaret_veteran_display
+    )
+    
+    d <- margaret_selected()$data$plot_6
+    
+    d <- d[
+      as.character(d$measure) ==
+        input$margaret_veteran_measure,
+      ,
+      drop = FALSE
+    ]
+    
+    d$category <- d$status
+    
+    margaret_bar_plot(
+      d,
+      
+      display = input$margaret_veteran_display
+    )
   })
   
   #Funding Sources----------------
