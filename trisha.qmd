@@ -126,60 +126,50 @@ Cleaning up the `race` column:
 waitlist_all <- bind_rows(list(waitlist_22, waitlist_23, waitlist_24,
                                waitlist_26, waitlist_26))
 
-waitlist_all <- waitlist_all |>
-  mutate(
-  race = recode_values(
-    str_squish(race),
-    # single categories
-    c("AA", "Black", "African American") ~ "African American",
-    c("Hispanic", "Hisp", "Hisp.") ~ "Hispanic",
-    #using federal classifications of Egyptian/Arab people as white
-    c("Cauc", "CAU", "Cau", "Cacu", "Eyptian") ~ "White", 
-    c("Asian", "Asian-American") ~ "Asian",
-    c("Nat. Amer.", "Native American/Alaskan", 
-      "NA/Alaskan", "NA") ~ "Native American",
-    "Nat. Hawaiian" ~ "Native Hawaiian",
-    c("Refused", "Refused to Answer") ~ "Refused to Answer",
-    c("Unknown", "Unkn", "Unk", "unk", "Unko",
-      "Unkown", "Unknkown", "Unknown Race") ~ "Unknown",
-    # multiracial (alphabetical order, " / " delimiter)
-    c("AA/Cauc") ~ "African American / White",
-    c("AA/Hisp.", "AA/Hispanic", "AA/H") ~ "African American / Hispanic",
-    c("AA/Cauc/Hisp", "AA/Cauc/Hisp.",
-      "AA and Cauc/Hisp") ~ "African American / Hispanic / White",
-    c("Hisp/Cauc", "Hispanic/Cauc") ~ "Hispanic / White",
-    "Asian/Cauc" ~ "Asian / White",
-    "N. Am/Cauc" ~ "Native American / White",
-    c("NA", "NA/AA", "NA/Ala/AA", "NA/Alas./AA",
-      "Nat. Amer/AA", "NA/A and AA", 
-      "Native A/A") ~ "African American / Native American",
-    c("Mix", "Mixed") ~ "Unspecified Multiracial",
-    default = NA,
-    unmatched = "default"
-  )) |>
-  mutate(race_simple = case_when(race %in% native_american ~ "Native American",
-                                 race %in% unknown ~ "Unknown",
-                                 race %in% multiracial ~ "Multiracial",
-                                 .default = race
-    )) |>
-  relocate(race_simple, .after = race)
+clean_race <- function(data) {
+  data |>
+    mutate(
+      race = recode_values(
+        str_squish(race),
+        # single categories
+        c("AA", "Black", "African American")       ~ "African American",
+        c("Hispanic", "Hisp", "Hisp.")             ~ "Hispanic",
+        # using federal classification of Egyptian/Arab people as white
+        c("Cauc", "CAU", "Cau", "Cacu", "Eyptian") ~ "White",
+        c("Asian", "Asian-American")               ~ "Asian",
+        c("Nat. Amer.", "Native American/Alaskan",
+          "NA/Alaskan", "NA")                      ~ "Native American",
+        "Nat. Hawaiian"                            ~ "Native Hawaiian",
+        c("Refused", "Refused to Answer")          ~ "Refused to Answer",
+        c("Unknown", "Unkn", "Unk", "unk", "Unko",
+          "Unkown", "Unknkown", "Unknown Race")    ~ "Unknown",
+        # multiracial (alphabetical order, " / " delimiter)
+        "AA/Cauc"                                  ~ "African American / White",
+        c("AA/Hisp.", "AA/Hispanic", "AA/H")       ~ "African American / Hispanic",
+        c("AA/Cauc/Hisp", "AA/Cauc/Hisp.",
+          "AA and Cauc/Hisp")                      ~ "African American / Hispanic / White",
+        c("Hisp/Cauc", "Hispanic/Cauc")            ~ "Hispanic / White",
+        "Asian/Cauc"                               ~ "Asian / White",
+        "N. Am/Cauc"                               ~ "Native American / White",
+        c("NA/AA", "NA/Ala/AA", "NA/Alas./AA",
+          "Nat. Amer/AA", "NA/A and AA",
+          "Native A/A")                            ~ "African American / Native American",
+        c("Mix", "Mixed")                          ~ "Unspecified Multiracial",
+        default = NA,
+        unmatched = "default"
+      ),
+      race_simple = case_when(
+        race %in% c("Unknown", "Refused to Answer") ~ "Unknown",
+        race %in% c("Native American", "Native Hawaiian") ~ "Native American",
+        str_detect(race, " / ") | 
+          race == "Unspecified Multiracial" ~ "Multiracial",
+        .default = race
+      ),
+      .after = race
+    )
+}
 
-native_american <- c("Native American", "Native Hawaiian")
-
-unknown <- c("Unknown", "Refused to Answer")
-
-multiracial <- c("African American / White", 
-                 "African American / Hispanic / White",
-                 "Hispanic / White", "Asian / White", 
-                 "Native American / White", 
-                 "African American / Native American",
-                 "Unspecified Multiracial")
-
-waitlist_all <- waitlist_all |>
-  mutate(
-    race_simple = 
-  ) |>
-  relocate(race_simple, .after = race)
+waitlist_all <- clean_race(waitlist_all)
 
 clients <- clients_raw |>
   rename(has_active_home_delivered_meals = 
@@ -193,20 +183,41 @@ clients <- clients_raw |>
          is_veteran = case_when(is_veteran == "Y" ~ TRUE,
                                 is_veteran == "N" ~ FALSE,
                                 .default = NA)) |>
-  #insert here: race and simple_race mutate()s
-  #...
-  #need to spend more time cleaning funding category!
-  mutate(funding_category = recode_values(
+  mutate(
+  funding_category = recode_values(
     funding,
-    c("DSS HCCBG", "DSS SSBG", "DSS Non-HCCBG") ~ "Government-funded services",
-    c("Durham County Food Security Grants", "MOWA 2026") ~ "Grant-funded services",
-    c("Donor Funded", "Donor Funded_Long Term") ~ "Donor-supported services", 
-    c("Private Pay", "Private Pay SNAP") ~ "Client-funded services", 
-    c("Donor Funded_2 Weeks", "Unfunded Emergency Meals") ~ "Transitional/emergency services" 
-    c("Weekend Meal Program", "Donated Ensure") ~ "Additional programs or services", 
-    c("Brown", "CAPS 7.47") ~ "Needs further clarification"))
+    c("DSS HCCBG", "DSS SSBG", "DSS Non-HCCBG", 
+      "PACE", "Pace", "APS", "Adult Protective Services",
+      "CAPS", "DSS PEAS", "PEAS", 
+      "DSS County Only Below 60 CM", "DSS HDC5",
+      "DSS ARPA Funding", "Families First CRA") ~ "Government-funded services",
+    c("Durham County Food Security Grant 2023",
+      "Durham County Food Security Grant 2024",
+      "Durham County Food Security Grant 2025",
+      "MOWA 2026") ~ "Grant-funded services",
+    c("Donor Funded", "Donor Funded_Long Term", 
+      "MacKenzie Scott Donation") ~ "Donor-supported services",
+    c("Private Pay", "Private Pay SNAP", 
+      "Private Pay PACE") ~ "Client-funded services",
+    c("Donor Funded_2 Weeks",
+      "Unfunded Emergency Meals") ~ "Transitional/emergency services",
+    c("Weekend Meal Program", "Donated Ensure", 
+      "Donated Goods", "Commodity Supplemental Food Program",
+      "2025 Trinity Ave_WL Pantry") ~ "Additional programs or services",
+    c("Brown", "CAPS 7.47", "Client Signature") ~ "Needs further clarification"
+  )
+)
 
+clients <- clean_race(clients)
 ```
+
+```{r}
+#| label: export-dfs
+
+write_csv(waitlist_all, "Clean-Data/waitlist_all_clean.csv")
+write_csv(clients, "Clean-Data/clients.csv")
+```
+
 
 
 Waitlist 2026 analysis
