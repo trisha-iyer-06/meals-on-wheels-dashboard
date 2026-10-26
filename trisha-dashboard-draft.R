@@ -40,7 +40,7 @@ placeholder_plot <- function(msg) {
 # UI -----
 
 ui <- fluidPage(
-  theme = shinytheme("cerulean"),
+  theme = shinytheme("cosmo"),
   navset_tab(
     
     # Tab 1: GEOGRAPHY
@@ -57,10 +57,30 @@ ui <- fluidPage(
             selected = "clients"
           )
         ),
-        column(8, tags$p("PLACEHOLDER: one sentence on what this map shows."))
+        column(8, tags$p("Instructions for how to tailor/give inputs to the map: <insert>"))
       ),
       fluidRow(
-        column(8, plotlyOutput("geo_plot", height = "400px")),
+        column(8, plotlyOutput("map-mow-clients", height = "400px")),
+        column(8, plotlyOutput("map-durham-health", height = "400px"))
+      ),
+      fluidRow(
+        column(12, tags$p("Some other statistics")), 
+        column(12, 
+               tabsetPanel(
+                 tabPanel("Summary Statistic graph 1", 
+                          plotlyOutput("geography-plot-1", height = "300px")
+                 ),
+                 tabPanel("Summary Statistic graph 2", 
+                          plotlyOutput("geography-plot-2", height = "300px")
+                 ),
+                 tabPanel("Summary Statistic Table", 
+                          plotlyOutput("geography-stat-table", height = "300px")
+                 )
+               )
+        ),
+        column(12, renderDT("geography-summary-stat-plot", height = "300px"))
+      ),
+      fluidRow(
         column(
           4,
           tags$h4("Notes"),
