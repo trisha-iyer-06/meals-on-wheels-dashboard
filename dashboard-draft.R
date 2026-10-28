@@ -43,33 +43,83 @@ ui <- fluidPage(
   theme = shinytheme("cerulean"),
   navset_tab(
     
-    # Tab 1: GEOGRAPHY
+    ## Tab 1: GEOGRAPHY ----
     nav_panel(
       "Geography",
       tags$h2("Where we serve"), # an HTML header, can change to h3 for different size etc.
-      fluidRow(
-        column(
-          4,
-          selectInput(
+      
+      #top: 2 columns
+      #panel for inputs on the left, stack two maps on the right
+      sidebarLayout(
+        sidebarPanel(
+          width = 4,
+          input_switch(
             "geo_layer",
-            label = "Map Layer",
-            choices = c("Clients" = "clients", "Waitlist" = "waitlist"),
-            selected = "clients"
+            "Show waitlist members (on) / clients (off)"
+          ),
+          selectInput(
+            "map_color_layer",
+            label = "Variable of interest to map",
+            choices = c("Absolute counts served", "% of population served",
+                        "Length of time waiting"),
+            selected = "% of population served"
+          ),
+          selectInput(
+            "map_program_type",
+            label = "MOW Program Offered",
+            choices = meal_options,
+            selected = "Hot Lunch"
+          ),
+          selectInput(
+            "health_stat_type",
+            label = "Health statistic of interest to map",
+            choices = c("911 calls", "ER visits"), #! to update later
+            selected = "911 calls"
           )
         ),
-        column(8, tags$p("PLACEHOLDER: one sentence on what this map shows."))
+        mainPanel(
+          width = 8,
+          plotlyOutput("map_mow_clients", height = "400"), #MOW data
+          plotlyOutput("map_durham_health", height = "400px") #public data
+        )
+      ),
+      
+      #bottom: row by row
+      fluidRow(
+        column(12, tags$p("Some other statistics"))
       ),
       fluidRow(
-        column(8, plotlyOutput("geo_plot", height = "400px")),
         column(
-          4,
+          12,
+          tabsetPanel(
+            tabPanel(
+              "Summary Statistic graph 1",
+              plotlyOutput("geography_plot_1", height = "300px")
+            ),
+            tabPanel(
+              "Summary Statistic graph 2",
+              plotlyOutput("geography_plot_2", height = "300px")
+            ),
+            tabPanel(
+              "Summary Statistic Table",
+              DT::dataTableOutput("geography_stat_table") #was plotlyOutput, a table needs a table output
+            )
+          )
+        )
+      ),
+      fluidRow(
+        column(12, DT::dataTableOutput("geography_summary_stat_plot")) #was renderDT(), that goes in the server
+      ),
+      fluidRow(
+        column(
+          12,
           tags$h4("Notes"),
-          tags$p("PLACEHOLDER: caveats (ZIP-level only, margins of error on population estimates, etc.)")
+          tags$p("placeholder text")
         )
       )
     ),
     
-    # Tab 2: MOBILITY
+    ## Tab 2: MOBILITY----
     nav_panel(
       "Mobility",
       tags$h2("Mobility On and Off the Waitlist"),
@@ -122,7 +172,7 @@ ui <- fluidPage(
                 )
               )
            ),
-    # Tab 3: NUMBERS OF CLIENTS & DEMOGRAPHICS SERVED - MARGARET
+    ## Tab 3: NUMBERS OF CLIENTS & DEMOGRAPHICS SERVED - MARGARET----
     
     nav_panel(
       "Clients & Demographics",
@@ -438,7 +488,7 @@ ui <- fluidPage(
       )
     ),
     
-    # Tab 4: FUNDING SOURCES
+    ## Tab 4: FUNDING SOURCES----
     nav_panel(
       "Funding Sources",
       tags$h2("How services are funded"),
@@ -460,7 +510,7 @@ ui <- fluidPage(
       )
     ),
     
-    #Tab 5: FINAL RECOMMENDATIONS
+    ##Tab 5: FINAL RECOMMENDATIONS ----
     nav_panel(
       "Recommendations",
       tags$h2("Final Recommendations"),
@@ -487,7 +537,7 @@ ui <- fluidPage(
       )
     ),
     
-    #Tab 6: ABOUT
+    ##Tab 6: ABOUT----
     nav_panel(
       "About/References",
       tags$h2("About the Creators and References"),
@@ -523,9 +573,30 @@ server <- function(input, output, session) {
   
   #Make a map (placeholder until the sf object is ready)
   ##swap in geo_sf and geom_sf() once the ZIP shapes are joined; input$geo_layer picks which data to show
-  output$geo_plot <- renderPlotly({
-    placeholder_plot("PLACEHOLDER: map of clients per 1,000 adults 60+ by ZIP")
+  output$map_mow_clients <- renderPlotly({
+    placeholder_plot("PLACEHOLDER: map of clients/waitlisted people per 1,000 adults 60+ by ZIP")
   })
+  
+  output$map_durham_health <- renderPlotly({
+    placeholder_plot("PLACEHOLDER: map of 911 calls/other metrics per 1,000 adults 60+ by ZIP")
+    #use alpha to make color layers by different events (ER visits, 911 calls, etc.) translucent
+    #use input from sidebar panel to select one specific health metric, default: all
+    #filter(health_type == input$)
+  })
+  
+  output$geography_plot_1 <- renderPlotly({
+    placeholder_plot("PLACEHOLDER: descriptive summary stat 1 goes here")
+  })
+  
+  output$geography_plot_2 <- renderPlotly({
+    placeholder_plot("PLACEHOLDER: descriptive summary stat 2 goes here")
+  })
+  
+  output$geography_stat_table <- renderDT(
+    data.frame(metric = "PLACEHOLDER", value = NA),
+    rownames = FALSE,
+    options = list(dom = "t") #hides the search box/paging for a tiny table
+  )
   
   ##Mobility----------------
   
