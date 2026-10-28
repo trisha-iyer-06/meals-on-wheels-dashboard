@@ -18,8 +18,11 @@ library(janitor)
 library(sf)
 library(readxl)
 
-clients <- read_excel("Data/Duke Analysis_Clients 2022-2026.xlsx") |>
-  clean_names()
+clients_raw <- read_excel("Data/Duke Analysis_Clients 2022-2026.xlsx") |>
+  clean_names() |>
+  mutate(service_start_date = as.Date(service_start_date),
+         service_end_date = as.Date(service_end_date),
+         date_of_birth = as.Date(date_of_birth))
 
 waitlist_22 <- read_excel(
   "Data/Duke_ Waiting List_FY2026 by month (redacted)_2.0.xlsx",
@@ -32,41 +35,82 @@ waitlist_22 <- read_excel(
     wl_month = case_when(
       !is.na(num) ~ as.Date(num, origin = "1899-12-30"),
       TRUE ~ my(sub("Sept","Sep",wl_month))
-    )
-  )
-
-  # mutate(wl_month = as.Date(as.numeric(wl_month), origin = "1989-12-30"),
-        # application_date = as.Date(application_date),
-        # dob = as.Date(dob))
+    ),
+    application_date = as.Date(as.numeric(application_date), 
+                               origin = "1899-12-30"),
+    dob = as.Date(dob),
+    under_60 = case_when(under_60 == "N" ~ FALSE,
+                         under_60 == "Y" ~ TRUE,
+                         .default = NA),
+    is_66_plus = case_when(is_66_plus == "N" ~ FALSE,
+                           is_66_plus == "Y" ~ TRUE,
+                           .default = NA))
 
 waitlist_23 <- read_excel(
   "Data/Duke_ Waiting List_FY2026 by month (redacted)_2.0.xlsx",
   sheet = 2
   ) |>
   clean_names() |>
-  select(-c(x5, x6, x10, x11)) |>
-  rename(is_66_plus = x66_or_over)
+  rename(is_66_plus = x66_or_over) |>
+  mutate(wl_month = as.Date(wl_month),
+         application_date = as.Date(application_date),
+         dob = as.Date(dob),
+         under_60 = case_when(under_60 == "N" ~ FALSE,
+                              under_60 == "Y" ~ TRUE,
+                              .default = NA),
+         is_66_plus = case_when(is_66_plus == "N" ~ FALSE,
+                                is_66_plus == "Y" ~ TRUE,
+                                .default = NA))
 
 waitlist_24 <- read_excel(
   "Data/Duke_ Waiting List_FY2026 by month (redacted)_2.0.xlsx",
   sheet = 3
   ) |>
   clean_names() |>
-  rename(is_66_plus = x66_or_over)
+  rename(is_66_plus = x66_or_over) |>
+  mutate(wl_month = as.Date(wl_month),
+         application_date = as.Date(application_date),
+         dob = as.Date(dob),
+         under_60 = case_when(under_60 == "N" ~ FALSE,
+                              under_60 == "Y" ~ TRUE,
+                              .default = NA),
+         is_66_plus = case_when(is_66_plus == "N" ~ FALSE,
+                                is_66_plus == "Y" ~ TRUE,
+                                .default = NA))
 
 waitlist_25 <- read_excel(
   "Data/Duke_ Waiting List_FY2026 by month (redacted)_2.0.xlsx",
   sheet = 4
   ) |>
   clean_names() |>
-  rename(is_66_plus = x66_or_over)
+  rename(is_66_plus = x66_or_over) |>
+  #! mutate(dob = suppressWarnings(as.numeric(dob))) |>
+  mutate(wl_month = as.Date(wl_month),
+         dob = as.Date(as.numeric(dob), origin = "1899-12-31"),
+         application_date = as.Date(application_date),
+         under_60 = case_when(under_60 == "N" ~ FALSE,
+                              under_60 == "Y" ~ TRUE,
+                              .default = NA),
+         is_66_plus = case_when(is_66_plus == "N" ~ FALSE,
+                                is_66_plus == "Y" ~ TRUE,
+                                .default = NA))
 
 waitlist_26 <- read_excel(
   "Data/Duke_ Waiting List_FY2026 by month (redacted)_2.0.xlsx",
   sheet = 5
   ) |>
   clean_names() |>
-  rename(is_66_plus = x66_or_over)
+  rename(is_66_plus = x66_or_over) |>
+  mutate(is_66_plus = as.logical(is_66_plus),
+         wl_month = as.Date(wl_month),
+         application_date = as.Date(application_date),
+         dob = as.Date(dob),
+         under_60 = case_when(under_60 == "N" ~ FALSE,
+                              under_60 == "Y" ~ TRUE,
+                              .default = NA),
+         is_66_plus = case_when(is_66_plus == "N" ~ FALSE,
+                                is_66_plus == "Y" ~ TRUE,
+                                .default = NA))
 
 ```
 

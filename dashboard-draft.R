@@ -75,15 +75,22 @@ ui <- fluidPage(
       tags$h2("Mobility On and Off the Waitlist"),
       fluidRow(
         column(
-          4,
-          selectInput(
-            "mob_group",
-            label = "Compare by",
-            choices = c("Age group", "Race", "Veteran Status", "Zipcode"),
-            selected = "Age group"
-          )
+          6,
+          radioButtons( 
+            inputId = "radio", 
+            label = "Sort by", 
+            choices = list(
+              "Overall" = "Overall",
+              "Race" = "Race", 
+              "Age" = "Age", 
+              "Veteran" = "Veteran Status", 
+              "Zipcode" = "Zipcode"
+            ),
+              inline = TRUE
+            ), 
+          textOutput("choice")
         ),
-        column(8, tags$p("An Analysis of Experience on the Waitlist"))
+        column(6, tags$p("An Analysis of Experience on the Waitlist"))
       ),
       fluidRow(
         column(6, plotlyOutput("mob_time_plot", height = "300px")),
@@ -521,6 +528,10 @@ server <- function(input, output, session) {
   })
   
   ##Mobility----------------
+  
+  output$choice <- renderText({
+    input$radio
+  })
   
   output$mob_time_plot <- renderPlotly({
     placeholder_plot("Average Time Spent on Waitlist")
