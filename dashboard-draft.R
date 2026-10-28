@@ -46,11 +46,24 @@ race_options <- clients |> distinct(race_simple) |> pull()
 
 # UI -----
 
+mow_theme <- bs_theme(
+  bootswatch = "journal",
+  bg = "#FFFFFF",
+  fg = "#000000",
+  primary = "#52B5C2", # light blue 
+  secondary = "#B2CF53", # green
+  info = "#143850", # dark blue
+  success = "#14374F", # gray
+  warning = "#E7C948", # yellow
+  danger = "#AC3F7A" # magenta
+)
+
 ui <- fluidPage(
-  theme = shinytheme("cerulean"),
+  theme = mow_theme, #! theme: customize with meals on wheels colors
   navset_tab(
     
     ## Tab 1: GEOGRAPHY ----
+    # ! her comments: can we overlay (in a different color) MOW clients overlaid with the public health information on a map
     nav_panel(
       "Geography",
       tags$h2("Where we serve"), # an HTML header, can change to h3 for different size etc.
