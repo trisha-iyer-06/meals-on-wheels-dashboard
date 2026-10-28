@@ -205,7 +205,20 @@ clients <- clients_raw |>
       "Donated Goods", "Commodity Supplemental Food Program",
       "2025 Trinity Ave_WL Pantry") ~ "Additional programs or services",
     c("Brown", "CAPS 7.47", "Client Signature") ~ "Needs further clarification"
-  )
+  ), .after = funding) |>
+  mutate(
+  simple_meal_type = recode_values(
+    str_squish(meal_type),
+    c("5 Frozen Meals", "7 Frozen Meals", "2 Frozen Meals",
+      "10 Frozen B D", "5 FRZ BREAKFAST") ~ "Frozen Meals",
+    "Hot Lunch" ~ "Hot Lunch",
+    "Weekend Meal" ~ "Weekend Meal",
+    c("Ensure", "Glucerna") ~ "Nutritional Shakes/Supplements",
+    c("CSFP Box", "Family 1st Box", "Produce Box") ~ "Food Box",
+    c("Pet Food", "Mask", "ClientSignature",
+      "Menu", "Shelf Stable") ~ "Other/Needs further clarification"
+  ),
+  .after = meal_type
 )
 
 clients <- clean_race(clients)
