@@ -32,6 +32,13 @@ placeholder_plot <- function(msg) {
 
 # Read in data frames here
 
+clients <- read_csv("Clean-Data/clients.csv")
+waitlist_all <- read_csv("Clean-Data/waitlist_all_clean.csv")
+
+funding_options <- clients |> distinct(funding_category) |> pull()
+meal_options <- clients |> distinct(simple_meal_type) |> pull()
+race_options <- clients |> distinct(race_simple) |> pull()
+
 # for real maps with sf:
 # zcta_shapes <- tidycensus::get_acs(geography = "zcta", variables = "B01001_001", geometry = TRUE)
 # geo_sf <- zcta_shapes |> left_join(geo_df, by = c("GEOID" = "zip"))
