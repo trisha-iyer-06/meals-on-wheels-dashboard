@@ -124,4 +124,15 @@ summary(clients)
 
 ```{r}
 
+library(sf)
+library(dplyr)
+library(ggplot2)
+
+# Load the built-in North Carolina counties shapefile
+nc_path <- system.file("shape/nc.shp", package = "sf")
+nc <- st_read(nc_path)
+
+# Preview the spatial data frame
+head(nc)
+
 ```
