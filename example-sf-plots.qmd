@@ -1,0 +1,335 @@
+---
+title: "example-sf-plots"
+format: html
+---
+
+---
+title: "STA 313 - Spring 2026 - HW 4"
+subtitle: "New York state of mind"
+author: "Trisha Iyer"
+format: html
+toc: true
+execute:
+  warning: false
+---
+
+```{r}
+#| label: load-packages
+#| message: false
+library(tidyverse)
+library(janitor)
+library(readxl)
+library(ggridges)
+library(tigris)
+library(ggthemes)
+library(patchwork)
+library(scales)
+library(ggrepel)
+```
+
+pending:
+- format all end-of-question references properly - copy paste from earlier homework docs for formatting
+
+## 1 - New York state of counties.
+
+Add parts, narrative, and/or code chunks as needed.
+
+```{r}
+#| label: q1-read-ny-counties-data
+#| cache: true
+ny_counties_raw <- counties(state = "NY", year = 2021, progress_bar = FALSE)
+
+ny_counties <- ny_counties_raw |>
+  clean_names()
+```
+
+#need to get nudging/dodging right
+```{r}
+#| label: q1-plot-ny-counties-labels
+#| fig-width: 10
+ggplot(ny_counties) +
+  geom_sf() +
+  geom_label_repel(
+    aes(geometry = geometry, label = name),
+    stat = "sf_coordinates",
+    size = 3
+  ) +
+  theme_minimal() +
+  labs(
+    x = "Longitude",
+    y = "Latitude",
+    title = "Counties in New York State",
+    caption = "Source: Shapefile obtained using the tigris R package, version 2.1."
+  ) +
+  theme(plot.caption = element_text(hjust = 0))
+```
+
+### AI disclosure
+
+I didn’t use an LLM / Generative AI tool for this question.
+
+### Non-AI reference disclosure
+
+Sources:
+- `counties()` command: <https://www.rdocumentation.org/packages/tigris/versions/2.2.1/topics/counties>
+- `geom_sf()` plotting command, and the accompanying `geom_sf_label()` command: <https://ggplot2.tidyverse.org/reference/ggsf.html>
+- Finding the package that has `geom_label_repel()`: <https://www.rdocumentation.org/packages/ggrepel/versions/0.5/topics/geom_label_repel>
+
+## 2 - New York state of population change.
+
+Add parts, narrative, and/or code chunks as needed.
+
+```{r}
+#| label: q2-read-pop-data
+pop_change_2022_raw <- read_excel(
+  "data/co-est2022-comp-36.xlsx",
+  skip = 6,
+  n_max = 62,
+  col_names = c("county", "total_pop_change_21_22", rep("0", 13))
+)
+```
+
+```{r}
+#| label: q2-clean-pop-data
+pop_change_2022 <- pop_change_2022_raw |>
+  select(c(county, total_pop_change_21_22)) |>
+  mutate(
+    county = str_remove(county, " County, New York"),
+    county = str_remove(county, ".")
+  )
+```
+
+```{r}
+#| label: q2-join-pop-data-with-shapefile
+ny_counties_pop <- ny_counties |>
+  left_join(pop_change_2022, by = join_by(name == county))
+```
+
+```{r}
+#| label: q2-plot-county-populations
+#| fig-width: 10
+#| fig-height: 8
+ggplot(ny_counties_pop) +
+  geom_sf(aes(fill = total_pop_change_21_22), color = "white") +
+  scale_fill_distiller(palette = "RdBu", direction = 1) +
+  theme_minimal() +
+  labs(
+    x = "Longitude",
+    y = "Latitude",
+    title = "Counties in New York State",
+    subtitle = "July 1, 2021 to July 1, 2022",
+    caption = "Sources: Shapefile from the tigris R package (version 2.1), population change data from the US Census Bureau."
+  ) +
+  theme(plot.caption = element_text(hjust = 0), plot.caption.position = "panel")
+```
+
+### AI disclosure
+
+I didn’t use an LLM / Generative AI tool for this question.
+
+### Non-AI reference disclosure
+
+Sources:
+- `read_excel()` documentation (for the special parameters)
+- `str_extract()` documentation. 
+- To get the right phrasing for the RdBu fill palette, I referred to <https://ggplot2.tidyverse.org/reference/scale_brewer.html>
+- Aligning caption to plot using an argument in `theme()`: <https://ggplot2.tidyverse.org/reference/theme.html>
+
+## 3 - New York state of regions.
+
+Add parts, narrative, and/or code chunks as needed.
+
+```{r}
+#| label: q3-read-regions-data
+ny_regions <- read_csv("data/ny-regions.csv")
+```
+```{r}
+#| label: q3-join-regions-pop-data
+ny_counties_pop_regions <- ny_counties_pop |>
+  left_join(ny_regions, by = join_by(name == county))
+```
+
+```{r}
+#| label: q3-mutate-and-plot-borders
+#| fig-width: 10
+#| fig-height: 8
+ny_counties_regions <- ny_counties_pop_regions |>
+  group_by(region) |>
+  summarize(geometry = sf::st_union(geometry))
+
+ny_regions_chloropleth <-
+  ggplot(ny_counties_pop) +
+  geom_sf(aes(fill = total_pop_change_21_22), color = "white") +
+  geom_sf(data = ny_counties_regions, fill = NA, linewidth = 1) +
+  geom_label_repel(
+    data = ny_counties_regions,
+    aes(geometry = geometry, label = str_wrap(region, 10)),
+    stat = "sf_coordinates",
+    size = 3,
+    nudge_x = -0.1,
+    nudge_y = -0.3,
+    min.segment.length = 0.1
+  ) +
+  scale_fill_distiller(palette = "RdBu", direction = 1) +
+  theme_minimal() +
+  labs(
+    x = "Longitude",
+    y = "Latitude",
+    fill = "Population change",
+    title = "Counties in New York State",
+    subtitle = "July 1, 2021 to July 1, 2022",
+    caption = "Sources: Shapefile from the tigris R package (version 2.1), population change data from the US Census Bureau,\nand region data from the Office of the New York State Comptroller."
+  ) +
+  theme(plot.caption = element_text(hjust = 0))
+
+ny_regions_chloropleth
+```
+
+### AI disclosure
+
+I didn’t use an LLM / Generative AI tool for this question.
+
+### Non-AI reference disclosure
+
+Sources:
+- Finding the `st_union` command and combining with `group_by()`: <https://stackoverflow.com/questions/59330611/grouping-by-with-multipolygon-geometry-with-sf-using-r> 
+- `str_wrap()` documentation
+- Left-aligning captions: <https://www.r-bloggers.com/2025/03/how-to-center-ggplot-title-subtitle-and-caption-in-ggplot2-with-r/#google_vignette>
+
+## 4 - New York state of patchwork.
+
+Add parts, narrative, and/or code chunks as needed.
+```{r}
+#| label: q4-make-inset-nyc-plot
+inset_plot <- ny_counties_pop_regions |>
+  filter(region == "New York City") |>
+  ggplot() +
+  geom_sf(aes(fill = total_pop_change_21_22), show.legend = FALSE) +
+  geom_text_repel(
+    aes(geometry = geometry, label = name),
+    stat = "sf_coordinates",
+    size = 3,
+    color = "white",
+    fontface = "bold",
+    min.segment.length = 0.1
+  ) +
+  scale_fill_distiller(palette = "RdBu", direction = 1) +
+  theme_void() +
+  theme(plot.background = element_rect(fill = "gray70"))
+```
+
+#need to mess with legend size and placing of title
+```{r}
+#| label: q4-full-pop-graph-with-inset
+#| fig-width: 10
+#| fig-height: 8
+ny_regions_chloropleth +
+  theme(
+    legend.position = c(0.2, 0.85),
+    legend.direction = "horizontal",
+    legend.title.position = "top",
+    legend.key.width = unit(2, "lines")
+  ) +
+  annotate(
+    "segment",
+    x = -74,
+    xend = -76,
+    y = 40.75,
+    yend = 40.9,
+    linetype = "dotted"
+  ) +
+  annotate(
+    "segment",
+    x = -74,
+    xend = -76,
+    y = 40.75,
+    yend = 40.6,
+    linetype = "dotted"
+  ) +
+  inset_element(inset_plot, 0, 0, 0.7, 0.3)
+```
+
+### AI disclosure
+
+I didn’t use an LLM / Generative AI tool for this question.
+
+### Non-AI reference disclosure
+
+Sources:
+- I didn't use any sources other than the TAs' help in Office Hours and lab.
+
+## 5 - New York state of ridges.
+
+Add parts, narrative, and/or code chunks as needed.
+
+```{r}
+#| label: q5-ridges-plot-by-region
+#| fig-width: 10
+all_but_nyc_plot <- ny_counties_pop_regions |>
+  filter(region != "New York City") |>
+  ggplot(aes(x = total_pop_change_21_22, y = region, fill = region)) +
+  geom_density_ridges(alpha = 0.5) +
+  labs(x = NULL, y = NULL) +
+  scale_x_continuous(
+    labels = label_number(scale = 1 / 1e3, suffix = "K"),
+    n.breaks = 7
+  ) +
+  scale_fill_colorblind() +
+  theme_bw() +
+  theme(legend.position = "none", panel.x.grid.minor = element_blank())
+
+nyc_plot <- ny_counties_pop_regions |>
+  filter(region == "New York City") |>
+  ggplot(aes(x = total_pop_change_21_22)) +
+  geom_density(fill = "gray", alpha = 0.5) +
+  scale_x_continuous(
+    limits = c(-1e5, 1e5),
+    labels = label_number(scale = 1 / 1e3, suffix = "K")
+  ) +
+  scale_y_continuous(breaks = 7.5e-6, labels = c("New York City")) +
+  labs(x = "Population change") +
+  theme_bw() +
+  theme(
+    panel.x.grid.minor = element_blank(),
+    panel.y.grid.major = element_blank(),
+    panel.y.grid.minor = element_blank()
+  )
+
+all_but_nyc_plot /
+  nyc_plot +
+  plot_layout(heights = c(6, 1)) +
+  plot_annotation(
+    title = "Resident Population Change for Counties in New York",
+    subtitle = "July 1, 2021 to July 1, 2022",
+    caption = "Source: Population change data from the US Census Bureau, and region data from the Office of the New York State Comptroller."
+  ) +
+  labs(y = NULL) +
+  theme(plot.title.position = "plot", plot.caption = element_text(hjust = 0))
+```
+
+b. What (if any) question(s) can be answered with this visualization?
+
+- How does population change from 2021-2022 break down across counties within a given region, like Western New York or the Mid-Hudson?
+
+- How does 2021-2022 population change compare for New York City versus other areas of New York State? (Short answer: much larger magnitude of influx/efflux, but much larger variation between boroughs as well.)
+
+- Did different regions of New York generally see a rise or fall in population from 2021 to 2022?
+
+c. Do you have any concerns about using this geom for these data? If no, state why. If yes, state your concern(s) and reason(s) for your concern(s).
+
+One big question I have is about the Long Island data: why is it missing? There are no counties plotted at all. It makes me wonder if Long Island would benefit from the same zoomed-in look that New York City receives in this graph: perhaps the scale of the change is so small or far away from the general x-scale limits of the not-NYC plot's shared axis that it's not showing up for some reason.
+
+Another concern I have about this particular geom is the choice to have the ridges overlap rathe than space out the y-axis enough that there's no overlap. I suppose that the overlapping density curves highlight the similarity in where different regions' distributions cluster and so forth, but from an accessibility standpoint (even with the colorblind color scale) I feel like it's less cluttered, and easier to comprehend, to not have the ridges overlap. Perhaps another argument, or geom, within `ggridges` allows for that.
+
+Finally, density plots can be misleading because they obscure sample size. The smooth density curves erase the viewer's ability to see how many observations make up each part of a region's distribution. For instance, the Western New York, Mid-Hudson, Finger Lakes, and Central New York regions all have outliers with unusually large negative population changes. I'd assume that these outliers all come from one stray county within each region, but without a dot plot or even the frequency y-axis labels of a histograms, it's impossible to know from the visualization. Many regions have peaks near 0 population change, but again it is impossible to compare the relative strength of these peaks without knowing county numbers within each region. One peak might be formed by 3 counties in a region, and another from 10. I'd recommend a histogram or dot plot instead to better show the number of observations. 
+
+### AI disclosure
+
+I didn’t use an LLM / Generative AI tool for this question.
+
+### Non-AI reference disclosure
+
+Sources:
+- The documentation of the `geom_density_ridges()` command.
+- Configuring the ratio of plot heights with patchwork: <- <https://patchwork.data-imaginist.com/articles/guides/layout.html>
+- I found the colorblind color scheme in this `ggthemes` documentation: <https://jrnold.github.io/ggthemes/reference/colorblind.html>
