@@ -274,7 +274,6 @@ waitlist_22 |>
 waitlist_22 |>
   filter(zipcode == 20877 | zipcode == 27113)
 
-  
 
 ```
 
@@ -361,28 +360,43 @@ waitlist_26 |>
 ```{r}
 #| label: join-waitlist-client-data
 
-waitlist22_clients <- full_join(waitlist_22, clients, by = join_by(client_id))
+waitlist22_clients <- waitlist_22 |> 
+  left_join(
+    clients |> select(client_id, gender, veteran_y_n_or_u),              
+    by = join_by(client_id)
+    )
 
-waitlist23_clients <- full_join(waitlist_23, clients, by = join_by(client_id))
+waitlist23_clients <- waitlist_23 |>
+  left_join(
+    clients |> select(client_id, gender, veteran_y_n_or_u),              
+    by = join_by(client_id)
+    )
 
-waitlist24_clients <- full_join(waitlist_24, clients, by = join_by(client_id))
+waitlist24_clients <- waitlist_24 |>
+  left_join(
+    clients |> select(client_id, gender, veteran_y_n_or_u),              
+    by = join_by(client_id)
+    )
 
-waitlist25_clients <- full_join(waitlist_25, clients, by = join_by(client_id))
+waitlist25_clients <- waitlist_25 |>
+  left_join(
+    clients |> select(client_id, gender, veteran_y_n_or_u),              
+    by = join_by(client_id)
+    )
 
-waitlist26_clients <- full_join(waitlist_26, clients, by = join_by(client_id))
-
+waitlist26_clients <- waitlist_26 |>
+  left_join(
+    clients |> select(client_id, gender, veteran_y_n_or_u),              
+    by = join_by(client_id)
+    )
 
 ```
 
+
 ```{r}
-#| label: mobility-analysis
+#| label: across-waitlist-datasets
 
-waitlist26_clients |>
-  filter(is.na(client_id)) |>
-  count(waitlist_id) |>
-  arrange(waitlist_id)
-
-across_waitlist_22start <- waitlist_22 |>
+across_waitlist_22start <- waitlist22_clients |>
   distinct(waitlist_id, .keep_all = TRUE) |>
   mutate(in_waitlist23 = waitlist_id %in% waitlist_23$waitlist_id) |>
   mutate(in_waitlist24 = waitlist_id %in% waitlist_24$waitlist_id) |>
@@ -390,7 +404,7 @@ across_waitlist_22start <- waitlist_22 |>
   mutate(in_waitlist26 = waitlist_id %in% waitlist_26$waitlist_id) |>
   mutate(in_clients = client_id %in% clients$client_id)
 
-across_waitlist_23start <- waitlist_23 |>
+across_waitlist_23start <- waitlist23_clients |>
   distinct(waitlist_id, .keep_all = TRUE) |>
   mutate(in_waitlist22 = waitlist_id %in% waitlist_22$waitlist_id) |>
   mutate(in_waitlist24 = waitlist_id %in% waitlist_24$waitlist_id) |>
@@ -398,7 +412,7 @@ across_waitlist_23start <- waitlist_23 |>
   mutate(in_waitlist26 = waitlist_id %in% waitlist_26$waitlist_id) |>
   mutate(in_clients = client_id %in% clients$client_id)
 
-across_waitlist_24start <- waitlist_24 |>
+across_waitlist_24start <- waitlist24_clients |>
   distinct(waitlist_id, .keep_all = TRUE) |>
   mutate(in_waitlist22 = waitlist_id %in% waitlist_22$waitlist_id) |>
   mutate(in_waitlist23 = waitlist_id %in% waitlist_23$waitlist_id) |>
@@ -406,7 +420,7 @@ across_waitlist_24start <- waitlist_24 |>
   mutate(in_waitlist26 = waitlist_id %in% waitlist_26$waitlist_id) |>
   mutate(in_clients = client_id %in% clients$client_id)
 
-across_waitlist_25start <- waitlist_25 |>
+across_waitlist_25start <- waitlist25_clients |>
   distinct(waitlist_id, .keep_all = TRUE) |>
   mutate(in_waitlist22 = waitlist_id %in% waitlist_22$waitlist_id) |>
   mutate(in_waitlist23 = waitlist_id %in% waitlist_23$waitlist_id) |>
@@ -414,7 +428,7 @@ across_waitlist_25start <- waitlist_25 |>
   mutate(in_waitlist26 = waitlist_id %in% waitlist_26$waitlist_id) |>
   mutate(in_clients = client_id %in% clients$client_id)
 
-across_waitlist_26start <- waitlist_26 |>
+across_waitlist_26start <- waitlist26_clients |>
   distinct(waitlist_id, .keep_all = TRUE) |>
   mutate(in_waitlist22 = waitlist_id %in% waitlist_22$waitlist_id) |>
   mutate(in_waitlist23 = waitlist_id %in% waitlist_23$waitlist_id) |>
@@ -475,8 +489,51 @@ across_waitlist_25start <- across_waitlist_25start |>
   in_waitlist22 | in_waitlist23 | in_waitlist24 ~ "carry over from waitlist 22, 23, or 24"
  )) 
 
+across_waitlist_26start <- across_waitlist_26start |>
+   mutate(path = case_when(
+  !in_waitlist22 & !in_waitlist23 & !in_waitlist24 & !in_waitlist25 & !in_clients  ~ "1 year",
+  !in_waitlist22 & !in_waitlist23 & !in_waitlist24 & !in_waitlist25 & in_clients ~ "less than a year",
+  !in_waitlist22 & !in_waitlist23 & !in_waitlist24 & !in_waitlist25 & !in_clients ~ "left waitlist without being served",
+  in_waitlist22 | in_waitlist23 | in_waitlist24 |in_waitlist25 ~ "carry over from waitlist 22, 23, 24, or 25"
+ )) 
+
 ```
 
+```{r}
+#| label: joining-across-waitlist
+
+across_waitlist_counts <- bind_rows(
+  across_waitlist_22start |> mutate(year = 2022, age = as.character(age), zipcode = as.character(zipcode)), 
+  across_waitlist_23start |> mutate(year = 2023, age = as.character(age), zipcode = as.character(zipcode)),
+  across_waitlist_24start |> mutate(year = 2024, age = as.character(age), zipcode = as.character(zipcode)),
+  across_waitlist_25start |> mutate(year = 2025, age = as.character(age), zipcode = as.character(zipcode)),
+  across_waitlist_26start |> mutate(year = 2026, age = as.character(age), zipcode = as.character(zipcode))
+) |>
+  arrange(year) |>
+  distinct(waitlist_id, .keep_all = TRUE)
+
+across_waitlist_counts <- across_waitlist_counts |>
+  mutate(
+    race = trimws(race),
+    race = na_if(race, "NA"),
+    race_clean = case_when(
+      race %in% c("Cauc", "Cacu", "Cau")                 ~ "White",
+      race %in% c("African American", "AA", "Black")      ~ "African American",
+      race %in% c("Hispanic", "Hisp.", "Hisp")             ~ "Hispanic",
+      race %in% c("Asian", "Asian-American") ~ "Asian",
+      race %in% c("Nat. Amer/AA", "AA/Hispanic", "Mix", "NA/A and AA", "AA and Cauc/Hisp", "AA/Cauc/Hisp.", "AA/Hisp.", "AA/Cauc", "Hispanic/Cauc", "Mixed", "NA/AA", "AA/Cauc/Hisp", "Hisp/Cauc", "Asian/Cauc", "AA/H") ~ "Multiracial",
+      race %in% c("Native American/Alaskan", "NA/Alaskan", "Nat. Amer.", "N. Am/Cauc", "NA/Alas./AA", "NA/Ala/AA", "Native A/A") ~ "Native American",
+      race %in% c("Other", "Nat. Hawaiian", "Eyptian")                ~ "Other",
+      race %in% c("Unknown", "Refused", "Unkown", "Refused to Answer", "Unkn", "Race", "NO", "FALSE", "Unk", "Unko", "unk") | is.na(race) ~ "Unknown/Missing",
+      .default = race
+    )
+  )
+
+#note -- groups like "N. Am/Cauc" were put into native american
+
+across_waitlist_counts |>
+  distinct(race_clean)
+```
 
 ```{r}
 #| label: analysis-of-mobility
@@ -492,35 +549,36 @@ across_waitlist_24start |>
 
 across_waitlist_25start |>
   count(path)
+
+across_waitlist_26start |>
+  count(path)
+
+across_waitlist_counts |>
+  count(path)
 ```
 
 ```{r}
-#| label: fixing-race-category
+#| label: creating-across-waitlist-dataframes
 
-across_waitlist_22start <- across_waitlist_22start |>
-  mutate(race = case_when(
-    race %in% c("AA", "Black") ~ "African American",
-    .default = race
-  ))
+across_waitlist_22start |>
+  filter(path == "left waitlist without being served") |>
+  count(enrolled_while_on_wl)
 
-across_waitlist_23start <- across_waitlist_23start |>
-  mutate(race = case_when(
-    race %in% c("AA", "Black") ~ "African American",
-    .default = race
-  ))
+across_waitlist_23start |>
+  filter(path == "left waitlist without being served") |>
+  count(enrolled_while_on_wl)
 
-across_waitlist_24start <- across_waitlist_24start |>
-  mutate(race = case_when(
-    race %in% c("AA", "Black") ~ "African American",
-    .default = race
-  ))
+across_waitlist_24start |>
+  filter(path == "left waitlist without being served") |>
+  count(enrolled_while_on_wl)
 
-across_waitlist_25start <- across_waitlist_25start |>
-  mutate(race = case_when(
-    race %in% c("AA", "Black") ~ "African American",
-    .default = race
-  ))
+across_waitlist_25start |>
+  filter(path == "left waitlist without being served") |>
+  count(enrolled_while_on_wl)
 
+across_waitlist_23start |>
+  filter(path == "carry over from waitlist 22") |>
+  count(enrolled_while_on_wl)
 
 
 ```
@@ -528,8 +586,81 @@ across_waitlist_25start <- across_waitlist_25start |>
 ```{r}
 #| label: mobility-by-race
 
-across_waitlist_22start |>
-  group_by(race) |>
-  count(path)
+across_waitlist_counts |>
+  count(race_clean, path) |>
+  group_by(race_clean) |>
+  mutate(prop = n/sum(n)) |>
+  ungroup()
 
+```
+
+
+```{r}
+#| label: waitlist-by-zipcode |>
+
+across_waitlist_counts |>
+  group_by(zipcode) |> 
+  count(path) |>
+  mutate(prop = n/sum(n)) |>
+  ungroup() |>
+  arrange(zipcode)
+
+```
+
+```{r}
+#| label: waitlist-by-age
+
+across_waitlist_counts |>
+  mutate(
+    age = as.numeric(age),
+    age_group = case_when(
+    age < 20 ~ "Under 20", 
+    age < 30 ~ "20-29",
+    age < 40 ~ "30-39",
+    age < 50 ~ "40-49",
+    age < 60 ~ "50-59", 
+    age < 70 ~ "60-69", 
+    age < 80 ~ "70-79", 
+    age < 90 ~ "80-89", 
+    age < 100 ~ "90-99", 
+    age >= 100 ~ "Over 100", 
+    .default = "Unknown"
+  )
+  ) |>
+  group_by(age_group) |>
+  count(path) |>
+  mutate(prop = n/sum(n)) |>
+  ungroup() |>
+  arrange(age_group)
+
+across_waitlist_counts |>
+  group_by(is_66_plus) |>
+  count(path) |>
+  mutate(prop = n/sum(n)) |>
+  ungroup()
+```
+
+```{r}
+#| label: waitlist-by-veteran-status
+
+across_waitlist_counts |>
+  group_by(veteran_y_n_or_u) |>
+  count(path) |>
+  mutate(prop = n/sum(n)) |>
+  filter(veteran_y_n_or_u == "Y" | veteran_y_n_or_u == "N")
+
+```
+
+```{r} 
+#| label: waitlist-by-gender
+
+across_waitlist_counts |>
+  group_by(gender) |>
+  count(path) |>
+  mutate(prop = n/sum(n))
+
+```
+
+```{r}
+#| label: interesting-journeys
 ```
