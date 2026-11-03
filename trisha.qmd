@@ -13,7 +13,120 @@ library(sf)
 library(readxl)
 library(broom)
 library(knitr)
+library(tigris)
+
+clients <- read_csv("Clean-Data/clients.csv")
+
+waitlist_all <- read_csv("Clean-Data/waitlist_all_clean.csv")
 ```
+
+`nc_pop_by_zcta` was pulled from data.census.gov, using 2020-era Census data for population counts. We pulled P1 (total population) data filtered to all ZCTA codes in or partially within North Carolina.
+
+```{r}
+#| label: pull-geo-data
+#| cache: true
+
+nc_zctas <- zctas(starts_with = c("27", "28"), progress_bar = FALSE) |>
+  clean_names()
+
+nc_counties <- counties(state = "NC", year = 2024, progress_bar = FALSE) |>
+  clean_names()
+```
+
+```{r}
+#| label: pull-other-public-data
+
+nc_pop_by_zcta <- read_csv("Geo-Data/2020_NC_population_by_ZCTA.csv") |>
+  clean_names() |>
+  pivot_longer(cols = -label_grouping,
+               names_to = "zcta",
+               values_to = "pop_2020_census") |>
+  mutate(zcta = str_remove(zcta, "zcta5_")) |>
+  select(-label_grouping)
+
+nc_demographics <- read_excel("Geo-Data/CDT_REPORT.xlsx", skip = 1) |>
+  select(-c(`Report Location`, `United States`)) |>
+  filter(
+    # total population (65+ table) and total population 65+
+    (`Data Indicator` == "Population Age 65+" &
+       `Indicator Attribute` %in% c("Total Population", "Population Age 65+")) |
+
+    # food insecure population (count)
+    (`Data Indicator` == "Food Insecurity Rate" &
+       `Indicator Attribute` == "Food Insecure Population, Total") |
+
+    # food insecure population ineligible for SNAP (count)
+    (`Data Indicator` == "Food Insecurity - Food Insecure Population Ineligible for SNAP Assistance" &
+       `Indicator Attribute` == "Food Insecure Population") |
+
+    # population receiving SNAP (count)
+    (`Data Indicator` == "SNAP Benefits - Population Receiving SNAP (SAIPE)" &
+       `Indicator Attribute` == "Population Receiving SNAP Benefits") |
+
+    # population to PCP ratio, 2025
+    (`Data Indicator` == "Ratio of Population to Primary Care Clinicians By Year" &
+       `Indicator Attribute` == "2025")
+  )
+
+nc_demographics <- nc_demographics |>
+  select(-c(`North Carolina`, `Data Category`)) |>
+  rename(data_indicator = `Data Indicator`,
+         indicator_attribute = `Indicator Attribute`) |>
+  mutate(data_indicator = case_when
+         (indicator_attribute == "Total Population" ~ "Total Population",
+           data_indicator == "Food Insecurity Rate" ~ "Food Insecure Population",
+           data_indicator == 
+             "Food Insecurity - Food Insecure Population Ineligible for SNAP Assistance" 
+           ~ "Food Insecure Population Ineligible for SNAP Assistance",
+         data_indicator == "SNAP Benefits - Population Receiving SNAP (SAIPE)" ~
+           "Population Receiving SNAP Benefits",
+         data_indicator == "Ratio of Population to Primary Care Clinicians By Year" ~
+           "Ratio of Population to Primary Care Clinicians (2025)",
+           data_indicator == "Population Age 65+" ~ "Population 65 Plus",
+           .default = data_indicator)
+         ) |>
+  select(-indicator_attribute) |>
+  pivot_longer(cols = -data_indicator,
+               names_to = "county",
+               values_to = "stat") |>
+  pivot_wider(names_from = data_indicator,
+              values_from = stat) |>
+  clean_names() |>
+  mutate(county = str_remove(county, " County, NC"))
+  
+```
+
+#geography maps-----
+
+```{r}
+#| label: plot
+
+clients_geo <- clients |>
+  left_join((nc_zctas |> select(geoid20, geometry)), 
+            by = join_by(residential_zipcode == geoid20))
+
+clients <- clients |>
+  mutate(zip = str_remove(residential_zipcode, "-.*"),
+         .after = residential_zipcode) |>
+  mutate(funding_category = ifelse(is.na(funding_category),
+                                   "Missing",
+                                   funding_category))
+
+#aggregate clients and waitlist to zcta level
+
+clients |> 
+  count(zip) |>
+  
+
+  #count(funding_category, zip)
+
+waitlist_all |>
+  count()
+```
+
+
+
+#other EDA-------
 
 ```{r} 
 #| label: load-and-clean-data
