@@ -1,0 +1,390 @@
+---
+title: "MOW Dashboard Plots - Margaret"
+format:
+  pdf:
+    toc: true
+    embed-resources: true
+execute:
+  echo: true
+  warning: true
+---
+
+# Packages and Data
+
+```{r}
+#| label: setup
+library(tidyverse)
+theme_set(theme_bw(base_size = 12))
+```
+
+```{r}
+#| label: read-data
+clients <- read_csv(
+  "data/clients.csv",
+  col_types = cols(
+    client_id = col_character(),
+    service_start_date = col_date(),
+    service_end_date = col_date(),
+    is_veteran = col_logical(),
+    is_spouse_of_veteran = col_logical()
+  )
+)
+
+waitlist <- read_csv(
+  "data/waitlist_all_clean.csv",
+  col_types = cols(
+    waitlist_id = col_character(),
+    wl_month = col_date()
+  )
+)
+```
+
+```{r}
+#| label: check-data
+clients |>
+  summarise(records = n(), people = n_distinct(client_id, na.rm = TRUE))
+
+waitlist |>
+  summarise(
+    records = n(),
+    people = n_distinct(waitlist_id, na.rm = TRUE),
+    records_without_id = sum(is.na(waitlist_id))
+  )
+```
+
+4,565 client records and 1,883 client IDs. 23,804 waitlist records and 1,840 waitlist IDs.
+
+# Plot 1: People Served by Fiscal Year
+
+How many distinct clients have a recorded service period that overlaps each fiscal year from FY22 through FY26?
+
+Blank service end dates represent open records through the years shown.
+
+```{r}
+#| label: annual-summary
+
+fiscal_years <- tibble(
+  fy = c("FY22", "FY23", "FY24", "FY25", "FY26"),
+  fy_start = as.Date(c("2021-07-01", "2022-07-01", "2023-07-01",
+                   "2024-07-01", "2025-07-01")),
+  fy_end = as.Date(c("2022-06-30", "2023-06-30", "2024-06-30",
+                 "2025-06-30", "2026-06-30"))
+)
+
+people_by_fy <- clients |>
+  select(client_id, service_start_date, service_end_date) |>
+  crossing(fiscal_years) |>
+  filter(
+    !is.na(client_id),
+    !is.na(service_start_date),
+    service_start_date <= fy_end,
+    is.na(service_end_date) | service_end_date >= fy_start
+  ) |>
+  distinct(fy, client_id) |>
+  count(fy, name = "people") |>
+  complete(fy = fiscal_years$fy, fill = list(people = 0))
+
+people_by_fy
+```
+
+A person can appear in more than one fiscal year.
+
+```{r}
+#| label: plot-1
+#| fig-width: 9
+#| fig-height: 5
+plot_1_people_by_fy <- ggplot(people_by_fy, aes(x = fy, y = people)) +
+  geom_col(fill = "#143850", width = 0.7) +
+  geom_text(aes(label = people), nudge_y = 30, vjust = 0) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.10))) +
+  labs(
+    title = "People with Recorded Service by Fiscal Year",
+    x = "Fiscal Year", y = "Distinct Clients",
+    caption = "A person can appear in several fiscal years."
+  )
+
+plot_1_people_by_fy
+```
+
+# Plot 2: Support Types
+
+How many distinct clients received each supplied support type?
+
+Each client counts once per category. Support types overlap, so counts are not additive.
+
+```{r}
+#| label: support-summary
+people_by_support <- clients |>
+  filter(!is.na(client_id)) |>
+  distinct(client_id, simple_meal_type) |>
+  count(simple_meal_type, name = "people") |>
+  mutate(
+    support_type = fct_na_value_to_level(
+      factor(simple_meal_type), level = "Missing/Blank"
+    )
+  ) |>
+  arrange(desc(people))
+
+people_by_support
+```
+
+```{r}
+#| label: plot-2
+#| fig-width: 10
+#| fig-height: 5
+plot_2_support_types <- ggplot(
+  people_by_support,
+  aes(x = people, y = fct_reorder(support_type, people))
+) +
+  geom_col(fill = "#143850", width = 0.7) +
+  geom_text(aes(label = people), nudge_x = 20, hjust = 0) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.11))) +
+  labs(
+    title = "People Receiving each Recorded Support Type",
+    x = "Distinct Clients", y = NULL,
+    caption = "Support types overlap, so counts are not additive."
+  )
+
+plot_2_support_types
+```
+
+# Plot 3: Funding Categories
+
+How many distinct clients are associated with each supplied funding category?
+
+People can appear in several categories, so counts are not additive.
+
+```{r}
+#| label: funding-summary
+people_by_funding <- clients |>
+  filter(!is.na(client_id)) |>
+  distinct(client_id, funding_category) |>
+  count(funding_category, name = "people") |>
+  mutate(
+    funding_label = fct_na_value_to_level(
+      factor(funding_category), level = "Missing/Blank"
+    )
+  ) |>
+  arrange(desc(people))
+
+people_by_funding
+```
+
+```{r}
+#| label: plot-3
+#| fig-width: 10
+#| fig-height: 5.5
+plot_3_funding_categories <- ggplot(
+  people_by_funding,
+  aes(x = people, y = fct_reorder(funding_label, people))
+) +
+  geom_col(fill = "#143850", width = 0.7) +
+  geom_text(aes(label = people), nudge_x = 15, hjust = 0) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.08))) +
+  labs(
+    title = "People Associated with each Funding Category",
+    x = "Distinct Clients", y = NULL,
+    caption = "Funding categories overlap, so counts are not additive."
+  )
+
+plot_3_funding_categories
+```
+
+# Demographic Data Prep
+
+In these files, client age, simplified race, and veteran fields are consistent within each client ID. We keep one row per client to avoid repeated counting. Waitlist ages and race entries can differ across observations. For each waitlist ID, we use its latest recorded observation date, retaining the supplied values on that row. A latest blank is not filled with an older response. Ties at the latest date have matching age and simplified race values in these data.
+
+These populations include all distinct people in each supplied file, not just currently served clients and currently waiting people. They can overlap since people may currently receive support while waiting for permanent cost-free funding.
+
+In the code below we will use descending dates to put the latest observation first for each person. Then use distinct to keep the first row for each ID.
+
+```{r}
+#| label: demographic-people
+client_people <- clients |>
+  filter(!is.na(client_id)) |>
+  distinct(client_id, .keep_all = TRUE)
+
+waitlist_people <- waitlist |>
+  filter(!is.na(waitlist_id)) |>
+  arrange(waitlist_id, desc(wl_month)) |>
+  distinct(waitlist_id, .keep_all = TRUE)
+
+demographic_people <- bind_rows(
+  client_people |>
+    transmute(population = "Clients", age, race_simple),
+  waitlist_people |>
+    transmute(population = "Waitlist", age, race_simple)
+)
+
+demographic_people |>
+  count(population, name = "people")
+```
+
+# Plot 4: Age Comparison
+
+How do the supplied ages compare between populations?
+
+We compare using the recorded ages category, not recalculating from birth dates.
+
+```{r}
+#| label: age-summary
+age_comparison <- demographic_people |>
+  mutate(
+    age_group = cut(
+      age,
+      breaks = c(-Inf, 60, 65, 75, 85, Inf),
+      labels = c("Under 60", "60-64", "65-74", "75-84", "85+"),
+      right = FALSE
+    ),
+    age_group = fct_na_value_to_level(age_group, level = "Missing/Blank")
+  ) |>
+  count(population, age_group, name = "people", .drop = FALSE) |>
+  group_by(population) |>
+  mutate(share = people / sum(people)) |>
+  ungroup()
+
+age_comparison
+```
+
+Each population's denominator includes all its people, including missing ages.
+
+```{r}
+#| label: plot-4
+#| fig-width: 10
+#| fig-height: 5.5
+plot_4_age <- ggplot(age_comparison, aes(x = share, y = fct_rev(age_group))) +
+  geom_col(fill = "#143850", width = 0.7) +
+  geom_text(
+    aes(label = scales::percent(share, accuracy = 0.1)),
+    nudge_x = 0.013, hjust = 0, size = 3) +
+  facet_wrap(~ population, nrow = 1) +
+  scale_x_continuous(
+    labels = scales::label_percent(),
+    expand = expansion(mult = c(0, 0.12))
+  ) +
+  labs(
+    title = "Recorded Age Distribution (Clients and Waitlist)",
+    x = "Share of each Population", y = NULL,
+    caption = "All distinct people in each file, with latest waitlist observation per person."
+  )
+
+plot_4_age
+```
+
+# Plot 5: Race/Ethnicity Comparison
+
+How do supplied simplified race/ethnicity categories compare?
+
+There are 649 distinct clients with blank race_simple. There are 0 recorded Multiracial, Native American, and White for clients.
+
+```{r}
+#| label: race-summary
+race_comparison <- demographic_people |>
+  mutate(
+    race_label = fct_na_value_to_level(
+      factor(race_simple), level = "Missing/Blank"
+    )
+  ) |>
+  count(population, race_label, name = "people", .drop = FALSE) |>
+  group_by(population) |>
+  mutate(share = people / sum(people)) |>
+  ungroup()
+
+race_comparison
+```
+
+Categories are ordered by combined counts. Each population's denominator includes all its people, including missing or unknown races.
+
+```{r}
+#| label: plot-5
+#| fig-width: 10
+#| fig-height: 6
+plot_5_race_ethnicity <- ggplot(
+  race_comparison,
+  aes(x = share, y = fct_reorder(race_label, people, .fun = sum))
+) +
+  geom_col(fill = "#143850", width = 0.7) +
+  geom_text(
+    aes(label = scales::percent(share, accuracy = 0.1)),
+    nudge_x = 0.03, hjust = 0, size = 3) +
+  facet_wrap(~ population, nrow = 1) +
+  scale_x_continuous(
+    labels = scales::label_percent(),
+    expand = expansion(mult = c(0, 0.17))
+  ) +
+  labs(
+    title = "Recorded Race/Ethnicity (Clients and Waitlist)",
+    x = "Share of each Population", y = NULL,
+    caption = ""
+  )
+
+plot_5_race_ethnicity
+```
+
+# Plot 6: Veteran and Spouse-of-Veteran Status
+
+What veteran and spouse-of-veteran statuses are recorded for clients?
+
+```{r}
+#| label: veteran-summary
+veteran_counts <- client_people |>
+  select(client_id, is_veteran, is_spouse_of_veteran) |>
+  pivot_longer(
+    cols = c(is_veteran, is_spouse_of_veteran),
+    names_to = "measure",
+    values_to = "recorded_status"
+  ) |>
+  mutate(
+    measure = factor(measure, levels = c("is_veteran", "is_spouse_of_veteran")
+  ),
+  status = case_when(
+    is.na(recorded_status) ~ "Missing",
+    recorded_status ~ "Yes",
+    TRUE ~ "No"
+  ),
+  status = factor(status, levels = c("Missing", "No", "Yes"))
+) |>
+count(measure, status, name = "people")
+
+veteran_counts
+```
+
+```{r}
+#| label: plot-6
+#| fig-width: 9
+#| fig-height: 6
+plot_6_veteran_status <- ggplot(veteran_counts, aes(x = people, y = status)) +
+  geom_col(fill = "#143850", width = 0.7) +
+  geom_text(aes(label = people), nudge_x = 50, hjust = 0) +
+  facet_wrap(
+    ~ measure, ncol = 1, scales = "free_y",
+    labeller = as_labeller(c(
+      is_veteran = "Veteran Status",
+      is_spouse_of_veteran = "Spouse-of-Veteran Status"
+    ))
+  ) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.11))) +
+  labs(
+    title = "Recorded Veteran and Spouse-of-Veteran Status",
+    x = "Distinct Clients", y = NULL,
+    caption = ""
+  )
+
+plot_6_veteran_status
+```
+
+# Save Plots as .rds
+
+```{r}
+#| label: save-plots
+dir.create("rds", showWarnings = FALSE)
+
+saveRDS(plot_1_people_by_fy, "rds/plot_1_people_by_fy.rds")
+saveRDS(plot_2_support_types, "rds/plot_2_support_types.rds")
+saveRDS(plot_3_funding_categories, "rds/plot_3_funding_categories.rds")
+saveRDS(plot_4_age, "rds/plot_4_age.rds")
+saveRDS(plot_5_race_ethnicity, "rds/plot_5_race_ethnicity.rds")
+saveRDS(plot_6_veteran_status, "rds/plot_6_veteran_status.rds")
+
+list.files("rds", pattern = "\\.rds$")
+```
