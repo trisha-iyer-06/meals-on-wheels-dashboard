@@ -14,7 +14,7 @@ library(sf)
 library(readxl)
 ```
 
-```{r} 
+```{r}
 #| label: load-and-clean-data
 #| warning: false
 
@@ -63,18 +63,21 @@ glimpse(waitlist_23)
 ```
 
 why is is_66_plus fully blank
+
 ```{r}
 summary(waitlist_23)
 ```
 
 this has be very lost. what does each observation represent? why do some waitlist ids have multiple observations
+
 ```{r}
 waitlist_23|>
   count(waitlist_id) |>
   arrange(desc(n))
 ```
 
-why do some clients have a client id while others dont? 
+why do some clients have a client id while others dont?
+
 ```{r}
 waitlist_23 |>
   arrange(client_id)
@@ -85,6 +88,7 @@ waitlist_23|>
 ```
 
 this racial background is almost purely black and white
+
 ```{r}
 unique(waitlist_23$race)
 
@@ -93,7 +97,6 @@ waitlist_23|>
   count(race) |>
   arrange()
 ```
-
 
 ```{r}
 unique(waitlist_23$zipcode)
@@ -120,6 +123,7 @@ summary(clients)
 ```
 
 
+---------- MODELS ---------------
 
 
 ```{r}
@@ -135,4 +139,42 @@ nc <- st_read(nc_path)
 # Preview the spatial data frame
 head(nc)
 
+# Transform coordinate reference system (CRS) to WGS84 (EPSG 4326 for Lat/Long)
+nc_latlong <- st_transform(nc, crs = 4326)
+
+# Calculate spatial metrics
+nc <- nc %>% 
+  mutate(
+    # Calculate county areas correctly using the geometry column
+    calc_area_km2 = as.numeric(st_area(geometry)) / 1e6,
+    # Compute county centroid points
+    centroid = st_centroid(geometry)
+  )
+
+
+
+
+cities <- data.frame(
+  city = c("Raleigh", "Charlotte", "Durham", "Asheville"),
+  lon  = c(-78.6382, -80.8431, -78.8986, -82.5515),
+  lat  = c(35.7796, 35.2271, 35.9940, 35.5951)
+)
+
+# Convert data frame to an sf spatial points object
+cities_sf <- st_as_sf(cities, coords = c("lon", "lat"), crs = 4326)
+
+# Spatial Join: Match each city point to its underlying NC county polygon
+city_county_join <- st_join(cities_sf, nc_latlong)
+
+
+# Choropleth map of 1974 Births by County (BIR74)
+ggplot(nc) +
+  geom_sf(aes(fill = BIR74), color = "white", size = 0.2) +
+  scale_fill_viridis_c(option = "magma", name = "Births (1974)") +
+  theme_minimal() +
+  labs(
+    title = "North Carolina County-Level Map",
+    subtitle = "Visualizing spatial polygon data using sf and ggplot2",
+    caption = "Data source: Built-in sf nc.shp"
+  )
 ```
