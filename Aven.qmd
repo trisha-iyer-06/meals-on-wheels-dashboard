@@ -361,7 +361,7 @@ waitlist_26 |>
 #| label: join-waitlist-client-data
 
 waitlist22_clients <- waitlist_22 |> 
-  left_join(
+  full_join(
     clients |> select(client_id, gender, veteran_y_n_or_u),              
     by = join_by(client_id)
     )
@@ -610,7 +610,7 @@ across_waitlist_counts |>
 ```{r}
 #| label: waitlist-by-age
 
-across_waitlist_counts |>
+across_waitlist_counts <- across_waitlist_counts |>
   mutate(
     age = as.numeric(age),
     age_group = case_when(
@@ -626,7 +626,9 @@ across_waitlist_counts |>
     age >= 100 ~ "Over 100", 
     .default = "Unknown"
   )
-  ) |>
+  )
+ 
+  across_waitlist_counts |>
   group_by(age_group) |>
   count(path) |>
   mutate(prop = n/sum(n)) |>
@@ -663,4 +665,235 @@ across_waitlist_counts |>
 
 ```{r}
 #| label: interesting-journeys
+
+across_waitlist_counts |>
+  count(path)
+
+across_waitlist_counts |>
+  filter(path == "left & then rejoined")
+
+on_off_waitlist <- across_waitlist_22start|>
+  filter(waitlist_id %in% c("WL-088", "WL-0139","WL-0193", "WL-0212", "WL-0242", "WL-0260", "WL-0284", "WL-0324", "WL-0353", "WL-0365", "WL-0371", "WL-0375", "WL-0414", "WL-0418", "WL-0434", "WL-0436", "WL-0440", "WL-0451", "WL-0484", "WL-0492", "WL-0533", "WL-0545", "WL-0551", "WL-0557", "WL-0576", "WL-0588", "WL-0616", "WL-0617"))
+
+```
+
+```{r}
+#| label: waiting-times-by-month-data-cleaning
+
+waitlist22_detailed <- inner_join(waitlist_22, clients, by = "client_id") |>
+  mutate(days_on_waitlist = as.numeric(difftime(service_start_date, application_date, units = "days"))) |>
+  mutate(months_on_waitlist = round(days_on_waitlist/30)) |>
+  arrange(days_on_waitlist) |>
+  distinct(waitlist_id, .keep_all = TRUE)
+
+waitlist22_detailed |>
+  count(days_on_waitlist) |>
+  filter(days_on_waitlist > 0)
+
+waitlist22_detailed |>
+  filter(days_on_waitlist %in% c(-3716, -2282	, -871, -336,-147)) |>
+  select(waitlist_id, client_id, application_date, service_start_date)
+
+waitlist22_detailed |>
+  filter(days_on_waitlist %in% c(1,2, 3, 4)) |>
+  select(waitlist_id, client_id, application_date, service_start_date)
+
+waitlist22_detailed |>
+  count(months_on_waitlist) |>
+  filter(months_on_waitlist > 0)
+
+waitlist23_detailed <- waitlist_23 |>
+  anti_join(waitlist22_detailed, by = join_by(waitlist_id)) |>
+  inner_join(clients, by = join_by(client_id)) |>
+  distinct() |>
+  mutate(days_on_waitlist = as.numeric(difftime(service_start_date, application_date, units = "days"))) |>
+  mutate(months_on_waitlist = round(days_on_waitlist/30)) |>
+  arrange(days_on_waitlist) |>
+  distinct(waitlist_id, .keep_all = TRUE)
+
+waitlist24_detailed <- waitlist_24 |>
+  anti_join(waitlist_22, by = join_by(waitlist_id)) |>
+  anti_join(waitlist_23, by = join_by(waitlist_id)) |>
+  inner_join(clients, by = join_by(client_id)) |>
+  distinct() |>
+  mutate(days_on_waitlist = as.numeric(difftime(service_start_date, application_date, units = "days"))) |>
+  mutate(months_on_waitlist = round(days_on_waitlist/30)) |>
+  arrange(days_on_waitlist) |>
+  distinct(waitlist_id, .keep_all = TRUE)
+
+waitlist25_detailed <- waitlist_25 |>
+  anti_join(waitlist_22, by = join_by(waitlist_id)) |>
+  anti_join(waitlist_23, by = join_by(waitlist_id)) |>
+  anti_join(waitlist_24, by = join_by(waitlist_id)) |>
+  inner_join(clients, by = join_by(client_id)) |>
+  distinct() |>
+  mutate(days_on_waitlist = as.numeric(difftime(service_start_date, application_date, units = "days"))) |>
+  mutate(months_on_waitlist = round(days_on_waitlist/30)) |>
+  arrange(days_on_waitlist) |>
+  distinct(waitlist_id, .keep_all = TRUE)
+
+waitlist26_detailed <- waitlist_26 |>
+  anti_join(waitlist_22, by = join_by(waitlist_id)) |>
+  anti_join(waitlist_23, by = join_by(waitlist_id)) |>
+  anti_join(waitlist_24, by = join_by(waitlist_id)) |>
+  anti_join(waitlist_25, by = join_by(waitlist_id)) |>
+  inner_join(clients, by = join_by(client_id)) |>
+  distinct() |>
+  mutate(days_on_waitlist = as.numeric(difftime(service_start_date, application_date, units = "days"))) |>
+  mutate(months_on_waitlist = round(days_on_waitlist/30)) |>
+  arrange(days_on_waitlist) |>
+  distinct(waitlist_id, .keep_all = TRUE)
+
+waitlist_time_detailed <- bind_rows(
+  waitlist22_detailed |> mutate(across(everything(), as.character)),
+  waitlist23_detailed |> mutate(across(everything(), as.character)),
+  waitlist24_detailed |> mutate(across(everything(), as.character)),
+  waitlist25_detailed |> mutate(across(everything(), as.character)),
+  waitlist26_detailed |> mutate(across(everything(), as.character)) 
+) |>
+  select(-c(date_of_birth, age.y, race.y)) |>
+  rename(age = age.x) |>
+  rename(race = race.x) |>
+  mutate(months_on_waitlist = as.numeric(months_on_waitlist)) |>
+  mutate(
+    race = trimws(race),
+    race = na_if(race, "NA"),
+    race_clean = case_when(
+      race %in% c("Cauc", "Cacu", "Cau")                 ~ "White",
+      race %in% c("African American", "AA", "Black")      ~ "African American",
+      race %in% c("Hispanic", "Hisp.", "Hisp")             ~ "Hispanic",
+      race %in% c("Asian", "Asian-American") ~ "Asian",
+      race %in% c("Nat. Amer/AA", "AA/Hispanic", "Mix", "NA/A and AA", "AA and Cauc/Hisp", "AA/Cauc/Hisp.", "AA/Hisp.", "AA/Cauc", "Hispanic/Cauc", "Mixed", "NA/AA", "AA/Cauc/Hisp", "Hisp/Cauc", "Asian/Cauc", "AA/H") ~ "Multiracial",
+      race %in% c("Native American/Alaskan", "NA/Alaskan", "Nat. Amer.", "N. Am/Cauc", "NA/Alas./AA", "NA/Ala/AA", "Native A/A") ~ "Native American",
+      race %in% c("Other", "Nat. Hawaiian", "Eyptian")                ~ "Other",
+      race %in% c("Unknown", "Refused", "Unkown", "Refused to Answer", "Unkn", "Race", "NO", "FALSE", "Unk", "Unko", "unk") | is.na(race) ~ "Unknown/Missing",
+      .default = race
+    )
+  )
+
+```
+
+```{r}
+#| label: month-analysis
+
+waitlist_time_detailed |>
+  filter(months_on_waitlist > 0) |>
+  summarize(
+    mean_months = mean(months_on_waitlist, na.rm = TRUE),
+    n = n(), 
+    median_months = median(months_on_waitlist, na.rm = TRUE)
+  )
+
+waitlist_time_detailed |>
+  group_by(race_clean) |>
+  count()
+
+waitlist_time_detailed |>
+  mutate(months_on_waitlist = as.numeric(months_on_waitlist)) |>
+  filter(months_on_waitlist > 0 ) |>
+  group_by(race_clean) |>
+  summarize(
+    mean_months = mean(months_on_waitlist, na.rm = TRUE),
+    n = n()
+  )
+
+waitlist_time_detailed |>
+  mutate(months_on_waitlist = as.numeric(months_on_waitlist)) |>
+  filter(months_on_waitlist > 0 ) |>
+  group_by(zipcode) |>
+  summarize(
+    mean_months = mean(months_on_waitlist, na.rm = TRUE),
+    n = n()
+  )
+
+waitlist_time_detailed |>
+  mutate(months_on_waitlist = as.numeric(months_on_waitlist)) |>
+  filter(months_on_waitlist > 0 ) |>
+  group_by(gender) |>
+  summarize(
+    mean_months = mean(months_on_waitlist, na.rm = TRUE),
+    n = n()
+  )
+
+waitlist_time_detailed |>
+  mutate(months_on_waitlist = as.numeric(months_on_waitlist)) |>
+  filter(months_on_waitlist > 0 ) |>
+  group_by(veteran_y_n_or_u) |>
+  summarize(
+    mean_months = mean(months_on_waitlist, na.rm = TRUE),
+    n = n()
+  )
+
+waitlist_time_detailed |>
+  mutate(months_on_waitlist = as.numeric(months_on_waitlist)) |>
+  filter(months_on_waitlist > 0 ) |>
+  group_by(enrolled_while_on_wl) |>
+  summarize(
+    mean_months = mean(months_on_waitlist, na.rm = TRUE),
+    n = n()
+  )
+
+waitlist_time_detailed |>
+  mutate(months_on_waitlist = as.numeric(months_on_waitlist)) |>
+  filter(months_on_waitlist > 0 ) |>
+  group_by(funding) |>
+  summarize(
+    mean_months = mean(months_on_waitlist, na.rm = TRUE),
+    n = n()
+  )
+
+
+```
+
+```{r}
+#| label: visualizing-time-on-waitlist
+
+waitlist_time_detailed |>
+  filter(months_on_waitlist > 0) |>
+  pull(months_on_waitlist) |>
+  hist(breaks = 25, xlab = "Months on Waitlist", main = "Mean Months on Waitlist")
+```
+
+
+```{r}
+#| label: left-waitlist
+
+across_waitlist_counts |>
+  count(path) |>
+  mutate(prop = n/sum(n)) |>
+  filter(path == "left waitlist without being served")
+
+across_waitlist_counts |>
+  filter(path == "left waitlist without being served") |>
+  count(fy) |>
+  mutate(prop = n/sum(n))
+
+across_waitlist_counts |>
+   count(race_clean) |>
+  mutate(prop = n/sum(n))
+  
+across_waitlist_counts |>
+  filter(path == "left waitlist without being served") |>
+  count(race_clean) |>
+  mutate(prop = n/sum(n))
+  
+across_waitlist_counts |>
+   count(zipcode) |>
+  mutate(prop = n/sum(n))
+
+across_waitlist_counts |>
+  filter(path == "left waitlist without being served") |>
+  count(zipcode) |>
+  mutate(prop = n/sum(n))
+  
+across_waitlist_counts |>
+   count(age_group) |>
+  mutate(prop = n/sum(n))
+
+across_waitlist_counts |>
+  filter(path == "left waitlist without being served") |>
+  count(age_group) |>
+  mutate(prop = n/sum(n))
+  
+
 ```
