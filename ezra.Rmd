@@ -176,5 +176,37 @@ ggplot(nc) +
     title = "North Carolina County-Level Map",
     subtitle = "Visualizing spatial polygon data using sf and ggplot2",
     caption = "Data source: Built-in sf nc.shp"
-  )
+  ) +
+  geom_sf(data = cities_sf, color = "cyan", size = 3, pch = 16)
+```
+
+
+```{r}
+#| label: trying to make one dataset
+
+library(sf)
+library(dplyr)
+library(ggplot2)
+library(tidyverse)
+
+client <- read_csv("Clean-Data/clients.csv")
+waitlist <- read_csv("Clean-Data/waitlist_all_clean.csv")
+
+sample(waitlist)
+sample(client)
+
+```
+
+```{r}
+  
+ggplot(client, aes(x = residential_zipcode)) +
+  geom_bar()
+
+```
+
+```{r}
+  
+ggplot(client, aes(x = residential_zipcode)) +
+  geom_bar()
+
 ```
