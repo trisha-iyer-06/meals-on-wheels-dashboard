@@ -187,7 +187,12 @@ ui <- fluidPage(
         ),
         mainPanel(
           width = 8,
-          plotlyOutput("map_mow_clients", height = "400px"), #MOW ZCTA-level data
+          #plotlyOutput("map_mow_clients", height = "400px"), #MOW ZCTA-level data
+          div(style = "position: relative;",
+              plotlyOutput("map_mow_clients", height = "400px"),
+              div(style = "position: absolute; bottom: 10px; left: 10px; z-index: 10; pointer-events: none;",
+                  plotOutput("map_mow_inset", width = "150px", height = "60px"))
+          ), #MOW data
           plotlyOutput("map_pop_stat", height = "400px") #public county-level data
           )
       ),
@@ -405,6 +410,8 @@ server <- function(input, output, session) {
 
   ## Geography----------------
   
+  nc_outline <- st_union(nc_counties) #for the inset plot
+  
   zip_map_data <- reactive({
     validate(need(input$map_color_layer != "Length of time waiting",
                   "Average time on the waitlist is not built yet."))
@@ -432,7 +439,9 @@ server <- function(input, output, session) {
     
     d |>
       st_filter(st_as_sfc(st_bbox(filter(d, n > 0)))) |>
-      mutate(n_shown = suppress_small(n),
+      mutate(#n_shown = n, 
+             n_shown = if_else(n == 0, NA_real_, as.numeric(n)),
+             #n_shown = suppress_small(n), ! to avoid re-identification could drop ZCTAs with <10
              value = if (input$map_color_layer == "Absolute counts") {
                n_shown
              } else {
@@ -473,6 +482,18 @@ server <- function(input, output, session) {
     
     ggplotly(p, tooltip = "text")
   })
+  
+  #inset to show comparison
+  
+  output$map_mow_inset <- renderPlot({
+    d <- zip_map_data()
+    ggplot() +
+      geom_sf(data = nc_outline, fill = "white",
+              color = mow_colors[["info"]], linewidth = 0.3) +
+      geom_sf(data = st_as_sfc(st_bbox(d)), fill = NA,
+              color = mow_colors[["danger"]], linewidth = 0.8) +
+      theme_void()
+  }, bg = "transparent")
   
   output$map_pop_stat <- renderPlotly({
     stat <- input$pop_stat
