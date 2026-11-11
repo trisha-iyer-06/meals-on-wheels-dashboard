@@ -113,16 +113,21 @@ clients <- clients |>
 waitlist_all <- waitlist_all |>
   mutate(fy = make_date(paste0("20", str_remove(fy, "FY"))))
 
-nc_zctas 
+write_rds(nc_zctas, file = "Geo-Data/nc_zctas.RDS")
+write_rds(nc_counties, file = "Geo-Data/nc_counties.RDS")
+write_rds(nc_demo_by_county, file = "Geo-Data/nc_demo_by_county.RDS")
+
+write_rds(clients, file = "Geo-Data/clients_geo.RDS")
+write_rds(waitlist_all, file = "Geo-Data/waitlist_geo.RDS")
 
 #aggregate clients and waitlist info to ZCTA level
 clients |>
   count(zip)
 
-demo_by_county <- nc_counties |>
+nc_demo_by_county <- nc_counties |>
   left_join(nc_demographics, by = join_by(name == county))
 
-ggplot(demo_by_county) +
+ggplot(nc_demo_by_county) +
   geom_sf(aes(fill = health_clean)) +
   theme_bw() #+
   #theme(legend.title = element_text(health_stat_type))
