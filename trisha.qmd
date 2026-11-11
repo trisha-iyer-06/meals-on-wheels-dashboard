@@ -67,9 +67,7 @@ nc_demographics <- read_excel("Geo-Data/CDT_REPORT.xlsx", skip = 1) |>
     # population to PCP ratio, 2025
     (`Data Indicator` == "Ratio of Population to Primary Care Clinicians By Year" &
        `Indicator Attribute` == "2025")
-  )
-
-nc_demographics <- nc_demographics |>
+  ) |>
   select(-c(`North Carolina`, `Data Category`)) |>
   rename(data_indicator = `Data Indicator`,
          indicator_attribute = `Indicator Attribute`) |>
@@ -93,8 +91,8 @@ nc_demographics <- nc_demographics |>
   pivot_wider(names_from = data_indicator,
               values_from = stat) |>
   clean_names() |>
-  mutate(county = str_remove(county, " County, NC"))
-  
+  mutate(county = str_remove(county, " County, NC")) |>
+  mutate(across(-county, ~ as.numeric(.x)))
 ```
 
 #geography maps-----
@@ -102,27 +100,32 @@ nc_demographics <- nc_demographics |>
 ```{r}
 #| label: plot
 
-clients_geo <- clients |>
-  left_join((nc_zctas |> select(geoid20, geometry)), 
-            by = join_by(residential_zipcode == geoid20))
+health_stat_type <- health_options[3]
+health_clean <- make_clean_names(health_stat_type)
 
 clients <- clients |>
-  mutate(zip = str_remove(residential_zipcode, "-.*"),
-         .after = residential_zipcode) |>
+  mutate(residential_zipcode = str_remove(residential_zipcode, "-.*")) |>
   mutate(funding_category = ifelse(is.na(funding_category),
                                    "Missing",
-                                   funding_category))
+                                   funding_category)) |>
+  rename(zip = residential_zipcode)
 
-#aggregate clients and waitlist to zcta level
+waitlist_all <- waitlist_all |>
+  mutate(fy = make_date(paste0("20", str_remove(fy, "FY"))))
 
-clients |> 
-  count(zip) |>
-  
+nc_zctas 
 
-#count(funding_category, zip)
+#aggregate clients and waitlist info to ZCTA level
+clients |>
+  count(zip)
 
-# waitlist_all |>
-#   count()
+demo_by_county <- nc_counties |>
+  left_join(nc_demographics, by = join_by(name == county))
+
+ggplot(demo_by_county) +
+  geom_sf(aes(fill = health_clean)) +
+  theme_bw() #+
+  #theme(legend.title = element_text(health_stat_type))
 ```
 
 

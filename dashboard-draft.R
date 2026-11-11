@@ -33,9 +33,31 @@ placeholder_plot <- function(msg) {
 clients <- read_csv("Clean-Data/clients.csv")
 waitlist_all <- read_csv("Clean-Data/waitlist_all_clean.csv")
 
-funding_options <- clients |> distinct(funding_category) |> pull()
-meal_options <- clients |> distinct(simple_meal_type) |> pull()
-race_options <- clients |> distinct(race_simple) |> pull()
+funding_options <- c("All", clients |> 
+                       filter(!is.na(funding_category)) |> 
+                       distinct(funding_category) |> 
+                       pull())
+
+meal_options <- c("All", clients |> 
+                    filter(!is.na(simple_meal_type)) |>
+                    distinct(simple_meal_type) |> 
+                    pull())
+
+race_options <- c("All", clients |> 
+                    filter(!is.na(race_simple)) |>
+                    distinct(race_simple) |> 
+                    pull())
+
+health_options <- c("Total Population" = "total_population",
+                    "Population 65-plus" = "population_65_plus",
+                    "Food Insecure Population" = "food_insecure_population",
+                    "Food Insecure Population Ineligible for SNAP Assistance" =
+                      "food_insecure_population_ineligible_for_snap_assistance",
+                    "Population Receiving SNAP Benefits" =
+                      "population_receiving_snap_benefits",
+                    "Population per Primary Care Clinician (2025)"= 
+                      "ratio_of_population_to_primary_care_clinicians_2025"
+)
 
 margaret_people <- readRDS("Margaret MOW Dashboard Draft/rds/plot_1_people_by_fy.rds")
 margaret_support <- readRDS("Margaret MOW Dashboard Draft/rds/plot_2_support_types.rds")
@@ -52,7 +74,7 @@ margaret_veteran <- readRDS("Margaret MOW Dashboard Draft/rds/plot_6_veteran_sta
 # UI -----
 
 mow_theme <- bs_theme(
-  bootswatch = "journal",
+  bootswatch = "morph",
   bg = "#FFFFFF",
   fg = "#000000",
   primary = "#52B5C2", # light blue 
@@ -78,10 +100,6 @@ ui <- fluidPage(
       sidebarLayout(
         sidebarPanel(
           width = 4,
-          input_switch(
-            "geo_layer",
-            "Show waitlist members (on) / clients (off)"
-          ),
           selectInput(
             "map_color_layer",
             label = "Variable of interest to map",
@@ -93,7 +111,13 @@ ui <- fluidPage(
             "map_program_type",
             label = "MOW Program Offered",
             choices = meal_options,
-            selected = "Hot Lunch"
+            selected = "All",
+          ),
+          selectInput(
+            "map_race",
+            label = "Filter by race",
+            choices = race_options,
+            selected = "All",
           ),
           selectInput(
             "health_stat_type",
