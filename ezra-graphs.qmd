@@ -1,5 +1,99 @@
 ---
 title: "ezra-graphs"
-format: html
+output: html_document
+format: pdf
+editor: visual
 ---
+
+```{r}
+#| label: load-pkgs-data
+
+library(tidyverse)
+library(janitor)
+library(sf)
+library(readxl)
+library(sf)
+library(dplyr)
+library(ggplot2)
+
+client <- read_csv("Clean-Data/clients.csv")
+waitlist <- read_csv("Clean-Data/waitlist_all_clean.csv")
+
+sample(waitlist)
+sample(client)
+```
+
+```{r}
+#| label: people-on-waitlist
+
+waitlist_counts <- waitlist |>
+  mutate(
+    zipcode = as.character(zipcode)
+  ) |>
+  filter(startsWith(zipcode, "27") | startsWith(zipcode, "28")) |>
+  group_by(zipcode) |>
+  summarize(n = n())
+
+nc_zips <- zctas(
+  year = 2020, 
+  cb = TRUE, 
+  starts_with = c("27", "28")
+)
+
+combined <- nc_zips|>
+  full_join(waitlist_counts, by = c("ZCTA5CE20" = "zipcode"))
+
+# Check the structure (GEOID10 is your ZIP code column)
+head(combined)
+
+# Plot the ZIP code boundaries using ggplot2 and geom_sf
+ggplot(combined) +
+  geom_sf(aes(fill = n), color = "white", size = 0.1) +
+  scale_fill_viridis_c(option = "magma", name = "Number of People Served") +
+  theme_minimal() +
+  labs(
+    title = "North Carolina ZIP Code Tabulation Areas (ZCTAs)",
+    subtitle = "Polygons retrieved via the tigris package",
+    caption = "Data source: U.S. Census Bureau"
+  )
+
+```
+
+```{r}
+#| label: clients-served-by-zip-code
+
+client_counts <- client |>
+  mutate(
+    zipcode = as.character(residential_zipcode)
+  ) |>
+  filter(startsWith(zipcode, "27") | startsWith(zipcode, "28")) |>
+  group_by(zipcode) |>
+  summarize(n = n())
+
+nc_zips <- zctas(
+  year = 2020, 
+  cb = TRUE, 
+  starts_with = c("27", "28")
+)
+
+combined <- nc_zips|>
+  full_join(client_counts, by = c("ZCTA5CE20" = "zipcode"))
+
+# Check the structure (GEOID10 is your ZIP code column)
+head(combined)
+
+# Plot the ZIP code boundaries using ggplot2 and geom_sf
+ggplot(combined) +
+  geom_sf(aes(fill = n), color = "white", size = 0.1) +
+  scale_fill_viridis_c(option = "magma", name = "Number of People Served") +
+  theme_minimal() +
+  labs(
+    title = "North Carolina ZIP Code Tabulation Areas (ZCTAs)",
+    subtitle = "Polygons retrieved via the tigris package",
+    caption = "Data source: U.S. Census Bureau"
+  )
+
+```
+
+
 
