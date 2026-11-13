@@ -34,7 +34,10 @@ library(sf)
 # ex. numbers_df <- readRDS("data/numbers_by_month.rds")
 
 # Define any functions you'll need to use upfront
-# ex. hide any group smaller than 10 people
+# ex. hide any group smaller than 10 
+
+clients <- read_csv("../Clean-Data/clients.csv")
+
 suppress_small <- function(n, k = 10) {
   ifelse(n < k, NA, n)
 }
@@ -124,7 +127,7 @@ server <- function(input, output, session) {
   
   funding_df <- clients |>
     dplyr::select(
-      funding, service_end_reason,
+      funding, funding_category, service_end_reason,
       service_start_date, service_end_date
     ) |>
     dplyr::mutate(
@@ -143,18 +146,6 @@ server <- function(input, output, session) {
         as.character(service_end_year)
       ),
       
-      funding_type = dplyr::case_when(
-        stringr::str_detect(funding, stringr::regex("DSS|CAPS|APS|PACE|Commodity Supplemental Food Program", ignore_case = TRUE)) ~ "Government Funding",
-        stringr::str_detect(funding, stringr::regex("Durham County Food Security Grant|MOWA 2026", ignore_case = TRUE)) ~ "Grant Funding",
-        stringr::str_detect(funding, stringr::regex("Donor Funded_2 Weeks|Unfunded Emergency Meals|Families First CRA", ignore_case = TRUE)) ~ "Emergency Funding",
-        stringr::str_detect(funding, stringr::regex("Donor Funded|Donated Goods|MacKenzie Scott Donation", ignore_case = TRUE)) ~ "Donor Funding",
-        stringr::str_detect(funding, stringr::regex("Private|Client Signature", ignore_case = TRUE)) ~ "Private Funding",
-        stringr::str_detect(funding, stringr::regex("Weekend Meal Program|Donated Ensure", ignore_case = TRUE)) ~ "Additional Service",
-        stringr::str_detect(funding, stringr::regex("Peas|MOW NC_NC Care 360 Discharge Pilot|2025 Trinity Ave_WL Pantry", ignore_case = TRUE)) ~ "Local Programs",
-        is.na(funding) ~ "Unknown",
-        TRUE ~ "Other"
-      ),
-      
       served_22 = served_in_year(service_start_date, service_end_date, 2022),
       served_23 = served_in_year(service_start_date, service_end_date, 2023),
       served_24 = served_in_year(service_start_date, service_end_date, 2024),
@@ -170,8 +161,8 @@ server <- function(input, output, session) {
     
     funding_df |>
       dplyr::filter(.data[[served_col]]) |>
-      dplyr::count(funding_type, name = "People") |>
-      dplyr::rename('Funding Group' = funding_type)
+      dplyr::count(funding_category, name = "People") |>
+      dplyr::rename('Funding Group' = funding_category)
   })
   
   output$funding_chart <- plotly::renderPlotly({
@@ -182,11 +173,11 @@ server <- function(input, output, session) {
     
     chart_data <- funding_df |>
       dplyr::filter(.data[[served_col]]) |>
-      dplyr::count(funding_type, funding, name = "records")
+      dplyr::count(funding_category, funding, name = "records")
     
     plotly::plot_ly(
       chart_data,
-      x = ~funding_type,
+      x = ~funding_category,
       y = ~records,
       color = ~funding,
       type = "bar"
@@ -207,12 +198,12 @@ server <- function(input, output, session) {
     
     chart_data <- funding_df |>
       dplyr::filter(.data[[served_col]]) |>
-      dplyr::count(funding_type, funding, name = "records")
+      dplyr::count(funding_category, funding, name = "records")
     
     group_order <- chart_data |>
-      dplyr::summarise(total = sum(records), .by = funding_type) |>
+      dplyr::summarise(total = sum(records), .by = funding_category) |>
       dplyr::arrange(dplyr::desc(total)) |>
-      dplyr::pull(funding_type)
+      dplyr::pull(funding_category)
     
     sources <- sort(unique(chart_data$funding))
     
@@ -220,8 +211,10 @@ server <- function(input, output, session) {
     
     for (group in group_order) {
       segments <- chart_data |>
-        dplyr::filter(funding_type == group) |>
+        dplyr::filter(funding_category == group) |>
         dplyr::arrange(dplyr::desc(records), funding)
+      
+      column_total <- sum(segments$records)
       
       for (i in seq_len(nrow(segments))) {
         p <- plotly::add_trace(
@@ -235,7 +228,9 @@ server <- function(input, output, session) {
           ),
           hovertext = paste0(
             "Funding Source: ", segments$funding[i],
-            "<br>Count: ", segments$records[i]
+            " (", segments$records[i],
+            ") <br>Funding Type: ", group, 
+            " (", column_total, ")"
           ),
           hoverinfo = "text",
           showlegend = FALSE
@@ -269,10 +264,10 @@ server <- function(input, output, session) {
     served_col <- paste0("served_", year)  # FY26 -> served_26
     
     shiny::req(served_col %in% names(funding_df))
-    shiny::req(selected_group %in% funding_df$funding_type)
+    shiny::req(selected_group %in% funding_df$funding_category)
     
     detail_data <- funding_df |>
-      dplyr::filter(.data[[served_col]], funding_type == selected_group) |>
+      dplyr::filter(.data[[served_col]], funding_category == selected_group) |>
       dplyr::count(funding, name = "records") |>
       dplyr::arrange(dplyr::desc(records))
     

@@ -10,13 +10,13 @@ library(readxl)
 library(scales)
 library(DT)
 library(sf)
-#library(leaflet) #for if we want to make maps interactive later
+library(leaflet) #for if we want to make maps interactive later
 
 # Data import -----
 # Load in data that is already cleaned/wrangled with EDA code in other files 
 # save these from the EDA scripts with saveRDS(), then read them in here, e.g.
 # ex. numbers_df <- readRDS("data/numbers_by_month.rds")
-source("Margaret_Dashboard_Plots/margaret_setup.R")
+#source("Margaret_Dashboard_Plots/margaret_setup.R")
 
 # Define any functions you'll need to use upfront
 # ex. hide any group smaller than 10 people
@@ -35,9 +35,31 @@ placeholder_plot <- function(msg) {
 clients <- read_csv("Clean-Data/clients.csv")
 waitlist_all <- read_csv("Clean-Data/waitlist_all_clean.csv")
 
-funding_options <- clients |> distinct(funding_category) |> pull()
-meal_options <- clients |> distinct(simple_meal_type) |> pull()
-race_options <- clients |> distinct(race_simple) |> pull()
+funding_options <- c("All", clients |> 
+  filter(!is.na(funding_category)) |> 
+  distinct(funding_category) |> 
+  pull())
+
+meal_options <- c("All", clients |> 
+  filter(!is.na(simple_meal_type)) |>
+  distinct(simple_meal_type) |> 
+  pull())
+
+race_options <- c("All", clients |> 
+  filter(!is.na(race_simple)) |>
+  distinct(race_simple) |> 
+  pull())
+
+health_options <- c("Total Population" = "total_population",
+                   "Population 65-plus" = "population_65_plus",
+                   "Food Insecure Population" = "food_insecure_population",
+                   "Food Insecure Population Ineligible for SNAP Assistance" =
+                     "food_insecure_population_ineligible_for_snap_assistance",
+                   "Population Receiving SNAP Benefits" =
+                     "population_receiving_snap_benefits",
+                   "Population per Primary Care Clinician (2025)"= 
+                     "ratio_of_population_to_primary_care_clinicians_2025"
+                   )
 
 # for real maps with sf:
 # zcta_shapes <- tidycensus::get_acs(geography = "zcta", variables = "B01001_001", geometry = TRUE)
@@ -80,13 +102,13 @@ ui <- fluidPage(
           selectInput(
             "health_stat_type",
             label = "Health statistic of interest to map",
-            choices = c("911 calls", "ER visits"), #! to update later
-            selected = "911 calls"
+            choices = health_options,
+            selected = "Population Age 65+"
           )
         ),
         mainPanel(
           width = 8,
-          plotlyOutput("map_mow_clients", height = "400"), #MOW data
+          plotlyOutput("map_mow_clients", height = "400px"), #MOW data
           plotlyOutput("map_durham_health", height = "400px") #public data
         )
       ),
@@ -570,20 +592,94 @@ server <- function(input, output, session) {
   
   ## Geography----------------
   
-  #Make a map (placeholder until the sf object is ready)
-  ##swap in geo_sf and geom_sf() once the ZIP shapes are joined; input$geo_layer picks which data to show
+  geo_people <- reactive({
+    if (isTRUE(input$geo_layer)) {
+      # switch ON = waitlist
+      waitlist_all |>
+        transmute(person_id = waitlist_id,                          # PLACEHOLDER
+                  zip = str_remove(as.character(zip), "-.*"),       # PLACEHOLDER
+                  months_on_waitlist = months_on_waitlist)          # PLACEHOLDER
+    } else {
+      # switch OFF = clients, filtered to the chosen program.
+      # NOTE: this assumes the program filter should apply to clients only,
+      # since I don't know if waitlist_all has a meal type column.
+      clients |>
+        filter(simple_meal_type == input$map_program_type) |>
+        transmute(person_id = client_id,                            # PLACEHOLDER
+                  zip = str_remove(as.character(residential_zipcode), "-.*"),
+                  months_on_waitlist = NA_real_)
+    }
+  })
+  
+  geo_zip_data <- reactive({
+    validate(need(
+      !(input$map_color_layer == "Length of time waiting" && !isTRUE(input$geo_layer)),
+      "Length of time waiting only applies to the waitlist. Turn the switch on."
+    ))
+    
+    agg <- geo_people() |>
+      group_by(zip) |>
+      summarize(n = n_distinct(person_id),
+                median_wait = median(months_on_waitlist, na.rm = TRUE),
+                .groups = "drop") |>
+      left_join(nc_pop_by_zcta, by = c("zip" = "zcta")) |>
+      mutate(
+        value = case_when(
+          input$map_color_layer == "Absolute counts served"   ~ suppress_small(n),
+          input$map_color_layer == "% of population served"   ~ ifelse(n < 10, NA, n / pop_2020_census * 100),
+          input$map_color_layer == "Length of time waiting"   ~ ifelse(n < 10, NA, median_wait)
+        ),
+        tip = paste0("ZIP ", zip,
+                     "<br>People: ", ifelse(n < 10, "<10 (hidden)", n),
+                     "<br>Value: ", ifelse(is.na(value), "hidden", round(value, 2)))
+      )
+    
+    nc_zctas |> inner_join(agg, by = c("geoid20" = "zip"))
+  })
+  
   output$map_mow_clients <- renderPlotly({
-    placeholder_plot("PLACEHOLDER: map of clients/waitlisted people per 1,000 adults 60+ by ZIP")
+    d <- geo_zip_data()
+    req(nrow(d) > 0)
+    
+    legend_lab <- switch(input$map_color_layer,
+                         "Absolute counts served" = "People",
+                         "% of population served" = "% of ZIP pop.",
+                         "Length of time waiting" = "Median months")
+    
+    bb <- st_bbox(d)
+    
+    p <- ggplot() +
+      geom_sf(data = nc_zctas, fill = "grey95", color = "white", linewidth = 0.1) +
+      geom_sf(data = d, aes(fill = value, text = tip), color = "white", linewidth = 0.2) +
+      scale_fill_viridis_c(na.value = "grey70", name = legend_lab) +
+      coord_sf(xlim = bb[c("xmin", "xmax")], ylim = bb[c("ymin", "ymax")]) +
+      theme_void()
+    
+    ggplotly(p, tooltip = "text")
   })
   
   output$map_durham_health <- renderPlotly({
-    placeholder_plot("PLACEHOLDER: map of 911 calls/other metrics per 1,000 adults 60+ by ZIP")
-    #use alpha to make color layers by different events (ER visits, 911 calls, etc.) translucent
-    #use input from sidebar panel to select one specific health metric, default: all
-    #filter(health_type == input$)
+    col <- input$health_stat_type                    # a column name (see health_options)
+    lab <- names(health_options)[health_options == col]
+    
+    # your columns were <chr>; convert here so the fill is numeric
+    d <- demo_by_county |>
+      mutate(value = parse_number(as.character(.data[[col]])),
+             tip = paste0(county, " County<br>", lab, ": ", comma(value)))
+    
+    p <- ggplot(d) +
+      geom_sf(aes(fill = value, text = tip), color = "white", linewidth = 0.2) +
+      geom_sf(data = filter(d, county == "Durham"),
+              fill = NA, color = "black", linewidth = 0.6) +
+      scale_fill_viridis_c(option = "magma", direction = -1,
+                           na.value = "grey80", name = lab) +
+      theme_void()
+    
+    ggplotly(p, tooltip = "text")
   })
   
-  output$geography_plot_1 <- renderPlotly({
+  
+  output$geography_plot_1 <- renderPlot({
     placeholder_plot("PLACEHOLDER: descriptive summary stat 1 goes here")
   })
   
