@@ -25,6 +25,7 @@ waitlist_all <- read_csv("Clean-Data/waitlist_all_clean.csv")
 ```{r}
 #| label: pull-geo-data
 #| cache: true
+#| eval: false
 
 nc_zctas <- zctas(starts_with = c("27", "28"), progress_bar = FALSE) |>
   clean_names()
@@ -66,9 +67,7 @@ nc_demographics <- read_excel("Geo-Data/CDT_REPORT.xlsx", skip = 1) |>
     # population to PCP ratio, 2025
     (`Data Indicator` == "Ratio of Population to Primary Care Clinicians By Year" &
        `Indicator Attribute` == "2025")
-  )
-
-nc_demographics <- nc_demographics |>
+  ) |>
   select(-c(`North Carolina`, `Data Category`)) |>
   rename(data_indicator = `Data Indicator`,
          indicator_attribute = `Indicator Attribute`) |>
@@ -92,8 +91,8 @@ nc_demographics <- nc_demographics |>
   pivot_wider(names_from = data_indicator,
               values_from = stat) |>
   clean_names() |>
-  mutate(county = str_remove(county, " County, NC"))
-  
+  mutate(county = str_remove(county, " County, NC")) |>
+  mutate(across(-county, ~ as.numeric(.x)))
 ```
 
 #geography maps-----
@@ -101,32 +100,41 @@ nc_demographics <- nc_demographics |>
 ```{r}
 #| label: plot
 
-clients_geo <- clients |>
-  left_join((nc_zctas |> select(geoid20, geometry)), 
-            by = join_by(residential_zipcode == geoid20))
+health_stat_type <- health_options[3]
+health_clean <- make_clean_names(health_stat_type)
 
 clients <- clients |>
-  mutate(zip = str_remove(residential_zipcode, "-.*"),
-         .after = residential_zipcode) |>
+  mutate(residential_zipcode = str_remove(residential_zipcode, "-.*")) |>
   mutate(funding_category = ifelse(is.na(funding_category),
                                    "Missing",
-                                   funding_category))
+                                   funding_category)) |>
+  rename(zip = residential_zipcode)
 
-#aggregate clients and waitlist to zcta level
+waitlist_all <- waitlist_all |>
+  mutate(fy = make_date(paste0("20", str_remove(fy, "FY"))))
 
-clients |> 
-  count(zip) |>
-  
+write_rds(nc_zctas, file = "Geo-Data/nc_zctas.RDS")
+write_rds(nc_counties, file = "Geo-Data/nc_counties.RDS")
+write_rds(nc_demo_by_county, file = "Geo-Data/nc_demo_by_county.RDS")
 
-  #count(funding_category, zip)
+write_rds(clients, file = "Geo-Data/clients_geo.RDS")
+write_rds(waitlist_all, file = "Geo-Data/waitlist_geo.RDS")
 
-waitlist_all |>
-  count()
+#aggregate clients and waitlist info to ZCTA level
+clients |>
+  count(zip)
+
+nc_demo_by_county <- nc_counties |>
+  left_join(nc_demographics, by = join_by(name == county))
+
+ggplot(nc_demo_by_county) +
+  geom_sf(aes(fill = health_clean)) +
+  theme_bw() #+
+  #theme(legend.title = element_text(health_stat_type))
 ```
 
 
-
-#other EDA-------
+#DATA CLEANING -----
 
 ```{r} 
 #| label: load-and-clean-data
@@ -239,50 +247,59 @@ Cleaning up the `race` column:
 waitlist_all <- bind_rows(list(waitlist_22, waitlist_23, waitlist_24,
                                waitlist_26, waitlist_26))
 
-clean_race <- function(data) {
+fix_race <- function(data) {
   data |>
     mutate(
       race = recode_values(
         str_squish(race),
         # single categories
-        c("AA", "Black", "African American")       ~ "African American",
-        c("Hispanic", "Hisp", "Hisp.")             ~ "Hispanic",
+        c("AA", "Black", "African American",
+          "African American/Non-Hispanic")           ~ "African American",
+        c("Hispanic", "Hisp", "Hisp.")               ~ "Hispanic",
         # using federal classification of Egyptian/Arab people as white
-        c("Cauc", "CAU", "Cau", "Cacu", "Eyptian") ~ "White",
-        c("Asian", "Asian-American")               ~ "Asian",
+        c("White", "Cauc", "CAU", "Cau", "Cacu",
+          "Eyptian")                                 ~ "White",
+        c("Asian", "Asian-American")                 ~ "Asian",
         c("Nat. Amer.", "Native American/Alaskan",
-          "NA/Alaskan", "NA")                      ~ "Native American",
-        "Nat. Hawaiian"                            ~ "Native Hawaiian",
-        c("Refused", "Refused to Answer")          ~ "Refused to Answer",
+          "NA/Alaskan", "NA")                        ~ "Native American",
+        "Nat. Hawaiian"                              ~ "Native Hawaiian",
+        "Other"                                      ~ "Other",
+        c("Refused", "Refused to Answer",
+          "Refuse to Answer")                        ~ "Refused to Answer",
         c("Unknown", "Unkn", "Unk", "unk", "Unko",
-          "Unkown", "Unknkown", "Unknown Race")    ~ "Unknown",
+          "Unkown", "Unknkown", "Unknown Race")      ~ "Unknown",
         # multiracial (alphabetical order, " / " delimiter)
-        "AA/Cauc"                                  ~ "African American / White",
-        c("AA/Hisp.", "AA/Hispanic", "AA/H")       ~ "African American / Hispanic",
+        c("AA/Cauc",
+          "African American & White")                ~ "African American / White",
+        c("AA/Hisp.", "AA/Hispanic", "AA/H",
+          "African American & Hispanic")             ~ "African American / Hispanic",
         c("AA/Cauc/Hisp", "AA/Cauc/Hisp.",
-          "AA and Cauc/Hisp")                      ~ "African American / Hispanic / White",
-        c("Hisp/Cauc", "Hispanic/Cauc")            ~ "Hispanic / White",
-        "Asian/Cauc"                               ~ "Asian / White",
-        "N. Am/Cauc"                               ~ "Native American / White",
+          "AA and Cauc/Hisp",
+          "African American & White/Hispanic")       ~ "African American / Hispanic / White",
+        c("Hisp/Cauc", "Hispanic/Cauc",
+          "Hispanic & White")                        ~ "Hispanic / White",
+        "Asian/Cauc"                                 ~ "Asian / White",
+        c("N. Am/Cauc",
+          "Native American/Alaskan & White")         ~ "Native American / White",
         c("NA/AA", "NA/Ala/AA", "NA/Alas./AA",
-          "Nat. Amer/AA", "NA/A and AA",
-          "Native A/A")                            ~ "African American / Native American",
-        c("Mix", "Mixed")                          ~ "Unspecified Multiracial",
+          "Nat. Amer/AA", "NA/A and AA", "Native A/A",
+          "Native American/Alaskan & African American") ~ "African American / Native American",
+        "Native American/Alaskan & African Amer/Hispanic" ~ "African American / Hispanic / Native American",
+        "Other Multi-Racial/Hispanic"                ~ "Hispanic / Other Multiracial",
+        c("Mix", "Mixed")                            ~ "Unspecified Multiracial",
         default = NA,
         unmatched = "default"
       ),
       race_simple = case_when(
-        race %in% c("Unknown", "Refused to Answer") ~ "Unknown",
-        race %in% c("Native American", "Native Hawaiian") ~ "Native American",
-        str_detect(race, " / ") | 
-          race == "Unspecified Multiracial" ~ "Multiracial",
+        race %in% c("Unknown", "Refused to Answer")                 ~ "Unknown",
+        str_detect(race, " / ") | race == "Unspecified Multiracial" ~ "Multiracial",
         .default = race
       ),
       .after = race
     )
 }
 
-waitlist_all <- clean_race(waitlist_all)
+waitlist_all <- fix_race(waitlist_all)
 
 clients <- clients_raw |>
   rename(has_active_home_delivered_meals = 
@@ -301,7 +318,7 @@ clients <- clients_raw |>
     funding,
     c("DSS HCCBG", "DSS SSBG", "DSS Non-HCCBG", 
       "PACE", "Pace", "APS", "Adult Protective Services",
-      "CAPS", "DSS PEAS", "PEAS", 
+      "CAPS",  "CAPS 7.47", "DSS PEAS", "PEAS",
       "DSS County Only Below 60 CM", "DSS HDC5",
       "DSS ARPA Funding", "Families First CRA") ~ "Government-funded services",
     c("Durham County Food Security Grant 2023",
@@ -317,7 +334,7 @@ clients <- clients_raw |>
     c("Weekend Meal Program", "Donated Ensure", 
       "Donated Goods", "Commodity Supplemental Food Program",
       "2025 Trinity Ave_WL Pantry") ~ "Additional programs or services",
-    c("Brown", "CAPS 7.47", "Client Signature") ~ "Needs further clarification"
+    c("Brown", "Client Signature") ~ "Needs further clarification"
   ), .after = funding) |>
   mutate(
   simple_meal_type = recode_values(
@@ -331,10 +348,11 @@ clients <- clients_raw |>
     c("Pet Food", "Mask", "ClientSignature",
       "Menu", "Shelf Stable") ~ "Other/Needs further clarification"
   ),
+  race_recoded = race,
   .after = meal_type
 )
 
-clients <- clean_race(clients)
+clients <- fix_race(clients)
 ```
 
 ```{r}

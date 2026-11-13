@@ -28,14 +28,80 @@ placeholder_plot <- function(msg) {
     layout(title = msg)
 }
 
-# Read in data frames here
+# Read in main data frames ------
 
 clients <- read_csv("Clean-Data/clients.csv")
 waitlist_all <- read_csv("Clean-Data/waitlist_all_clean.csv")
 
-funding_options <- clients |> distinct(funding_category) |> pull()
-meal_options <- clients |> distinct(simple_meal_type) |> pull()
-race_options <- clients |> distinct(race_simple) |> pull()
+## geography data only [Trisha]--------
+
+nc_zctas <- read_rds("Geo-Data/nc_zctas.RDS")
+nc_counties <- read_rds("Geo-Data/nc_counties.RDS")
+nc_demo_by_county <- read_rds("Geo-Data/nc_demo_by_county.RDS")
+
+nc_pop_by_zcta <- read_csv("Geo-Data/2020_NC_population_by_ZCTA.csv") |>
+  clean_names() |>
+  pivot_longer(cols = -label_grouping,
+               names_to = "zcta",
+               values_to = "pop_2020_census") |>
+  mutate(zcta = str_remove(zcta, "zcta5_")) |>
+  select(-label_grouping)
+
+nc_zctas <- nc_zctas |>
+  select(-any_of("pop_2020_census")) |>
+  left_join(nc_pop_by_zcta, by = c("geoid20" = "zcta"))
+
+clients_geo <- read_rds("Geo-Data/clients_geo.RDS")
+waitlist_geo <- read_rds("Geo-Data/waitlist_geo.RDS")
+
+map_people <- bind_rows(
+  clients_geo |>
+    transmute(group = "Clients",
+              id = as.character(client_id),
+              zip = str_extract(zip, "^\\d{5}"),
+              race_simple,
+              meal = simple_meal_type,
+              start = as.Date(service_start_date),
+              end = as.Date(service_end_date)),
+  waitlist_geo |>
+    transmute(group = "Waitlist",
+              id = as.character(waitlist_id),
+              zip = str_pad(as.character(zipcode), 5, pad = "0"),
+              race_simple,
+              meal = NA_character_,
+              start = as.Date(paste0(fy - 1, "-07-01")),
+              end = as.Date(paste0(fy, "-06-30")))
+)
+
+# race dropdown covers both datasets
+race_options <- c("All", sort(unique(na.omit(c(clients_geo$race_simple,
+                                               waitlist_geo$race_simple)))))
+
+# race_options <- c("All", clients |> 
+#                     filter(!is.na(race_simple)) |>
+#                     distinct(race_simple) |> 
+#                     pull())
+
+funding_options <- c("All", clients |> 
+                       filter(!is.na(funding_category)) |> 
+                       distinct(funding_category) |> 
+                       pull())
+
+meal_options <- c("All", clients |> 
+                    filter(!is.na(simple_meal_type)) |>
+                    distinct(simple_meal_type) |> 
+                    pull())
+
+health_options <- c("Total Population" = "total_population",
+                    "Population 65-plus" = "population_65_plus",
+                    "Food Insecure Population" = "food_insecure_population",
+                    "Food Insecure Population Ineligible for SNAP Assistance" =
+                      "food_insecure_population_ineligible_for_snap_assistance",
+                    "Population Receiving SNAP Benefits" =
+                      "population_receiving_snap_benefits",
+                    "Population per Primary Care Clinician (2025)"= 
+                      "ratio_of_population_to_primary_care_clinicians_2025"
+)
 
 margaret_people <- readRDS("Margaret MOW Dashboard Draft/rds/plot_1_people_by_fy.rds")
 margaret_support <- readRDS("Margaret MOW Dashboard Draft/rds/plot_2_support_types.rds")
@@ -44,15 +110,10 @@ margaret_age <- readRDS("Margaret MOW Dashboard Draft/rds/plot_4_age.rds")
 margaret_race <- readRDS("Margaret MOW Dashboard Draft/rds/plot_5_race_ethnicity.rds")
 margaret_veteran <- readRDS("Margaret MOW Dashboard Draft/rds/plot_6_veteran_status.rds")
 
-# for real maps with sf:
-# zcta_shapes <- tidycensus::get_acs(geography = "zcta", variables = "B01001_001", geometry = TRUE)
-# geo_sf <- zcta_shapes |> left_join(geo_df, by = c("GEOID" = "zip"))
-# save the joined/simplified sf object with saveRDS() so the app loads it instead of downloading each time
-
 # UI -----
 
 mow_theme <- bs_theme(
-  bootswatch = "journal",
+  bootswatch = "morph",
   bg = "#FFFFFF",
   fg = "#000000",
   primary = "#52B5C2", # light blue 
@@ -62,6 +123,12 @@ mow_theme <- bs_theme(
   warning = "#E7C948", # yellow
   danger = "#AC3F7A" # magenta
 )
+
+mow_colors <- bs_get_variables(mow_theme, c("primary", 
+                                          "secondary", 
+                                          "info", 
+                                          "warning", 
+                                          "danger"))
 
 ui <- fluidPage(
   theme = mow_theme, #! theme: customize with meals on wheels colors
@@ -78,35 +145,56 @@ ui <- fluidPage(
       sidebarLayout(
         sidebarPanel(
           width = 4,
-          input_switch(
-            "geo_layer",
-            "Show waitlist members (on) / clients (off)"
+          radioButtons(
+            "map_group",
+            label = "Map which group?",
+            choices = c("Clients", "Waitlist"),
+            selected = "Clients",
+            inline = TRUE
           ),
           selectInput(
             "map_color_layer",
             label = "Variable of interest to map",
-            choices = c("Absolute counts served", "% of population served",
-                        "Length of time waiting"),
-            selected = "% of population served"
+            choices = c("Absolute counts", "% of population", "Length of time waiting"),
+            selected = "% of population"
+          ),
+          sliderInput(
+            "map_fy",
+            label = "Fiscal year(s)",
+            min = 2022, max = 2026, value = c(2022, 2026), step = 1, sep = ""
+          ),
+          conditionalPanel(   # program type only applies to clients
+            condition = "input.map_group == 'Clients'",
+            selectInput(
+              "map_program_type",
+              label = "MOW Program Offered",
+              choices = meal_options,
+              selected = "All"
+            )
           ),
           selectInput(
-            "map_program_type",
-            label = "MOW Program Offered",
-            choices = meal_options,
-            selected = "Hot Lunch"
+            "map_race",
+            label = "Filter by race",
+            choices = race_options,
+            selected = "All"
           ),
           selectInput(
-            "health_stat_type",
-            label = "Health statistic of interest to map",
-            choices = c("911 calls", "ER visits"), #! to update later
-            selected = "911 calls"
+            "pop_stat",
+            label = "Population statistic of interest to map (county level)",
+            choices = health_options,
+            selected = "population_65_plus"
           )
         ),
         mainPanel(
           width = 8,
-          plotlyOutput("map_mow_clients", height = "400"), #MOW data
-          plotlyOutput("map_durham_health", height = "400px") #public data
-        )
+          #plotlyOutput("map_mow_clients", height = "400px"), #MOW ZCTA-level data
+          div(style = "position: relative;",
+              plotlyOutput("map_mow_clients", height = "400px"),
+              div(style = "position: absolute; bottom: 10px; left: 10px; z-index: 10; pointer-events: none;",
+                  plotOutput("map_mow_inset", width = "150px", height = "60px"))
+          ), #MOW data
+          plotlyOutput("map_pop_stat", height = "400px") #public county-level data
+          )
       ),
       
       #bottom: row by row
@@ -322,19 +410,116 @@ server <- function(input, output, session) {
 
   ## Geography----------------
   
-  #Make a map (placeholder until the sf object is ready)
-  ##swap in geo_sf and geom_sf() once the ZIP shapes are joined; input$geo_layer picks which data to show
+  nc_outline <- st_union(nc_counties) #for the inset plot
+  
+  zip_map_data <- reactive({
+    validate(need(input$map_color_layer != "Length of time waiting",
+                  "Average time on the waitlist is not built yet."))
+    
+    fy_start <- as.Date(paste0(input$map_fy[1] - 1, "-07-01"))
+    fy_end   <- as.Date(paste0(input$map_fy[2], "-06-30"))
+    
+    people <- map_people |>
+      filter(group == input$map_group,
+             !is.na(start), start <= fy_end, is.na(end) | end >= fy_start)
+    if (input$map_race != "All") {
+      people <- filter(people, race_simple == input$map_race)
+    }
+    if (input$map_group == "Clients" && input$map_program_type != "All") {
+      people <- filter(people, meal == input$map_program_type)
+    }
+    
+    zcta_counts <- people |> summarise(n = n_distinct(id), .by = zip)
+    
+    d <- nc_zctas |>
+      left_join(zcta_counts, by = c("geoid20" = "zip")) |>
+      mutate(n = replace_na(n, 0))
+    
+    validate(need(any(d$n > 0), "No one matches these filters."))
+    
+    d |>
+      st_filter(st_as_sfc(st_bbox(filter(d, n > 0)))) |>
+      mutate(#n_shown = n, 
+             n_shown = if_else(n == 0, NA_real_, as.numeric(n)),
+             #n_shown = suppress_small(n), ! to avoid re-identification could drop ZCTAs with <10
+             value = if (input$map_color_layer == "Absolute counts") {
+               n_shown
+             } else {
+               if_else(pop_2020_census > 0, n_shown / pop_2020_census * 100, NA_real_)
+             })
+  })
+  
   output$map_mow_clients <- renderPlotly({
-    placeholder_plot("PLACEHOLDER: map of clients/waitlisted people per 1,000 adults 60+ by ZIP")
+    d <- zip_map_data()
+    is_pct <- input$map_color_layer == "% of population"
+    legend <- paste0(
+      if (input$map_group == "Clients") "Clients served" else "People on waitlist",
+      if (is_pct) " (% of ZCTA population)" else ""
+    )
+    fy_label <- if (input$map_fy[1] == input$map_fy[2]) {
+      paste0("FY", input$map_fy[1])
+    } else {
+      paste0("FY", input$map_fy[1], "-", input$map_fy[2])
+    }
+    fmt <- if (is_pct) label_number(accuracy = 0.01, suffix = "%") else label_comma()
+    
+    d <- d |>
+      mutate(tip = paste0("ZCTA: ", geoid20, "<br>", legend, ": ",
+                          ifelse(is.na(value), "fewer than 10 (suppressed)", fmt(value))))
+    
+    p <- ggplot(d) +
+      geom_sf(aes(fill = value, text = tip), color = "white", linewidth = 0.1) +
+      scale_fill_gradient(low = mow_colors[["primary"]],
+                          high = mow_colors[["info"]],
+                          na.value = "grey88",
+                          name = str_wrap(legend, 18),
+                          labels = fmt) +
+      labs(title = paste0(legend, ", ", fy_label)) +
+      theme_void() +
+      theme(plot.title = element_text(color = mow_colors[["info"]], face = "bold"),
+            legend.title = element_text(color = mow_colors[["info"]]),
+            legend.text = element_text(color = mow_colors[["info"]]))
+    
+    ggplotly(p, tooltip = "text")
   })
   
-  output$map_durham_health <- renderPlotly({
-    placeholder_plot("PLACEHOLDER: map of 911 calls/other metrics per 1,000 adults 60+ by ZIP")
-    #use alpha to make color layers by different events (ER visits, 911 calls, etc.) translucent
-    #use input from sidebar panel to select one specific health metric, default: all
-    #filter(health_type == input$)
+  #inset to show comparison
+  
+  output$map_mow_inset <- renderPlot({
+    d <- zip_map_data()
+    ggplot() +
+      geom_sf(data = nc_outline, fill = "white",
+              color = mow_colors[["info"]], linewidth = 0.3) +
+      geom_sf(data = st_as_sfc(st_bbox(d)), fill = NA,
+              color = mow_colors[["danger"]], linewidth = 0.8) +
+      theme_void()
+  }, bg = "transparent")
+  
+  output$map_pop_stat <- renderPlotly({
+    stat <- input$pop_stat
+    legend <- names(health_options)[health_options == stat]
+    
+    d <- nc_demo_by_county |>
+      mutate(value = .data[[stat]],
+             tip = paste0(name, " County<br>", legend, ": ", comma(value)))
+    
+    p <- ggplot(d) +
+      geom_sf(aes(fill = value, text = tip), color = "white", linewidth = 0.15) +
+      scale_fill_gradient(low = mow_colors[["warning"]],
+                          high = mow_colors[["danger"]],
+                          na.value = "grey88",
+                          name = str_wrap(legend, 18),
+                          labels = label_comma()) +
+      labs(title = legend) +
+      theme_void() +
+      theme(plot.title = element_text(color = mow_colors[["info"]], face = "bold"),
+            legend.title = element_text(color = mow_colors[["info"]]),
+            legend.text = element_text(color = mow_colors[["info"]]))
+    
+    ggplotly(p, tooltip = "text")
   })
   
+  #extra/if time: summary stats and plots for funsies
   output$geography_plot_1 <- renderPlotly({
     placeholder_plot("PLACEHOLDER: descriptive summary stat 1 goes here")
   })
@@ -480,7 +665,7 @@ server <- function(input, output, session) {
   
   funding_df <- clients |>
     dplyr::select(
-      funding, service_end_reason,
+      funding, funding_category, service_end_reason,
       service_start_date, service_end_date
     ) |>
     dplyr::mutate(
@@ -499,18 +684,6 @@ server <- function(input, output, session) {
         as.character(service_end_year)
       ),
       
-      funding_type = dplyr::case_when(
-        stringr::str_detect(funding, stringr::regex("DSS|CAPS|APS|PACE|Commodity Supplemental Food Program", ignore_case = TRUE)) ~ "Government Funding",
-        stringr::str_detect(funding, stringr::regex("Durham County Food Security Grant|MOWA 2026", ignore_case = TRUE)) ~ "Grant Funding",
-        stringr::str_detect(funding, stringr::regex("Donor Funded_2 Weeks|Unfunded Emergency Meals|Families First CRA", ignore_case = TRUE)) ~ "Emergency Funding",
-        stringr::str_detect(funding, stringr::regex("Donor Funded|Donated Goods|MacKenzie Scott Donation", ignore_case = TRUE)) ~ "Donor Funding",
-        stringr::str_detect(funding, stringr::regex("Private|Client Signature", ignore_case = TRUE)) ~ "Private Funding",
-        stringr::str_detect(funding, stringr::regex("Weekend Meal Program|Donated Ensure", ignore_case = TRUE)) ~ "Additional Service",
-        stringr::str_detect(funding, stringr::regex("Peas|MOW NC_NC Care 360 Discharge Pilot|2025 Trinity Ave_WL Pantry", ignore_case = TRUE)) ~ "Local Programs",
-        is.na(funding) ~ "Unknown",
-        TRUE ~ "Other"
-      ),
-      
       served_22 = served_in_year(service_start_date, service_end_date, 2022),
       served_23 = served_in_year(service_start_date, service_end_date, 2023),
       served_24 = served_in_year(service_start_date, service_end_date, 2024),
@@ -526,8 +699,8 @@ server <- function(input, output, session) {
     
     funding_df |>
       dplyr::filter(.data[[served_col]]) |>
-      dplyr::count(funding_type, name = "People") |>
-      dplyr::rename('Funding Group' = funding_type)
+      dplyr::count(funding_category, name = "People") |>
+      dplyr::rename('Funding Group' = funding_category)
   })
   
   output$funding_chart <- plotly::renderPlotly({
@@ -538,11 +711,11 @@ server <- function(input, output, session) {
     
     chart_data <- funding_df |>
       dplyr::filter(.data[[served_col]]) |>
-      dplyr::count(funding_type, funding, name = "records")
+      dplyr::count(funding_category, funding, name = "records")
     
     plotly::plot_ly(
       chart_data,
-      x = ~funding_type,
+      x = ~funding_category,
       y = ~records,
       color = ~funding,
       type = "bar"
@@ -563,12 +736,12 @@ server <- function(input, output, session) {
     
     chart_data <- funding_df |>
       dplyr::filter(.data[[served_col]]) |>
-      dplyr::count(funding_type, funding, name = "records")
+      dplyr::count(funding_category, funding, name = "records")
     
     group_order <- chart_data |>
-      dplyr::summarise(total = sum(records), .by = funding_type) |>
+      dplyr::summarise(total = sum(records), .by = funding_category) |>
       dplyr::arrange(dplyr::desc(total)) |>
-      dplyr::pull(funding_type)
+      dplyr::pull(funding_category)
     
     sources <- sort(unique(chart_data$funding))
     
@@ -576,8 +749,10 @@ server <- function(input, output, session) {
     
     for (group in group_order) {
       segments <- chart_data |>
-        dplyr::filter(funding_type == group) |>
+        dplyr::filter(funding_category == group) |>
         dplyr::arrange(dplyr::desc(records), funding)
+      
+      column_total <- sum(segments$records)
       
       for (i in seq_len(nrow(segments))) {
         p <- plotly::add_trace(
@@ -591,7 +766,9 @@ server <- function(input, output, session) {
           ),
           hovertext = paste0(
             "Funding Source: ", segments$funding[i],
-            "<br>Count: ", segments$records[i]
+            " (", segments$records[i],
+            ") <br>Funding Type: ", group, 
+            " (", column_total, ")"
           ),
           hoverinfo = "text",
           showlegend = FALSE
@@ -625,10 +802,10 @@ server <- function(input, output, session) {
     served_col <- paste0("served_", year)  # FY26 -> served_26
     
     shiny::req(served_col %in% names(funding_df))
-    shiny::req(selected_group %in% funding_df$funding_type)
+    shiny::req(selected_group %in% funding_df$funding_category)
     
     detail_data <- funding_df |>
-      dplyr::filter(.data[[served_col]], funding_type == selected_group) |>
+      dplyr::filter(.data[[served_col]], funding_category == selected_group) |>
       dplyr::count(funding, name = "records") |>
       dplyr::arrange(dplyr::desc(records))
     
