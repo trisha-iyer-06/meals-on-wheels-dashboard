@@ -18,6 +18,7 @@ library(here)
 library(sf)
 library(readxl)
 library(lubridate)
+library(janitor)
 theme_set(theme_bw(base_size = 12))
 
 ```
@@ -25,6 +26,7 @@ theme_set(theme_bw(base_size = 12))
   
 ```{r}
 #| label: load-data
+#| warning: false
 
 clean_clients_raw <- read_csv(here("Clean-Data/clients.csv"))
 
@@ -58,8 +60,303 @@ mutate(
   )
   )
 
+waitlist_22 <- read_excel(
+  here(
+  "Data/Duke_ Waiting List_FY2026 by month (redacted)_2.0.xlsx"),
+  sheet = 1
+  ) |>
+  clean_names() |>
+  rename(is_66_plus = x66_or_over) |>
+  mutate(
+    num = suppressWarnings(as.numeric(wl_month)),
+    wl_month = case_when(
+      !is.na(num) ~ as.Date(num, origin = "1899-12-30"),
+      TRUE ~ my(sub("Sept","Sep",wl_month))
+    ),
+    application_date = as.Date(as.numeric(application_date), 
+                               origin = "1899-12-30"),
+    dob = as.Date(dob),
+    under_60 = case_when(under_60 == "N" ~ FALSE,
+                         under_60 == "Y" ~ TRUE,
+                         .default = NA),
+    is_66_plus = case_when(is_66_plus == "N" ~ FALSE,
+                           is_66_plus == "Y" ~ TRUE,
+                           .default = NA))
+
+waitlist_23 <- read_excel(
+  "Data/Duke_ Waiting List_FY2026 by month (redacted)_2.0.xlsx",
+  sheet = 2
+  ) |>
+  clean_names() |>
+  rename(is_66_plus = x66_or_over) |>
+  mutate(wl_month = as.Date(wl_month),
+         application_date = as.Date(application_date),
+         dob = as.Date(dob),
+         under_60 = case_when(under_60 == "N" ~ FALSE,
+                              under_60 == "Y" ~ TRUE,
+                              .default = NA),
+         is_66_plus = case_when(is_66_plus == "N" ~ FALSE,
+                                is_66_plus == "Y" ~ TRUE,
+                                .default = NA))
+
+waitlist_24 <- read_excel(
+  "Data/Duke_ Waiting List_FY2026 by month (redacted)_2.0.xlsx",
+  sheet = 3
+  ) |>
+  clean_names() |>
+  rename(is_66_plus = x66_or_over) |>
+  mutate(wl_month = as.Date(wl_month),
+         application_date = as.Date(application_date),
+         dob = as.Date(dob),
+         under_60 = case_when(under_60 == "N" ~ FALSE,
+                              under_60 == "Y" ~ TRUE,
+                              .default = NA),
+         is_66_plus = case_when(is_66_plus == "N" ~ FALSE,
+                                is_66_plus == "Y" ~ TRUE,
+                                .default = NA))
+
+waitlist_25 <- read_excel(
+  "Data/Duke_ Waiting List_FY2026 by month (redacted)_2.0.xlsx",
+  sheet = 4
+  ) |>
+  clean_names() |>
+  rename(is_66_plus = x66_or_over) |>
+  #! mutate(dob = suppressWarnings(as.numeric(dob))) |>
+  mutate(wl_month = as.Date(wl_month),
+         dob = as.Date(as.numeric(dob), origin = "1899-12-31"),
+         application_date = as.Date(application_date),
+         under_60 = case_when(under_60 == "N" ~ FALSE,
+                              under_60 == "Y" ~ TRUE,
+                              .default = NA),
+         is_66_plus = case_when(is_66_plus == "N" ~ FALSE,
+                                is_66_plus == "Y" ~ TRUE,
+                                .default = NA))
+
+waitlist_26 <- read_excel(
+  "Data/Duke_ Waiting List_FY2026 by month (redacted)_2.0.xlsx",
+  sheet = 5
+  ) |>
+  clean_names() |>
+  rename(is_66_plus = x66_or_over) |>
+  mutate(is_66_plus = as.logical(is_66_plus),
+         wl_month = as.Date(wl_month),
+         application_date = as.Date(application_date),
+         dob = as.Date(dob),
+         under_60 = case_when(under_60 == "N" ~ FALSE,
+                              under_60 == "Y" ~ TRUE,
+                              .default = NA),
+         is_66_plus = case_when(is_66_plus == "N" ~ FALSE,
+                                is_66_plus == "Y" ~ TRUE,
+                                .default = NA))
+
 ```
 
+```{r}
+#| label: cleaning-counts-across data
+
+waitlist22_clients <- waitlist_22 |> 
+  full_join(
+    clients |> select(client_id, gender, veteran_y_n_or_u),              
+    by = join_by(client_id)
+    )
+
+waitlist23_clients <- waitlist_23 |>
+  left_join(
+    clients |> select(client_id, gender, veteran_y_n_or_u),              
+    by = join_by(client_id)
+    )
+
+waitlist24_clients <- waitlist_24 |>
+  left_join(
+    clients |> select(client_id, gender, veteran_y_n_or_u),              
+    by = join_by(client_id)
+    )
+
+waitlist25_clients <- waitlist_25 |>
+  left_join(
+    clients |> select(client_id, gender, veteran_y_n_or_u),              
+    by = join_by(client_id)
+    )
+
+waitlist26_clients <- waitlist_26 |>
+  left_join(
+    clients |> select(client_id, gender, veteran_y_n_or_u),              
+    by = join_by(client_id)
+    )
+
+across_waitlist_22start <- waitlist22_clients |>
+  distinct(waitlist_id, .keep_all = TRUE) |>
+  mutate(in_waitlist23 = waitlist_id %in% waitlist_23$waitlist_id) |>
+  mutate(in_waitlist24 = waitlist_id %in% waitlist_24$waitlist_id) |>
+  mutate(in_waitlist25 = waitlist_id %in% waitlist_25$waitlist_id) |>
+  mutate(in_waitlist26 = waitlist_id %in% waitlist_26$waitlist_id) |>
+  mutate(in_clients = client_id %in% clients$client_id)
+
+across_waitlist_23start <- waitlist23_clients |>
+  distinct(waitlist_id, .keep_all = TRUE) |>
+  mutate(in_waitlist22 = waitlist_id %in% waitlist_22$waitlist_id) |>
+  mutate(in_waitlist24 = waitlist_id %in% waitlist_24$waitlist_id) |>
+  mutate(in_waitlist25 = waitlist_id %in% waitlist_25$waitlist_id) |>
+  mutate(in_waitlist26 = waitlist_id %in% waitlist_26$waitlist_id) |>
+  mutate(in_clients = client_id %in% clients$client_id)
+
+across_waitlist_24start <- waitlist24_clients |>
+  distinct(waitlist_id, .keep_all = TRUE) |>
+  mutate(in_waitlist22 = waitlist_id %in% waitlist_22$waitlist_id) |>
+  mutate(in_waitlist23 = waitlist_id %in% waitlist_23$waitlist_id) |>
+  mutate(in_waitlist25 = waitlist_id %in% waitlist_25$waitlist_id) |>
+  mutate(in_waitlist26 = waitlist_id %in% waitlist_26$waitlist_id) |>
+  mutate(in_clients = client_id %in% clients$client_id)
+
+across_waitlist_25start <- waitlist25_clients |>
+  distinct(waitlist_id, .keep_all = TRUE) |>
+  mutate(in_waitlist22 = waitlist_id %in% waitlist_22$waitlist_id) |>
+  mutate(in_waitlist23 = waitlist_id %in% waitlist_23$waitlist_id) |>
+  mutate(in_waitlist24 = waitlist_id %in% waitlist_24$waitlist_id) |>
+  mutate(in_waitlist26 = waitlist_id %in% waitlist_26$waitlist_id) |>
+  mutate(in_clients = client_id %in% clients$client_id)
+
+across_waitlist_26start <- waitlist26_clients |>
+  distinct(waitlist_id, .keep_all = TRUE) |>
+  mutate(in_waitlist22 = waitlist_id %in% waitlist_22$waitlist_id) |>
+  mutate(in_waitlist23 = waitlist_id %in% waitlist_23$waitlist_id) |>
+  mutate(in_waitlist24 = waitlist_id %in% waitlist_24$waitlist_id) |>
+  mutate(in_waitlist25 = waitlist_id %in% waitlist_25$waitlist_id) |>
+  mutate(in_clients = client_id %in% clients$client_id)
+
+across_waitlist_22start <- waitlist22_clients |>
+  distinct(waitlist_id, .keep_all = TRUE) |>
+  mutate(in_waitlist23 = waitlist_id %in% waitlist_23$waitlist_id) |>
+  mutate(in_waitlist24 = waitlist_id %in% waitlist_24$waitlist_id) |>
+  mutate(in_waitlist25 = waitlist_id %in% waitlist_25$waitlist_id) |>
+  mutate(in_waitlist26 = waitlist_id %in% waitlist_26$waitlist_id) |>
+  mutate(in_clients = client_id %in% clients$client_id)
+
+across_waitlist_23start <- waitlist23_clients |>
+  distinct(waitlist_id, .keep_all = TRUE) |>
+  mutate(in_waitlist22 = waitlist_id %in% waitlist_22$waitlist_id) |>
+  mutate(in_waitlist24 = waitlist_id %in% waitlist_24$waitlist_id) |>
+  mutate(in_waitlist25 = waitlist_id %in% waitlist_25$waitlist_id) |>
+  mutate(in_waitlist26 = waitlist_id %in% waitlist_26$waitlist_id) |>
+  mutate(in_clients = client_id %in% clients$client_id)
+
+across_waitlist_24start <- waitlist24_clients |>
+  distinct(waitlist_id, .keep_all = TRUE) |>
+  mutate(in_waitlist22 = waitlist_id %in% waitlist_22$waitlist_id) |>
+  mutate(in_waitlist23 = waitlist_id %in% waitlist_23$waitlist_id) |>
+  mutate(in_waitlist25 = waitlist_id %in% waitlist_25$waitlist_id) |>
+  mutate(in_waitlist26 = waitlist_id %in% waitlist_26$waitlist_id) |>
+  mutate(in_clients = client_id %in% clients$client_id)
+
+across_waitlist_25start <- waitlist25_clients |>
+  distinct(waitlist_id, .keep_all = TRUE) |>
+  mutate(in_waitlist22 = waitlist_id %in% waitlist_22$waitlist_id) |>
+  mutate(in_waitlist23 = waitlist_id %in% waitlist_23$waitlist_id) |>
+  mutate(in_waitlist24 = waitlist_id %in% waitlist_24$waitlist_id) |>
+  mutate(in_waitlist26 = waitlist_id %in% waitlist_26$waitlist_id) |>
+  mutate(in_clients = client_id %in% clients$client_id)
+
+across_waitlist_26start <- waitlist26_clients |>
+  distinct(waitlist_id, .keep_all = TRUE) |>
+  mutate(in_waitlist22 = waitlist_id %in% waitlist_22$waitlist_id) |>
+  mutate(in_waitlist23 = waitlist_id %in% waitlist_23$waitlist_id) |>
+  mutate(in_waitlist24 = waitlist_id %in% waitlist_24$waitlist_id) |>
+  mutate(in_waitlist25 = waitlist_id %in% waitlist_25$waitlist_id) |>
+  mutate(in_clients = client_id %in% clients$client_id)
+across_waitlist_22start <- across_waitlist_22start |>
+ mutate(path = case_when(
+  in_waitlist23 & in_waitlist24 & in_waitlist25 & in_waitlist26  ~ "4 years",
+  in_waitlist23 & in_waitlist24 & in_waitlist25 & !in_waitlist26 ~ "3 years",
+  in_waitlist23 & in_waitlist24 & !in_waitlist25 & !in_waitlist26 ~ "2 years",
+  in_waitlist23 & !in_waitlist24 & !in_waitlist25 & !in_waitlist26 ~ "1 year",
+  !in_waitlist23 & (in_waitlist24 | in_waitlist25 | in_waitlist26) ~ "left & then rejoined",
+   !in_waitlist24 & (in_waitlist23 | in_waitlist25 | in_waitlist26) ~ "left & then rejoined",
+   !in_waitlist25 & (in_waitlist23 | in_waitlist24 | in_waitlist26) ~ "left & then rejoined",
+  !in_waitlist23 & !in_waitlist24 & !in_waitlist25 & !in_waitlist26 & in_clients ~ "less than a year", 
+  !in_waitlist23 & !in_waitlist24 & !in_waitlist25 & !in_waitlist26 & !in_clients ~ "left waitlist without being served"
+ ))
+
+#Includes those added to waitlist in 23, but not those who were in waitlist_22
+across_waitlist_23start <- across_waitlist_23start |>
+   mutate(path = case_when(
+  !in_waitlist22 & in_waitlist24 & in_waitlist25 & in_waitlist26  ~ "3 years",
+  !in_waitlist22 & in_waitlist24 & in_waitlist25 & !in_waitlist26 ~ "2 years",
+  !in_waitlist22 & in_waitlist24 & !in_waitlist25 & !in_waitlist26 ~ "1 year",
+  !in_waitlist22 & !in_waitlist24 & !in_waitlist25 & !in_waitlist26 & in_clients ~ "less than a year",
+  !in_waitlist22 & !in_waitlist24 & (in_waitlist25 | in_waitlist26) ~ "left in 24 & then rejoined",
+  !in_waitlist22 & !in_waitlist25 & (in_waitlist24 | in_waitlist26) ~ "left in 25 & then rejoined",
+  !in_waitlist22 & !in_waitlist24 & !in_waitlist25 & !in_waitlist26 & !in_clients ~ "left waitlist without being served",
+  in_waitlist22 ~ "carry over from waitlist 22"
+ )) 
+
+#Includes those added to waitlist in 24, but not those who were in waitlist 22 or 23
+across_waitlist_24start <- across_waitlist_24start |>
+   mutate(path = case_when(
+  !in_waitlist22 & !in_waitlist23 & in_waitlist25 & in_waitlist26  ~ "2 years",
+  !in_waitlist22 & !in_waitlist23 & in_waitlist25 & !in_waitlist26 ~ "1 year",
+  !in_waitlist22 & !in_waitlist23 & !in_waitlist25 & !in_waitlist26 & in_clients ~ "less than a year",
+  !in_waitlist22 & !in_waitlist23 & !in_waitlist25 & in_waitlist26 ~ "left & then rejoined",
+  !in_waitlist22 & !in_waitlist23 & !in_waitlist25 & !in_waitlist26 & !in_clients ~ "left waitlist without being served",
+   in_waitlist22 | in_waitlist23 ~ "carry over from waitlist 22 or 23",
+   
+ ))
+
+#Includes those added to waitlist in 25, but not those were were in waitlist 22 or 23 or 24
+across_waitlist_25start <- across_waitlist_25start |>
+   mutate(path = case_when(
+  !in_waitlist22 & !in_waitlist23 & !in_waitlist24 & in_waitlist26  ~ "1 year",
+  !in_waitlist22 & !in_waitlist23 & !in_waitlist24 & !in_waitlist26 & in_clients ~ "less than a year",
+  !in_waitlist22 & !in_waitlist23 & !in_waitlist24 & !in_waitlist26 & !in_clients ~ "left waitlist without being served",
+  in_waitlist22 | in_waitlist23 | in_waitlist24 ~ "carry over from waitlist 22, 23, or 24"
+ )) 
+
+across_waitlist_26start <- across_waitlist_26start |>
+   mutate(path = case_when(
+  !in_waitlist22 & !in_waitlist23 & !in_waitlist24 & !in_waitlist25 & !in_clients  ~ "1 year",
+  !in_waitlist22 & !in_waitlist23 & !in_waitlist24 & !in_waitlist25 & in_clients ~ "less than a year",
+  !in_waitlist22 & !in_waitlist23 & !in_waitlist24 & !in_waitlist25 & !in_clients ~ "left waitlist without being served",
+  in_waitlist22 | in_waitlist23 | in_waitlist24 |in_waitlist25 ~ "carry over from waitlist 22, 23, 24, or 25"
+ )) 
+
+across_waitlist_counts <- bind_rows(
+  across_waitlist_22start |> mutate(year = 2022, age = as.character(age), zipcode = as.character(zipcode)), 
+  across_waitlist_23start |> mutate(year = 2023, age = as.character(age), zipcode = as.character(zipcode)),
+  across_waitlist_24start |> mutate(year = 2024, age = as.character(age), zipcode = as.character(zipcode)),
+  across_waitlist_25start |> mutate(year = 2025, age = as.character(age), zipcode = as.character(zipcode)),
+  across_waitlist_26start |> mutate(year = 2026, age = as.character(age), zipcode = as.character(zipcode))
+) |>
+  arrange(year) |>
+  distinct(waitlist_id, .keep_all = TRUE)
+
+across_waitlist_counts <- across_waitlist_counts |>
+  mutate(
+    race = trimws(race),
+    race = na_if(race, "NA"),
+    race_clean = case_when(
+      race %in% c("Cauc", "Cacu", "Cau")                 ~ "White",
+      race %in% c("African American", "AA", "Black")      ~ "African American",
+      race %in% c("Hispanic", "Hisp.", "Hisp")             ~ "Hispanic",
+      race %in% c("Asian", "Asian-American") ~ "Asian",
+      race %in% c("Nat. Amer/AA", "AA/Hispanic", "Mix", "NA/A and AA", "AA and Cauc/Hisp", "AA/Cauc/Hisp.", "AA/Hisp.", "AA/Cauc", "Hispanic/Cauc", "Mixed", "NA/AA", "AA/Cauc/Hisp", "Hisp/Cauc", "Asian/Cauc", "AA/H") ~ "Multiracial",
+      race %in% c("Native American/Alaskan", "NA/Alaskan", "Nat. Amer.", "N. Am/Cauc", "NA/Alas./AA", "NA/Ala/AA", "Native A/A") ~ "Native American",
+      race %in% c("Other", "Nat. Hawaiian", "Eyptian")                ~ "Other",
+      race %in% c("Unknown", "Refused", "Unkown", "Refused to Answer", "Unkn", "Race", "NO", "FALSE", "Unk", "Unko", "unk") | is.na(race) ~ "Unknown/Missing",
+      .default = race
+    )
+  ) |>
+    mutate(path = case_when(
+    path %in% c("left & then rejoined", "left in 24 & then rejoined") ~ "Left & then rejoined",
+     .default = path )
+    )|>
+  mutate(path = case_when(
+    path ==
+      "left waitlist without being served" ~ "Left waitlist without being served",
+    path == "less than a year" ~ "Less than a year", 
+    .default = path )
+  ) |> 
+  mutate(path = fct_relevel(path, "Less than a year", "1 year", "2 years", "3 years", "4 years", "Left & then rejoined", "Left waitlist without being served"))
+
+```
 
 # Plot 1: Average months spent on waitlist
 
@@ -73,10 +370,11 @@ clients_waitlist_raw |>
    labs(
     title = "Overall time spent on waitlist",
     x = "Months", y = "Number of clients",
-    caption = "Waitlisted clients from 2022 - 2026"
+    caption = "Waitlisted clients from 2022 - 2026 who eventually became clients"
    )
 
 ```
+
 ```{r}
 #| label: mean time on waitlist by race
 
@@ -97,7 +395,7 @@ waitlist_months_by_race_summary |>
   labs(
     title = "Overall time spent on waitlist by race",
     x = "Race", y = "Mean Months",
-    caption = "Waitlisted clients from 2022 - 2026"
+    caption = "Waitlisted clients from 2022 - 2026, who eventually became clients"
   )
 
 ```
@@ -117,13 +415,13 @@ filter(months_on_waitlist > 0 ) |>
 waitlist_months_by_zipcode_summary |>
   mutate(zipcode = as.character(zipcode)) |>
   ggplot(aes(x = fct_reorder(zipcode, mean_months, .desc = TRUE), y = mean_months)) +
-  geom_col() +
   geom_col(width = 0.7) +
   scale_x_discrete(labels = scales::label_wrap(6)) +
+  theme_bw() +
   labs(
     title = "Overall time spent on waitlist by zipcode",
     x = "Zipcode", y = "Mean Months",
-    caption = "Waitlisted clients from 2022 - 2026"
+    caption = "Waitlisted clients from 2022 - 2026, who eventually became clients"
   )
 ```
 
@@ -145,10 +443,11 @@ waitlist_months_by_age_summary |>
              y = mean_months)) +
   geom_col(width = 0.7) +
   scale_x_discrete(labels = scales::label_wrap(6)) +
+  theme_bw() +
   labs(
     title = "Overall time spent on waitlist by age group",
     x = "Age", y = "Mean Months",
-    caption = "Waitlisted clients from 2022 - 2026"
+    caption = "Waitlisted clients from 2022 - 2026, who eventually became clients"
   )
 
 ```
@@ -170,10 +469,11 @@ waitlist_months_by_gender_summary |>
              y = mean_months)) +
   geom_col(width = 0.7) +
   scale_x_discrete(labels = scales::label_wrap(6)) +
+  theme_bw() +
   labs(
     title = "Overall time spent on waitlist by gender",
     x = "Gender", y = "Mean Months",
-    caption = "Waitlisted clients from 2022 - 2026"
+    caption = "Waitlisted clients from 2022 - 2026, who eventually became clients"
   )
 ```
 
@@ -184,7 +484,7 @@ waitlist_months_by_wlenrollment_summary <- clients_waitlist_raw |>
 filter(months_on_waitlist > 0 ) |>
 filter(!enrolled_while_on_wl %in% c("832 Brandon R, Durham 27713 welcome letter yo cedrick!", "	
 Declined Service, Keep on WL", "Case Assigned", "Enrolled in PCORI", "Case Assigned", "Eligible for CARES", "	
-PP while on WL")) |>
+PP while on WL", "PP while on WL", "MOWA", "Long Term Donor Funding", "Declined Service, Keep on WL")) |>
   group_by(enrolled_while_on_wl) |>
   summarize(
     mean_months = mean(months_on_waitlist, na.rm = TRUE),
@@ -192,13 +492,308 @@ PP while on WL")) |>
   )
 
 waitlist_months_by_wlenrollment_summary |>
+  mutate(enrolled_while_on_wl = as.character(enrolled_while_on_wl),
+         enrolled_while_on_wl = replace_na(enrolled_while_on_wl, "No Service")) |>
   ggplot(aes(x = fct_reorder(enrolled_while_on_wl, mean_months, .desc = TRUE),
              y = mean_months)) +
   geom_col(width = 0.7) +
   scale_x_discrete(labels = scales::label_wrap(6)) +
+  theme_bw() +
   labs(
-    title = "Overall time spent on waitlist by gender",
+    title = "Overall time spent on waitlist by funding source while on waitlist",
     x = "Gender", y = "Mean Months",
+    caption = "Waitlisted clients from 2022 - 2026, who eventually became clients"
+  )
+#note: removed the funding streams that had less than 5 participants
+```
+
+## All Waitlisted Clients
+
+```{r}
+#| label: overall waitlist behavior
+
+overall_waitlist_counts_summary <- across_waitlist_counts |>
+  count(path) |>
+      mutate(prop = n/sum(n))
+
+overall_waitlist_counts_summary |>
+  ggplot(aes(x = path, y = prop)) +
+  geom_col(width = 0.7) +
+  scale_x_discrete(labels = scales::label_wrap(6)) +
+  theme_bw() +
+  labs(
+    title = "Pathways Through the Waitlist",
+    x = "Time Spent", y = "Proportion of waitlist",
+    caption = "Waitlisted clients from 2022 - 2026"
+  )
+
+```
+
+```{r}
+#| label: overall waitlist behavior by race
+#| fig-width: 10
+#| fig-height: 5
+
+overall_waitlist_counts_summary_race <- across_waitlist_counts |>
+  mutate(race_clean = case_when(
+    race_clean == "Unknown/Missing" ~ "Unknown", 
+    .default = race_clean)
+  ) |>
+  count(race_clean, path) |>
+  group_by(race_clean) |>
+  mutate(prop = n/sum(n)) |>
+  ungroup()
+
+overall_waitlist_counts_summary_race |>
+  ggplot(aes(x = race_clean, y = prop, fill = path)) +
+  geom_col() +
+  geom_col(width = 0.7) +
+  scale_x_discrete(labels = scales::label_wrap(6)) +
+  scale_fill_manual(values = c(
+  "Less than a year"                  = "#52B5C2",
+  "1 year"                            = "#B2CF53",
+  "2 years"                           = "#14374F",
+  "3 years"                           = "#AC3F7A",
+  "4 years"                           = "lightblue",
+  "Left & then rejoined"              = "#E7C948",
+  "Left waitlist without being served" = "darkgrey"
+)) +
+  theme_bw() +
+  labs(
+    title = "Pathways Through the Waitlist by Race",
+    x = "Race", y = "Proportion of pathway",
+    caption = "Waitlisted clients from 2022 - 2026"
+  )
+
+```
+
+
+
+```{r}
+#| label: overall waitlist behavior by zipcode
+#| fig-width: 10
+#| fig-height: 5
+
+overall_waitlist_counts_summary_zipcode <- across_waitlist_counts |>
+ filter(!zipcode %in% c(20877, 26705, 27113, 27278, 27503, 27572, 27573, 28433, 27717, "Bahama", "Durham", 27560, 27702, 27708, 27710, 27717)) |>
+  filter(!is.na(zipcode)) |>
+  count(zipcode, path) |>
+  group_by(zipcode) |>
+  mutate(prop = n/sum(n)) |>
+  ungroup()
+
+overall_waitlist_counts_summary_zipcode |>
+  ggplot(aes(x = zipcode, y = prop, fill = path)) +
+  geom_col() +
+  geom_col(width = 0.7) +
+  scale_x_discrete(labels = scales::label_wrap(6)) +
+  theme_bw() +
+  scale_fill_manual(values = c(
+  "Less than a year"                  = "#52B5C2",
+  "1 year"                            = "#B2CF53",
+  "2 years"                           = "#14374F",
+  "3 years"                           = "#AC3F7A",
+  "4 years"                           = "lightblue",
+  "Left & then rejoined"              = "#E7C948",
+  "Left waitlist without being served" = "darkgrey"
+)) +
+  labs(
+    title = "Pathways Through the Waitlist by Zipcode",
+    x = "Zipcode", y = "Proportion of pathway",
+    caption = "Waitlisted clients from 2022 - 2026"
+  )
+
+#note: removed zipcodes with less than
+# zipcodes removed: 27560, 27702, 27708, 27710, 27717
+```
+
+```{r}
+#| label: overall waitlist behavior by age
+#| fig-width: 10
+#| fig-height: 5
+
+overall_waitlist_counts_summary_age <- across_waitlist_counts |>
+  count(age_group, path) |>
+  group_by(age_group) |>
+  mutate(prop = n/sum(n)) |>
+  ungroup()
+
+overall_waitlist_counts_summary_age |>
+  mutate(age_group = fct_relevel(age_group,
+    "Under 20", "20-29", "30-39", "40-49", "50-59",
+    "60-69", "70-79", "80-89", "90-99", "Over 100", "Unknown")) |>
+  ggplot(aes(x = age_group, y = prop, fill = path)) +
+  geom_col() +
+  geom_col(width = 0.7) +
+  scale_x_discrete(labels = scales::label_wrap(6)) +
+  theme_bw() +
+    scale_fill_manual(values = c(
+  "Less than a year"                  = "#52B5C2",
+  "1 year"                            = "#B2CF53",
+  "2 years"                           = "#14374F",
+  "3 years"                           = "#AC3F7A",
+  "4 years"                           = "lightblue",
+  "Left & then rejoined"              = "#E7C948",
+  "Left waitlist without being served" = "darkgrey"
+)) +
+  labs(
+    title = "Pathways Through the Waitlist by Age Group",
+    x = "Age", y = "Proportion of pathway",
     caption = "Waitlisted clients from 2022 - 2026"
   )
 ```
+## Interesting Journeys
+
+
+#| label: interesting journey 1
+
+
+```{r}
+#| label: interesting journey 1
+#| fig-height: 3
+#| fig-width: 9
+
+
+clean_clients_raw |>
+  count(client_id) |>
+  filter(n > 6)
+
+clean_clients_raw |>
+  filter(client_id == 214) |>
+  ggplot(aes(x = funding, ymin = service_start_date, ymax = service_end_date)) +
+  geom_linerange(linewidth = 8, color = "#52B5C2") +
+   coord_flip() +
+  scale_y_date(date_breaks = "3 years", date_labels = "%b %Y") +
+  labs(x = "Funding type", y = "Date")
+
+clean_clients_raw |>
+  filter(client_id == 266) |>
+  ggplot(aes(x = funding, ymin = service_start_date, ymax = service_end_date)) +
+  geom_linerange(linewidth = 8, color = "#52B5C2") +
+   coord_flip() +
+  scale_y_date(date_breaks = "3 years", date_labels = "%b %Y") +
+  labs(x = "Funding type", y = "Date")
+
+clean_clients_raw |>
+  filter(client_id == 1698) |>
+  ggplot(aes(x = funding, ymin = service_start_date, ymax = service_end_date)) +
+  geom_linerange(linewidth = 8, color = "#52B5C2") +
+   coord_flip() +
+  scale_y_date(date_breaks = "3 years", date_labels = "%b %Y") +
+  labs(x = "Funding type", y = "Date")
+
+clean_clients_raw |>
+  filter(client_id == 2219) |>
+  ggplot(aes(x = funding, ymin = service_start_date, ymax = service_end_date)) +
+  geom_linerange(linewidth = 8, color = "#52B5C2") +
+   coord_flip() +
+  scale_y_date(date_breaks = "3 years", date_labels = "%b %Y") +
+  labs(x = "Funding type", y = "Date")
+
+clean_clients_raw |>
+  filter(client_id == 2509	) |>
+  ggplot(aes(x = funding, ymin = service_start_date, ymax = service_end_date)) +
+  geom_linerange(linewidth = 8, color = "#52B5C2") +
+   coord_flip() +
+  scale_y_date(date_breaks = "1 year", date_labels = "%b %Y") +
+  labs(x = "Funding type", y = "Date")
+
+
+clean_clients_raw |>
+  filter(client_id == 2530	) |>
+  ggplot(aes(x = funding, ymin = service_start_date, ymax = service_end_date)) +
+  geom_linerange(linewidth = 8, color = "#52B5C2") +
+   coord_flip() +
+  scale_y_date(date_breaks = "1 year", date_labels = "%b %Y") +
+  labs(x = "Funding type", y = "Date")
+
+clean_clients_raw |>
+  filter(client_id == 2678) |>
+  ggplot(aes(x = funding, ymin = service_start_date, ymax = service_end_date)) +
+  geom_linerange(linewidth = 8, color = "#52B5C2") +
+   coord_flip() +
+  scale_y_date(date_breaks = "1 year", date_labels = "%b %Y") +
+  labs(x = "Funding type", y = "Date")
+
+clean_clients_raw |>
+  filter(client_id == 3378) |>
+  ggplot(aes(x = funding, ymin = service_start_date, ymax = service_end_date)) +
+  geom_linerange(linewidth = 8, color = "#52B5C2") +
+   coord_flip() +
+  scale_y_date(date_breaks = "3 months", date_labels = "%b %Y") +
+  labs(x = "Funding type", y = "Date")
+
+clean_clients_raw |>
+  filter(client_id == 3472) |>
+  ggplot(aes(x = funding, ymin = service_start_date, ymax = service_end_date)) +
+  geom_linerange(linewidth = 8, color = "#52B5C2") +
+   coord_flip() +
+  scale_y_date(date_breaks = "2 years", date_labels = "%b %Y") +
+  labs(x = "Funding type", y = "Date")
+
+clean_clients_raw |>
+  filter(client_id == 3794) |>
+  ggplot(aes(x = funding, ymin = service_start_date, ymax = service_end_date)) +
+  geom_linerange(linewidth = 8, color = "#52B5C2") +
+   coord_flip() +
+  scale_y_date(date_breaks = "1 year", date_labels = "%b %Y") +
+  labs(x = "Funding type", y = "Date")
+
+clean_clients_raw |>
+  filter(client_id == 3970) |>
+  ggplot(aes(x = funding, ymin = service_start_date, ymax = service_end_date)) +
+  geom_linerange(linewidth = 8, color = "#52B5C2") +
+   coord_flip() +
+  scale_y_date(date_breaks = "1 year", date_labels = "%b %Y") +
+  labs(x = "Funding type", y = "Date")
+
+```
+```{r}
+#| label: interesting-journey-2
+#| fig-width: 9
+#| fig-height: 3
+	
+
+clean_clients_raw |>
+  filter(client_id == 4226) |>
+  ggplot(aes(x = funding, ymin = service_start_date, ymax = service_end_date)) +
+  geom_linerange(linewidth = 8, color = "#52B5C2") +
+   coord_flip() +
+  scale_y_date(date_breaks = "1 year", date_labels = "%b %Y") +
+  labs(x = "Funding type", y = "Date")
+
+
+clean_clients_raw |>
+  filter(client_id == 4414) |>
+  ggplot(aes(x = funding, ymin = service_start_date, ymax = service_end_date)) +
+  geom_linerange(linewidth = 8, color = "#52B5C2") +
+   coord_flip() +
+  scale_y_date(date_breaks = "1 year", date_labels = "%b %Y") +
+  labs(x = "Funding type", y = "Date")
+
+
+clean_clients_raw |>
+  filter(client_id == 4666) |>
+  ggplot(aes(x = funding, ymin = service_start_date, ymax = service_end_date)) +
+  geom_linerange(linewidth = 8, color = "#52B5C2") +
+   coord_flip() +
+  scale_y_date(date_breaks = "1 year", date_labels = "%b %Y") +
+  labs(x = "Funding type", y = "Date")
+
+```
+
+
+## Save Plots as .rds
+
+```{r}
+#| label: save-plots
+dir.create("rds", showWarnings = FALSE)
+
+saveRDS(plot_1_people_by_fy, "rds/plot_1_people_by_fy.rds")
+saveRDS(plot_2_support_types, "rds/plot_2_support_types.rds")
+saveRDS(plot_3_funding_categories, "rds/plot_3_funding_categories.rds")
+saveRDS(plot_4_age, "rds/plot_4_age.rds")
+saveRDS(plot_5_race_ethnicity, "rds/plot_5_race_ethnicity.rds")
+saveRDS(plot_6_veteran_status, "rds/plot_6_veteran_status.rds")
+
+list.files("rds", pattern = "\\.rds$")
