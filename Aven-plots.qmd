@@ -1,0 +1,204 @@
+---
+title: "MOW Dashboard Plots - Aven"
+format:
+  pdf:
+    toc: true
+    embed-resources: true
+execute:
+  echo: true
+  warning: true
+---
+
+# Packages and Data
+
+```{r}
+#| label: setup
+library(tidyverse)
+library(here)
+library(sf)
+library(readxl)
+library(lubridate)
+theme_set(theme_bw(base_size = 12))
+
+```
+  
+  
+```{r}
+#| label: load-data
+
+clean_clients_raw <- read_csv(here("Clean-Data/clients.csv"))
+
+clean_waitlist_raw <- read_csv(here("Clean-Data/waitlist_all_clean.csv"))
+
+clients_waitlist_raw <-
+  full_join(clean_waitlist_raw, clean_clients_raw, by = join_by(client_id))
+
+# Calculating how much time between application date and the beginning of their first service as a client
+clients_waitlist_raw <- clients_waitlist_raw |>
+ mutate(days_on_waitlist = as.numeric(difftime(service_start_date, application_date, units = "days"))) |>
+  mutate(months_on_waitlist = round(days_on_waitlist/30)) |>
+  arrange(days_on_waitlist) |>
+  distinct(waitlist_id, .keep_all = TRUE)
+# Adding age group category 
+clients_waitlist_raw <- clients_waitlist_raw |>
+mutate(
+    age = as.numeric(age.x),
+    age_group = case_when(
+    age.x < 20 ~ "Under 20", 
+    age.x < 30 ~ "20-29",
+    age.x < 40 ~ "30-39",
+    age.x < 50 ~ "40-49",
+    age.x < 60 ~ "50-59", 
+    age.x < 70 ~ "60-69", 
+    age.x < 80 ~ "70-79", 
+    age.x < 90 ~ "80-89", 
+    age.x < 100 ~ "90-99", 
+    age.x >= 100 ~ "Over 100", 
+    .default = "Unknown"
+  )
+  )
+
+```
+
+
+# Plot 1: Average months spent on waitlist
+
+```{r}
+#| label: overall time spent on waitlist
+
+clients_waitlist_raw |>
+  ggplot(aes(x = months_on_waitlist)) +
+  geom_histogram(binwidth = 1) +
+  coord_cartesian(xlim = c(0, 24)) +
+   labs(
+    title = "Overall time spent on waitlist",
+    x = "Months", y = "Number of clients",
+    caption = "Waitlisted clients from 2022 - 2026"
+   )
+
+```
+```{r}
+#| label: mean time on waitlist by race
+
+waitlist_months_by_race_summary <- clients_waitlist_raw |>
+filter(months_on_waitlist > 0 ) |>
+  group_by(race_simple.x) |>
+  summarize(
+    mean_months = mean(months_on_waitlist, na.rm = TRUE),
+    n = n()
+  )
+
+waitlist_months_by_race_summary |>
+  filter(!is.na(race_simple.x)) |>
+  ggplot(aes(x = fct_reorder(race_simple.x, mean_months, .desc = TRUE),
+             y = mean_months)) +
+  geom_col(width = 0.7) +
+  scale_x_discrete(labels = scales::label_wrap(6)) +
+  labs(
+    title = "Overall time spent on waitlist by race",
+    x = "Race", y = "Mean Months",
+    caption = "Waitlisted clients from 2022 - 2026"
+  )
+
+```
+
+```{r}
+#| label: mean time on waitlist by zipcode
+
+waitlist_months_by_zipcode_summary <- clients_waitlist_raw |>
+filter(months_on_waitlist > 0 ) |>
+  filter(!zipcode %in% c(20877, 26705, 27113, 27278, 27503, 27572, 27573, 28433)) |>
+  group_by(zipcode) |>
+  summarize(
+    mean_months = mean(months_on_waitlist, na.rm = TRUE),
+    n = n()
+  )
+
+waitlist_months_by_zipcode_summary |>
+  mutate(zipcode = as.character(zipcode)) |>
+  ggplot(aes(x = fct_reorder(zipcode, mean_months, .desc = TRUE), y = mean_months)) +
+  geom_col() +
+  geom_col(width = 0.7) +
+  scale_x_discrete(labels = scales::label_wrap(6)) +
+  labs(
+    title = "Overall time spent on waitlist by zipcode",
+    x = "Zipcode", y = "Mean Months",
+    caption = "Waitlisted clients from 2022 - 2026"
+  )
+```
+
+
+```{r}
+#| label: mean time on waitlist by age
+
+waitlist_months_by_age_summary <- clients_waitlist_raw |>
+filter(months_on_waitlist > 0 ) |>
+  group_by(age_group) |>
+  summarize(
+    mean_months = mean(months_on_waitlist, na.rm = TRUE),
+    n = n()
+  )
+
+waitlist_months_by_age_summary |>
+  filter(age_group != "Unknown") |>
+  ggplot(aes(x = fct_reorder(age_group, mean_months, .desc = TRUE),
+             y = mean_months)) +
+  geom_col(width = 0.7) +
+  scale_x_discrete(labels = scales::label_wrap(6)) +
+  labs(
+    title = "Overall time spent on waitlist by age group",
+    x = "Age", y = "Mean Months",
+    caption = "Waitlisted clients from 2022 - 2026"
+  )
+
+```
+
+
+```{r}
+#| label: mean time on waitlist by gender
+
+waitlist_months_by_gender_summary <- clients_waitlist_raw |>
+filter(months_on_waitlist > 0 ) |>
+  group_by(gender) |>
+  summarize(
+    mean_months = mean(months_on_waitlist, na.rm = TRUE),
+    n = n()
+  )
+
+waitlist_months_by_gender_summary |>
+  ggplot(aes(x = fct_reorder(gender, mean_months, .desc = TRUE),
+             y = mean_months)) +
+  geom_col(width = 0.7) +
+  scale_x_discrete(labels = scales::label_wrap(6)) +
+  labs(
+    title = "Overall time spent on waitlist by gender",
+    x = "Gender", y = "Mean Months",
+    caption = "Waitlisted clients from 2022 - 2026"
+  )
+```
+
+```{r}
+#| label: mean time on waitlist by enrollment while on the waitlist
+
+waitlist_months_by_wlenrollment_summary <- clients_waitlist_raw |>
+filter(months_on_waitlist > 0 ) |>
+filter(!enrolled_while_on_wl %in% c("832 Brandon R, Durham 27713 welcome letter yo cedrick!", "	
+Declined Service, Keep on WL", "Case Assigned", "Enrolled in PCORI", "Case Assigned", "Eligible for CARES", "	
+PP while on WL")) |>
+  group_by(enrolled_while_on_wl) |>
+  summarize(
+    mean_months = mean(months_on_waitlist, na.rm = TRUE),
+    n = n()
+  )
+
+waitlist_months_by_wlenrollment_summary |>
+  ggplot(aes(x = fct_reorder(enrolled_while_on_wl, mean_months, .desc = TRUE),
+             y = mean_months)) +
+  geom_col(width = 0.7) +
+  scale_x_discrete(labels = scales::label_wrap(6)) +
+  labs(
+    title = "Overall time spent on waitlist by gender",
+    x = "Gender", y = "Mean Months",
+    caption = "Waitlisted clients from 2022 - 2026"
+  )
+```

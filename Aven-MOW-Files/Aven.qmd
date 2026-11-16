@@ -7,6 +7,7 @@ library(sf)
 library(readxl)
 library(dplyr)
 library(lubridate)
+library(here)
 ```
 
 ```{r}
@@ -18,14 +19,15 @@ library(janitor)
 library(sf)
 library(readxl)
 
-clients_raw <- read_excel("Data/Duke Analysis_Clients 2022-2026.xlsx") |>
+clients_raw <- read_excel(here("Data/Duke Analysis_Clients 2022-2026.xlsx")) |>
   clean_names() |>
   mutate(service_start_date = as.Date(service_start_date),
          service_end_date = as.Date(service_end_date),
          date_of_birth = as.Date(date_of_birth))
 
 waitlist_22 <- read_excel(
-  "Data/Duke_ Waiting List_FY2026 by month (redacted)_2.0.xlsx",
+  here(
+  "Data/Duke_ Waiting List_FY2026 by month (redacted)_2.0.xlsx"),
   sheet = 1
   ) |>
   clean_names() |>
