@@ -152,8 +152,6 @@ nc <- nc %>%
   )
 
 
-
-
 cities <- data.frame(
   city = c("Raleigh", "Charlotte", "Durham", "Asheville"),
   lon  = c(-78.6382, -80.8431, -78.8986, -82.5515),
@@ -180,6 +178,38 @@ ggplot(nc) +
   geom_sf(data = cities_sf, color = "cyan", size = 3, pch = 16)
 ```
 
+```{r}
+library(sf)
+library(tigris)
+library(ggplot2)
+
+# Cache tigris files to speed up future downloads
+options(tigris_use_cache = TRUE)
+
+# Download ZCTAs (ZIP codes) for North Carolina. 
+# We filter by state = "NC" to grab just the North Carolina shapes.
+nc_zips <- zctas(
+  year = 2020, 
+  cb = TRUE, 
+  starts_with = c("27", "28")
+)
+# Check the structure (GEOID10 is your ZIP code column)
+head(nc_zips)
+
+# Plot the ZIP code boundaries using ggplot2 and geom_sf
+ggplot(nc_zips) +
+  geom_sf(fill = "lightblue", color = "white", size = 0.1) +
+  theme_minimal() +
+  labs(
+    title = "North Carolina ZIP Code Tabulation Areas (ZCTAs)",
+    subtitle = "Polygons retrieved via the tigris package",
+    caption = "Data source: U.S. Census Bureau"
+  )
+```
+
+
+
+
 
 ```{r}
 #| label: trying to make one dataset
@@ -202,11 +232,85 @@ sample(client)
 ggplot(client, aes(x = residential_zipcode)) +
   geom_bar()
 
+ggplot(waitlist, aes(x = zipcode)) +
+  geom_bar()
+
+unique(waitlist$zipcode)
+
+waitlist |>
+  group_by(zipcode) |>
+  summarize(n = n())
+
 ```
 
 ```{r}
-  
-ggplot(client, aes(x = residential_zipcode)) +
-  geom_bar()
+#| label: people-on-waitlist
+
+waitlist_counts <- waitlist |>
+  mutate(
+    zipcode = as.character(zipcode)
+  ) |>
+  filter(startsWith(zipcode, "27") | startsWith(zipcode, "28")) |>
+  group_by(zipcode) |>
+  summarize(n = n())
+
+nc_zips <- zctas(
+  year = 2020, 
+  cb = TRUE, 
+  starts_with = c("27", "28")
+)
+
+combined <- nc_zips|>
+  full_join(waitlist_counts, by = c("ZCTA5CE20" = "zipcode"))
+
+# Check the structure (GEOID10 is your ZIP code column)
+head(combined)
+
+# Plot the ZIP code boundaries using ggplot2 and geom_sf
+ggplot(combined) +
+  geom_sf(aes(fill = n), color = "white", size = 0.1) +
+  scale_fill_viridis_c(option = "magma", name = "Number of People Served") +
+  theme_minimal() +
+  labs(
+    title = "North Carolina ZIP Code Tabulation Areas (ZCTAs)",
+    subtitle = "Polygons retrieved via the tigris package",
+    caption = "Data source: U.S. Census Bureau"
+  )
+
+```
+
+```{r}
+#| label: clients-served-by-zip-code
+
+client_counts <- client |>
+  mutate(
+    zipcode = as.character(residential_zipcode)
+  ) |>
+  filter(startsWith(zipcode, "27") | startsWith(zipcode, "28")) |>
+  group_by(zipcode) |>
+  summarize(n = n())
+
+nc_zips <- zctas(
+  year = 2020, 
+  cb = TRUE, 
+  starts_with = c("27", "28")
+)
+
+combined <- nc_zips|>
+  full_join(client_counts, by = c("ZCTA5CE20" = "zipcode"))
+
+# Check the structure (GEOID10 is your ZIP code column)
+head(combined)
+
+# Plot the ZIP code boundaries using ggplot2 and geom_sf
+ggplot(combined) +
+  geom_sf(aes(fill = n), color = "white", size = 0.1) +
+  scale_fill_viridis_c(option = "magma", name = "Number of People Served") +
+  theme_minimal() +
+  labs(
+    title = "North Carolina ZIP Code Tabulation Areas (ZCTAs)",
+    subtitle = "Polygons retrieved via the tigris package",
+    caption = "Data source: U.S. Census Bureau"
+  )
 
 ```
