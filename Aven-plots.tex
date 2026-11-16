@@ -1,0 +1,1248 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  letterpaper,
+  DIV=11,
+  numbers=noendperiod]{scrartcl}
+
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math}
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else  
+    % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{241,243,245}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.40,0.45,0.13}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\ExtensionTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.28,0.35,0.67}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.46,0.62}{#1}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.07,0.07,0.07}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+% Set default figure placement to htbp
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+
+\KOMAoption{captions}{tableheading}
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Table of contents}
+\else
+  \newcommand\contentsname{Table of contents}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{List of Figures}
+\else
+  \newcommand\listfigurename{List of Figures}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{List of Tables}
+\else
+  \newcommand\listtablename{List of Tables}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figure}
+\else
+  \newcommand\figurename{Figure}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Table}
+\else
+  \newcommand\tablename{Table}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\usepackage{bookmark}
+
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same} % disable monospaced font for URLs
+\hypersetup{
+  pdftitle={MOW Dashboard Plots - Aven},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+
+\title{MOW Dashboard Plots - Aven}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\renewcommand*\contentsname{Table of contents}
+{
+\hypersetup{linkcolor=}
+\setcounter{tocdepth}{3}
+\tableofcontents
+}
+
+\section{Packages and Data}\label{packages-and-data}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(tidyverse)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+-- Attaching core tidyverse packages ------------------------ tidyverse 2.0.0 --
+v dplyr     1.2.1     v readr     2.1.5
+v forcats   1.0.0     v stringr   1.5.1
+v ggplot2   3.5.1     v tibble    3.2.1
+v lubridate 1.9.3     v tidyr     1.3.1
+v purrr     1.0.2     
+-- Conflicts ------------------------------------------ tidyverse_conflicts() --
+x dplyr::filter() masks stats::filter()
+x dplyr::lag()    masks stats::lag()
+i Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(here)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+here() starts at /home/guest/MOW/meals-on-wheels-dashboard
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(sf)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Linking to GEOS 3.10.2, GDAL 3.4.1, PROJ 8.2.1; sf_use_s2() is TRUE
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(readxl)}
+\FunctionTok{library}\NormalTok{(lubridate)}
+\FunctionTok{library}\NormalTok{(janitor)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+
+Attaching package: 'janitor'
+
+The following objects are masked from 'package:stats':
+
+    chisq.test, fisher.test
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{theme\_set}\NormalTok{(}\FunctionTok{theme\_bw}\NormalTok{(}\AttributeTok{base\_size =} \DecValTok{12}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{clean\_clients\_raw }\OtherTok{\textless{}{-}} \FunctionTok{read\_csv}\NormalTok{(}\FunctionTok{here}\NormalTok{(}\StringTok{"Clean{-}Data/clients.csv"}\NormalTok{))}
+
+\NormalTok{clean\_waitlist\_raw }\OtherTok{\textless{}{-}} \FunctionTok{read\_csv}\NormalTok{(}\FunctionTok{here}\NormalTok{(}\StringTok{"Clean{-}Data/waitlist\_all\_clean.csv"}\NormalTok{))}
+
+\NormalTok{clients\_waitlist\_raw }\OtherTok{\textless{}{-}}
+  \FunctionTok{full\_join}\NormalTok{(clean\_waitlist\_raw, clean\_clients\_raw, }\AttributeTok{by =} \FunctionTok{join\_by}\NormalTok{(client\_id))}
+
+\CommentTok{\# Calculating how much time between application date and the beginning of their first service as a client}
+\NormalTok{clients\_waitlist\_raw }\OtherTok{\textless{}{-}}\NormalTok{ clients\_waitlist\_raw }\SpecialCharTok{|\textgreater{}}
+ \FunctionTok{mutate}\NormalTok{(}\AttributeTok{days\_on\_waitlist =} \FunctionTok{as.numeric}\NormalTok{(}\FunctionTok{difftime}\NormalTok{(service\_start\_date, application\_date, }\AttributeTok{units =} \StringTok{"days"}\NormalTok{))) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{months\_on\_waitlist =} \FunctionTok{round}\NormalTok{(days\_on\_waitlist}\SpecialCharTok{/}\DecValTok{30}\NormalTok{)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{arrange}\NormalTok{(days\_on\_waitlist) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{distinct}\NormalTok{(waitlist\_id, }\AttributeTok{.keep\_all =} \ConstantTok{TRUE}\NormalTok{)}
+\CommentTok{\# Adding age group category }
+\NormalTok{clients\_waitlist\_raw }\OtherTok{\textless{}{-}}\NormalTok{ clients\_waitlist\_raw }\SpecialCharTok{|\textgreater{}}
+\FunctionTok{mutate}\NormalTok{(}
+    \AttributeTok{age =} \FunctionTok{as.numeric}\NormalTok{(age.x),}
+    \AttributeTok{age\_group =} \FunctionTok{case\_when}\NormalTok{(}
+\NormalTok{    age.x }\SpecialCharTok{\textless{}} \DecValTok{20} \SpecialCharTok{\textasciitilde{}} \StringTok{"Under 20"}\NormalTok{, }
+\NormalTok{    age.x }\SpecialCharTok{\textless{}} \DecValTok{30} \SpecialCharTok{\textasciitilde{}} \StringTok{"20{-}29"}\NormalTok{,}
+\NormalTok{    age.x }\SpecialCharTok{\textless{}} \DecValTok{40} \SpecialCharTok{\textasciitilde{}} \StringTok{"30{-}39"}\NormalTok{,}
+\NormalTok{    age.x }\SpecialCharTok{\textless{}} \DecValTok{50} \SpecialCharTok{\textasciitilde{}} \StringTok{"40{-}49"}\NormalTok{,}
+\NormalTok{    age.x }\SpecialCharTok{\textless{}} \DecValTok{60} \SpecialCharTok{\textasciitilde{}} \StringTok{"50{-}59"}\NormalTok{, }
+\NormalTok{    age.x }\SpecialCharTok{\textless{}} \DecValTok{70} \SpecialCharTok{\textasciitilde{}} \StringTok{"60{-}69"}\NormalTok{, }
+\NormalTok{    age.x }\SpecialCharTok{\textless{}} \DecValTok{80} \SpecialCharTok{\textasciitilde{}} \StringTok{"70{-}79"}\NormalTok{, }
+\NormalTok{    age.x }\SpecialCharTok{\textless{}} \DecValTok{90} \SpecialCharTok{\textasciitilde{}} \StringTok{"80{-}89"}\NormalTok{, }
+\NormalTok{    age.x }\SpecialCharTok{\textless{}} \DecValTok{100} \SpecialCharTok{\textasciitilde{}} \StringTok{"90{-}99"}\NormalTok{, }
+\NormalTok{    age.x }\SpecialCharTok{\textgreater{}=} \DecValTok{100} \SpecialCharTok{\textasciitilde{}} \StringTok{"Over 100"}\NormalTok{, }
+    \AttributeTok{.default =} \StringTok{"Unknown"}
+\NormalTok{  )}
+\NormalTok{  )}
+
+\NormalTok{waitlist\_22 }\OtherTok{\textless{}{-}} \FunctionTok{read\_excel}\NormalTok{(}
+  \FunctionTok{here}\NormalTok{(}
+  \StringTok{"Data/Duke\_ Waiting List\_FY2026 by month (redacted)\_2.0.xlsx"}\NormalTok{),}
+  \AttributeTok{sheet =} \DecValTok{1}
+\NormalTok{  ) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{clean\_names}\NormalTok{() }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{rename}\NormalTok{(}\AttributeTok{is\_66\_plus =}\NormalTok{ x66\_or\_over) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}
+    \AttributeTok{num =} \FunctionTok{suppressWarnings}\NormalTok{(}\FunctionTok{as.numeric}\NormalTok{(wl\_month)),}
+    \AttributeTok{wl\_month =} \FunctionTok{case\_when}\NormalTok{(}
+      \SpecialCharTok{!}\FunctionTok{is.na}\NormalTok{(num) }\SpecialCharTok{\textasciitilde{}} \FunctionTok{as.Date}\NormalTok{(num, }\AttributeTok{origin =} \StringTok{"1899{-}12{-}30"}\NormalTok{),}
+      \ConstantTok{TRUE} \SpecialCharTok{\textasciitilde{}} \FunctionTok{my}\NormalTok{(}\FunctionTok{sub}\NormalTok{(}\StringTok{"Sept"}\NormalTok{,}\StringTok{"Sep"}\NormalTok{,wl\_month))}
+\NormalTok{    ),}
+    \AttributeTok{application\_date =} \FunctionTok{as.Date}\NormalTok{(}\FunctionTok{as.numeric}\NormalTok{(application\_date), }
+                               \AttributeTok{origin =} \StringTok{"1899{-}12{-}30"}\NormalTok{),}
+    \AttributeTok{dob =} \FunctionTok{as.Date}\NormalTok{(dob),}
+    \AttributeTok{under\_60 =} \FunctionTok{case\_when}\NormalTok{(under\_60 }\SpecialCharTok{==} \StringTok{"N"} \SpecialCharTok{\textasciitilde{}} \ConstantTok{FALSE}\NormalTok{,}
+\NormalTok{                         under\_60 }\SpecialCharTok{==} \StringTok{"Y"} \SpecialCharTok{\textasciitilde{}} \ConstantTok{TRUE}\NormalTok{,}
+                         \AttributeTok{.default =} \ConstantTok{NA}\NormalTok{),}
+    \AttributeTok{is\_66\_plus =} \FunctionTok{case\_when}\NormalTok{(is\_66\_plus }\SpecialCharTok{==} \StringTok{"N"} \SpecialCharTok{\textasciitilde{}} \ConstantTok{FALSE}\NormalTok{,}
+\NormalTok{                           is\_66\_plus }\SpecialCharTok{==} \StringTok{"Y"} \SpecialCharTok{\textasciitilde{}} \ConstantTok{TRUE}\NormalTok{,}
+                           \AttributeTok{.default =} \ConstantTok{NA}\NormalTok{))}
+
+\NormalTok{waitlist\_23 }\OtherTok{\textless{}{-}} \FunctionTok{read\_excel}\NormalTok{(}
+  \StringTok{"Data/Duke\_ Waiting List\_FY2026 by month (redacted)\_2.0.xlsx"}\NormalTok{,}
+  \AttributeTok{sheet =} \DecValTok{2}
+\NormalTok{  ) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{clean\_names}\NormalTok{() }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{rename}\NormalTok{(}\AttributeTok{is\_66\_plus =}\NormalTok{ x66\_or\_over) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{wl\_month =} \FunctionTok{as.Date}\NormalTok{(wl\_month),}
+         \AttributeTok{application\_date =} \FunctionTok{as.Date}\NormalTok{(application\_date),}
+         \AttributeTok{dob =} \FunctionTok{as.Date}\NormalTok{(dob),}
+         \AttributeTok{under\_60 =} \FunctionTok{case\_when}\NormalTok{(under\_60 }\SpecialCharTok{==} \StringTok{"N"} \SpecialCharTok{\textasciitilde{}} \ConstantTok{FALSE}\NormalTok{,}
+\NormalTok{                              under\_60 }\SpecialCharTok{==} \StringTok{"Y"} \SpecialCharTok{\textasciitilde{}} \ConstantTok{TRUE}\NormalTok{,}
+                              \AttributeTok{.default =} \ConstantTok{NA}\NormalTok{),}
+         \AttributeTok{is\_66\_plus =} \FunctionTok{case\_when}\NormalTok{(is\_66\_plus }\SpecialCharTok{==} \StringTok{"N"} \SpecialCharTok{\textasciitilde{}} \ConstantTok{FALSE}\NormalTok{,}
+\NormalTok{                                is\_66\_plus }\SpecialCharTok{==} \StringTok{"Y"} \SpecialCharTok{\textasciitilde{}} \ConstantTok{TRUE}\NormalTok{,}
+                                \AttributeTok{.default =} \ConstantTok{NA}\NormalTok{))}
+
+\NormalTok{waitlist\_24 }\OtherTok{\textless{}{-}} \FunctionTok{read\_excel}\NormalTok{(}
+  \StringTok{"Data/Duke\_ Waiting List\_FY2026 by month (redacted)\_2.0.xlsx"}\NormalTok{,}
+  \AttributeTok{sheet =} \DecValTok{3}
+\NormalTok{  ) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{clean\_names}\NormalTok{() }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{rename}\NormalTok{(}\AttributeTok{is\_66\_plus =}\NormalTok{ x66\_or\_over) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{wl\_month =} \FunctionTok{as.Date}\NormalTok{(wl\_month),}
+         \AttributeTok{application\_date =} \FunctionTok{as.Date}\NormalTok{(application\_date),}
+         \AttributeTok{dob =} \FunctionTok{as.Date}\NormalTok{(dob),}
+         \AttributeTok{under\_60 =} \FunctionTok{case\_when}\NormalTok{(under\_60 }\SpecialCharTok{==} \StringTok{"N"} \SpecialCharTok{\textasciitilde{}} \ConstantTok{FALSE}\NormalTok{,}
+\NormalTok{                              under\_60 }\SpecialCharTok{==} \StringTok{"Y"} \SpecialCharTok{\textasciitilde{}} \ConstantTok{TRUE}\NormalTok{,}
+                              \AttributeTok{.default =} \ConstantTok{NA}\NormalTok{),}
+         \AttributeTok{is\_66\_plus =} \FunctionTok{case\_when}\NormalTok{(is\_66\_plus }\SpecialCharTok{==} \StringTok{"N"} \SpecialCharTok{\textasciitilde{}} \ConstantTok{FALSE}\NormalTok{,}
+\NormalTok{                                is\_66\_plus }\SpecialCharTok{==} \StringTok{"Y"} \SpecialCharTok{\textasciitilde{}} \ConstantTok{TRUE}\NormalTok{,}
+                                \AttributeTok{.default =} \ConstantTok{NA}\NormalTok{))}
+
+\NormalTok{waitlist\_25 }\OtherTok{\textless{}{-}} \FunctionTok{read\_excel}\NormalTok{(}
+  \StringTok{"Data/Duke\_ Waiting List\_FY2026 by month (redacted)\_2.0.xlsx"}\NormalTok{,}
+  \AttributeTok{sheet =} \DecValTok{4}
+\NormalTok{  ) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{clean\_names}\NormalTok{() }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{rename}\NormalTok{(}\AttributeTok{is\_66\_plus =}\NormalTok{ x66\_or\_over) }\SpecialCharTok{|\textgreater{}}
+  \CommentTok{\#! mutate(dob = suppressWarnings(as.numeric(dob))) |\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{wl\_month =} \FunctionTok{as.Date}\NormalTok{(wl\_month),}
+         \AttributeTok{dob =} \FunctionTok{as.Date}\NormalTok{(}\FunctionTok{as.numeric}\NormalTok{(dob), }\AttributeTok{origin =} \StringTok{"1899{-}12{-}31"}\NormalTok{),}
+         \AttributeTok{application\_date =} \FunctionTok{as.Date}\NormalTok{(application\_date),}
+         \AttributeTok{under\_60 =} \FunctionTok{case\_when}\NormalTok{(under\_60 }\SpecialCharTok{==} \StringTok{"N"} \SpecialCharTok{\textasciitilde{}} \ConstantTok{FALSE}\NormalTok{,}
+\NormalTok{                              under\_60 }\SpecialCharTok{==} \StringTok{"Y"} \SpecialCharTok{\textasciitilde{}} \ConstantTok{TRUE}\NormalTok{,}
+                              \AttributeTok{.default =} \ConstantTok{NA}\NormalTok{),}
+         \AttributeTok{is\_66\_plus =} \FunctionTok{case\_when}\NormalTok{(is\_66\_plus }\SpecialCharTok{==} \StringTok{"N"} \SpecialCharTok{\textasciitilde{}} \ConstantTok{FALSE}\NormalTok{,}
+\NormalTok{                                is\_66\_plus }\SpecialCharTok{==} \StringTok{"Y"} \SpecialCharTok{\textasciitilde{}} \ConstantTok{TRUE}\NormalTok{,}
+                                \AttributeTok{.default =} \ConstantTok{NA}\NormalTok{))}
+
+\NormalTok{waitlist\_26 }\OtherTok{\textless{}{-}} \FunctionTok{read\_excel}\NormalTok{(}
+  \StringTok{"Data/Duke\_ Waiting List\_FY2026 by month (redacted)\_2.0.xlsx"}\NormalTok{,}
+  \AttributeTok{sheet =} \DecValTok{5}
+\NormalTok{  ) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{clean\_names}\NormalTok{() }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{rename}\NormalTok{(}\AttributeTok{is\_66\_plus =}\NormalTok{ x66\_or\_over) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{is\_66\_plus =} \FunctionTok{as.logical}\NormalTok{(is\_66\_plus),}
+         \AttributeTok{wl\_month =} \FunctionTok{as.Date}\NormalTok{(wl\_month),}
+         \AttributeTok{application\_date =} \FunctionTok{as.Date}\NormalTok{(application\_date),}
+         \AttributeTok{dob =} \FunctionTok{as.Date}\NormalTok{(dob),}
+         \AttributeTok{under\_60 =} \FunctionTok{case\_when}\NormalTok{(under\_60 }\SpecialCharTok{==} \StringTok{"N"} \SpecialCharTok{\textasciitilde{}} \ConstantTok{FALSE}\NormalTok{,}
+\NormalTok{                              under\_60 }\SpecialCharTok{==} \StringTok{"Y"} \SpecialCharTok{\textasciitilde{}} \ConstantTok{TRUE}\NormalTok{,}
+                              \AttributeTok{.default =} \ConstantTok{NA}\NormalTok{),}
+         \AttributeTok{is\_66\_plus =} \FunctionTok{case\_when}\NormalTok{(is\_66\_plus }\SpecialCharTok{==} \StringTok{"N"} \SpecialCharTok{\textasciitilde{}} \ConstantTok{FALSE}\NormalTok{,}
+\NormalTok{                                is\_66\_plus }\SpecialCharTok{==} \StringTok{"Y"} \SpecialCharTok{\textasciitilde{}} \ConstantTok{TRUE}\NormalTok{,}
+                                \AttributeTok{.default =} \ConstantTok{NA}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{waitlist22\_clients }\OtherTok{\textless{}{-}}\NormalTok{ waitlist\_22 }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{full\_join}\NormalTok{(}
+\NormalTok{    clean\_clients\_raw }\SpecialCharTok{|\textgreater{}} \FunctionTok{select}\NormalTok{(client\_id, gender, is\_veteran),              }
+    \AttributeTok{by =} \FunctionTok{join\_by}\NormalTok{(client\_id)}
+\NormalTok{    )}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Warning in full_join(waitlist_22, select(clean_clients_raw, client_id, gender, : Detected an unexpected many-to-many relationship between `x` and `y`.
+i Row 1 of `x` matches multiple rows in `y`.
+i Row 484 of `y` matches multiple rows in `x`.
+i If a many-to-many relationship is expected, set `relationship =
+  "many-to-many"` to silence this warning.
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{waitlist23\_clients }\OtherTok{\textless{}{-}}\NormalTok{ waitlist\_23 }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{left\_join}\NormalTok{(}
+\NormalTok{    clean\_clients\_raw }\SpecialCharTok{|\textgreater{}} \FunctionTok{select}\NormalTok{(client\_id, gender, is\_veteran),              }
+    \AttributeTok{by =} \FunctionTok{join\_by}\NormalTok{(client\_id)}
+\NormalTok{    )}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Warning in left_join(waitlist_23, select(clean_clients_raw, client_id, gender, : Detected an unexpected many-to-many relationship between `x` and `y`.
+i Row 1 of `x` matches multiple rows in `y`.
+i Row 698 of `y` matches multiple rows in `x`.
+i If a many-to-many relationship is expected, set `relationship =
+  "many-to-many"` to silence this warning.
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{waitlist24\_clients }\OtherTok{\textless{}{-}}\NormalTok{ waitlist\_24 }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{left\_join}\NormalTok{(}
+\NormalTok{    clean\_clients\_raw }\SpecialCharTok{|\textgreater{}} \FunctionTok{select}\NormalTok{(client\_id, gender, is\_veteran),              }
+    \AttributeTok{by =} \FunctionTok{join\_by}\NormalTok{(client\_id)}
+\NormalTok{    )}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Warning in left_join(waitlist_24, select(clean_clients_raw, client_id, gender, : Detected an unexpected many-to-many relationship between `x` and `y`.
+i Row 2 of `x` matches multiple rows in `y`.
+i Row 3215 of `y` matches multiple rows in `x`.
+i If a many-to-many relationship is expected, set `relationship =
+  "many-to-many"` to silence this warning.
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{waitlist25\_clients }\OtherTok{\textless{}{-}}\NormalTok{ waitlist\_25 }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{left\_join}\NormalTok{(}
+\NormalTok{    clean\_clients\_raw }\SpecialCharTok{|\textgreater{}} \FunctionTok{select}\NormalTok{(client\_id, gender, is\_veteran),              }
+    \AttributeTok{by =} \FunctionTok{join\_by}\NormalTok{(client\_id)}
+\NormalTok{    )}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Warning in left_join(waitlist_25, select(clean_clients_raw, client_id, gender, : Detected an unexpected many-to-many relationship between `x` and `y`.
+i Row 6 of `x` matches multiple rows in `y`.
+i Row 2233 of `y` matches multiple rows in `x`.
+i If a many-to-many relationship is expected, set `relationship =
+  "many-to-many"` to silence this warning.
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{waitlist26\_clients }\OtherTok{\textless{}{-}}\NormalTok{ waitlist\_26 }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{left\_join}\NormalTok{(}
+\NormalTok{    clean\_clients\_raw }\SpecialCharTok{|\textgreater{}} \FunctionTok{select}\NormalTok{(client\_id, gender, is\_veteran),              }
+    \AttributeTok{by =} \FunctionTok{join\_by}\NormalTok{(client\_id)}
+\NormalTok{    )}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Warning in left_join(waitlist_26, select(clean_clients_raw, client_id, gender, : Detected an unexpected many-to-many relationship between `x` and `y`.
+i Row 1 of `x` matches multiple rows in `y`.
+i Row 2233 of `y` matches multiple rows in `x`.
+i If a many-to-many relationship is expected, set `relationship =
+  "many-to-many"` to silence this warning.
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{across\_waitlist\_22start }\OtherTok{\textless{}{-}}\NormalTok{ waitlist22\_clients }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{distinct}\NormalTok{(waitlist\_id, }\AttributeTok{.keep\_all =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist23 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_23}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist24 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_24}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist25 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_25}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist26 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_26}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_clients =}\NormalTok{ client\_id }\SpecialCharTok{\%in\%}\NormalTok{ clean\_clients\_raw}\SpecialCharTok{$}\NormalTok{client\_id)}
+
+\NormalTok{across\_waitlist\_23start }\OtherTok{\textless{}{-}}\NormalTok{ waitlist23\_clients }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{distinct}\NormalTok{(waitlist\_id, }\AttributeTok{.keep\_all =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist22 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_22}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist24 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_24}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist25 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_25}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist26 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_26}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_clients =}\NormalTok{ client\_id }\SpecialCharTok{\%in\%}\NormalTok{ clean\_clients\_raw}\SpecialCharTok{$}\NormalTok{client\_id)}
+
+\NormalTok{across\_waitlist\_24start }\OtherTok{\textless{}{-}}\NormalTok{ waitlist24\_clients }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{distinct}\NormalTok{(waitlist\_id, }\AttributeTok{.keep\_all =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist22 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_22}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist23 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_23}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist25 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_25}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist26 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_26}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_clients =}\NormalTok{ client\_id }\SpecialCharTok{\%in\%}\NormalTok{ clean\_clients\_raw}\SpecialCharTok{$}\NormalTok{client\_id)}
+
+\NormalTok{across\_waitlist\_25start }\OtherTok{\textless{}{-}}\NormalTok{ waitlist25\_clients }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{distinct}\NormalTok{(waitlist\_id, }\AttributeTok{.keep\_all =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist22 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_22}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist23 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_23}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist24 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_24}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist26 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_26}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_clients =}\NormalTok{ client\_id }\SpecialCharTok{\%in\%}\NormalTok{ clean\_clients\_raw}\SpecialCharTok{$}\NormalTok{client\_id)}
+
+\NormalTok{across\_waitlist\_26start }\OtherTok{\textless{}{-}}\NormalTok{ waitlist26\_clients }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{distinct}\NormalTok{(waitlist\_id, }\AttributeTok{.keep\_all =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist22 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_22}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist23 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_23}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist24 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_24}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist25 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_25}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_clients =}\NormalTok{ client\_id }\SpecialCharTok{\%in\%}\NormalTok{ clean\_clients\_raw}\SpecialCharTok{$}\NormalTok{client\_id)}
+
+\NormalTok{across\_waitlist\_22start }\OtherTok{\textless{}{-}}\NormalTok{ waitlist22\_clients }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{distinct}\NormalTok{(waitlist\_id, }\AttributeTok{.keep\_all =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist23 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_23}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist24 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_24}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist25 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_25}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist26 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_26}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_clients =}\NormalTok{ client\_id }\SpecialCharTok{\%in\%}\NormalTok{ clean\_clients\_raw}\SpecialCharTok{$}\NormalTok{client\_id)}
+
+\NormalTok{across\_waitlist\_23start }\OtherTok{\textless{}{-}}\NormalTok{ waitlist23\_clients }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{distinct}\NormalTok{(waitlist\_id, }\AttributeTok{.keep\_all =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist22 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_22}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist24 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_24}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist25 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_25}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist26 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_26}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_clients =}\NormalTok{ client\_id }\SpecialCharTok{\%in\%}\NormalTok{ clean\_clients\_raw}\SpecialCharTok{$}\NormalTok{client\_id)}
+
+\NormalTok{across\_waitlist\_24start }\OtherTok{\textless{}{-}}\NormalTok{ waitlist24\_clients }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{distinct}\NormalTok{(waitlist\_id, }\AttributeTok{.keep\_all =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist22 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_22}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist23 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_23}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist25 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_25}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist26 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_26}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_clients =}\NormalTok{ client\_id }\SpecialCharTok{\%in\%}\NormalTok{ clean\_clients\_raw}\SpecialCharTok{$}\NormalTok{client\_id)}
+
+\NormalTok{across\_waitlist\_25start }\OtherTok{\textless{}{-}}\NormalTok{ waitlist25\_clients }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{distinct}\NormalTok{(waitlist\_id, }\AttributeTok{.keep\_all =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist22 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_22}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist23 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_23}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist24 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_24}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist26 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_26}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_clients =}\NormalTok{ client\_id }\SpecialCharTok{\%in\%}\NormalTok{ clean\_clients\_raw}\SpecialCharTok{$}\NormalTok{client\_id)}
+
+\NormalTok{across\_waitlist\_26start }\OtherTok{\textless{}{-}}\NormalTok{ waitlist26\_clients }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{distinct}\NormalTok{(waitlist\_id, }\AttributeTok{.keep\_all =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist22 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_22}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist23 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_23}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist24 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_24}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_waitlist25 =}\NormalTok{ waitlist\_id }\SpecialCharTok{\%in\%}\NormalTok{ waitlist\_25}\SpecialCharTok{$}\NormalTok{waitlist\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_clients =}\NormalTok{ client\_id }\SpecialCharTok{\%in\%}\NormalTok{ clean\_clients\_raw}\SpecialCharTok{$}\NormalTok{client\_id)}
+
+\NormalTok{across\_waitlist\_22start }\OtherTok{\textless{}{-}}\NormalTok{ across\_waitlist\_22start }\SpecialCharTok{|\textgreater{}}
+ \FunctionTok{mutate}\NormalTok{(}\AttributeTok{path =} \FunctionTok{case\_when}\NormalTok{(}
+\NormalTok{  in\_waitlist23 }\SpecialCharTok{\&}\NormalTok{ in\_waitlist24 }\SpecialCharTok{\&}\NormalTok{ in\_waitlist25 }\SpecialCharTok{\&}\NormalTok{ in\_waitlist26  }\SpecialCharTok{\textasciitilde{}} \StringTok{"4 years"}\NormalTok{,}
+\NormalTok{  in\_waitlist23 }\SpecialCharTok{\&}\NormalTok{ in\_waitlist24 }\SpecialCharTok{\&}\NormalTok{ in\_waitlist25 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist26 }\SpecialCharTok{\textasciitilde{}} \StringTok{"3 years"}\NormalTok{,}
+\NormalTok{  in\_waitlist23 }\SpecialCharTok{\&}\NormalTok{ in\_waitlist24 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist25 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist26 }\SpecialCharTok{\textasciitilde{}} \StringTok{"2 years"}\NormalTok{,}
+\NormalTok{  in\_waitlist23 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist24 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist25 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist26 }\SpecialCharTok{\textasciitilde{}} \StringTok{"1 year"}\NormalTok{,}
+  \SpecialCharTok{!}\NormalTok{in\_waitlist23 }\SpecialCharTok{\&}\NormalTok{ (in\_waitlist24 }\SpecialCharTok{|}\NormalTok{ in\_waitlist25 }\SpecialCharTok{|}\NormalTok{ in\_waitlist26) }\SpecialCharTok{\textasciitilde{}} \StringTok{"left \& then rejoined"}\NormalTok{,}
+   \SpecialCharTok{!}\NormalTok{in\_waitlist24 }\SpecialCharTok{\&}\NormalTok{ (in\_waitlist23 }\SpecialCharTok{|}\NormalTok{ in\_waitlist25 }\SpecialCharTok{|}\NormalTok{ in\_waitlist26) }\SpecialCharTok{\textasciitilde{}} \StringTok{"left \& then rejoined"}\NormalTok{,}
+   \SpecialCharTok{!}\NormalTok{in\_waitlist25 }\SpecialCharTok{\&}\NormalTok{ (in\_waitlist23 }\SpecialCharTok{|}\NormalTok{ in\_waitlist24 }\SpecialCharTok{|}\NormalTok{ in\_waitlist26) }\SpecialCharTok{\textasciitilde{}} \StringTok{"left \& then rejoined"}\NormalTok{,}
+  \SpecialCharTok{!}\NormalTok{in\_waitlist23 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist24 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist25 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist26 }\SpecialCharTok{\&}\NormalTok{ in\_clients }\SpecialCharTok{\textasciitilde{}} \StringTok{"less than a year"}\NormalTok{, }
+  \SpecialCharTok{!}\NormalTok{in\_waitlist23 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist24 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist25 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist26 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_clients }\SpecialCharTok{\textasciitilde{}} \StringTok{"left waitlist without being served"}
+\NormalTok{ ))}
+
+\CommentTok{\#Includes those added to waitlist in 23, but not those who were in waitlist\_22}
+\NormalTok{across\_waitlist\_23start }\OtherTok{\textless{}{-}}\NormalTok{ across\_waitlist\_23start }\SpecialCharTok{|\textgreater{}}
+   \FunctionTok{mutate}\NormalTok{(}\AttributeTok{path =} \FunctionTok{case\_when}\NormalTok{(}
+  \SpecialCharTok{!}\NormalTok{in\_waitlist22 }\SpecialCharTok{\&}\NormalTok{ in\_waitlist24 }\SpecialCharTok{\&}\NormalTok{ in\_waitlist25 }\SpecialCharTok{\&}\NormalTok{ in\_waitlist26  }\SpecialCharTok{\textasciitilde{}} \StringTok{"3 years"}\NormalTok{,}
+  \SpecialCharTok{!}\NormalTok{in\_waitlist22 }\SpecialCharTok{\&}\NormalTok{ in\_waitlist24 }\SpecialCharTok{\&}\NormalTok{ in\_waitlist25 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist26 }\SpecialCharTok{\textasciitilde{}} \StringTok{"2 years"}\NormalTok{,}
+  \SpecialCharTok{!}\NormalTok{in\_waitlist22 }\SpecialCharTok{\&}\NormalTok{ in\_waitlist24 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist25 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist26 }\SpecialCharTok{\textasciitilde{}} \StringTok{"1 year"}\NormalTok{,}
+  \SpecialCharTok{!}\NormalTok{in\_waitlist22 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist24 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist25 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist26 }\SpecialCharTok{\&}\NormalTok{ in\_clients }\SpecialCharTok{\textasciitilde{}} \StringTok{"less than a year"}\NormalTok{,}
+  \SpecialCharTok{!}\NormalTok{in\_waitlist22 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist24 }\SpecialCharTok{\&}\NormalTok{ (in\_waitlist25 }\SpecialCharTok{|}\NormalTok{ in\_waitlist26) }\SpecialCharTok{\textasciitilde{}} \StringTok{"left in 24 \& then rejoined"}\NormalTok{,}
+  \SpecialCharTok{!}\NormalTok{in\_waitlist22 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist25 }\SpecialCharTok{\&}\NormalTok{ (in\_waitlist24 }\SpecialCharTok{|}\NormalTok{ in\_waitlist26) }\SpecialCharTok{\textasciitilde{}} \StringTok{"left in 25 \& then rejoined"}\NormalTok{,}
+  \SpecialCharTok{!}\NormalTok{in\_waitlist22 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist24 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist25 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist26 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_clients }\SpecialCharTok{\textasciitilde{}} \StringTok{"left waitlist without being served"}\NormalTok{,}
+\NormalTok{  in\_waitlist22 }\SpecialCharTok{\textasciitilde{}} \StringTok{"carry over from waitlist 22"}
+\NormalTok{ )) }
+
+\CommentTok{\#Includes those added to waitlist in 24, but not those who were in waitlist 22 or 23}
+\NormalTok{across\_waitlist\_24start }\OtherTok{\textless{}{-}}\NormalTok{ across\_waitlist\_24start }\SpecialCharTok{|\textgreater{}}
+   \FunctionTok{mutate}\NormalTok{(}\AttributeTok{path =} \FunctionTok{case\_when}\NormalTok{(}
+  \SpecialCharTok{!}\NormalTok{in\_waitlist22 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist23 }\SpecialCharTok{\&}\NormalTok{ in\_waitlist25 }\SpecialCharTok{\&}\NormalTok{ in\_waitlist26  }\SpecialCharTok{\textasciitilde{}} \StringTok{"2 years"}\NormalTok{,}
+  \SpecialCharTok{!}\NormalTok{in\_waitlist22 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist23 }\SpecialCharTok{\&}\NormalTok{ in\_waitlist25 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist26 }\SpecialCharTok{\textasciitilde{}} \StringTok{"1 year"}\NormalTok{,}
+  \SpecialCharTok{!}\NormalTok{in\_waitlist22 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist23 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist25 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist26 }\SpecialCharTok{\&}\NormalTok{ in\_clients }\SpecialCharTok{\textasciitilde{}} \StringTok{"less than a year"}\NormalTok{,}
+  \SpecialCharTok{!}\NormalTok{in\_waitlist22 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist23 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist25 }\SpecialCharTok{\&}\NormalTok{ in\_waitlist26 }\SpecialCharTok{\textasciitilde{}} \StringTok{"left \& then rejoined"}\NormalTok{,}
+  \SpecialCharTok{!}\NormalTok{in\_waitlist22 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist23 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist25 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist26 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_clients }\SpecialCharTok{\textasciitilde{}} \StringTok{"left waitlist without being served"}\NormalTok{,}
+\NormalTok{   in\_waitlist22 }\SpecialCharTok{|}\NormalTok{ in\_waitlist23 }\SpecialCharTok{\textasciitilde{}} \StringTok{"carry over from waitlist 22 or 23"}\NormalTok{,}
+   
+\NormalTok{ ))}
+
+\CommentTok{\#Includes those added to waitlist in 25, but not those were were in waitlist 22 or 23 or 24}
+\NormalTok{across\_waitlist\_25start }\OtherTok{\textless{}{-}}\NormalTok{ across\_waitlist\_25start }\SpecialCharTok{|\textgreater{}}
+   \FunctionTok{mutate}\NormalTok{(}\AttributeTok{path =} \FunctionTok{case\_when}\NormalTok{(}
+  \SpecialCharTok{!}\NormalTok{in\_waitlist22 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist23 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist24 }\SpecialCharTok{\&}\NormalTok{ in\_waitlist26  }\SpecialCharTok{\textasciitilde{}} \StringTok{"1 year"}\NormalTok{,}
+  \SpecialCharTok{!}\NormalTok{in\_waitlist22 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist23 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist24 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist26 }\SpecialCharTok{\&}\NormalTok{ in\_clients }\SpecialCharTok{\textasciitilde{}} \StringTok{"less than a year"}\NormalTok{,}
+  \SpecialCharTok{!}\NormalTok{in\_waitlist22 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist23 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist24 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist26 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_clients }\SpecialCharTok{\textasciitilde{}} \StringTok{"left waitlist without being served"}\NormalTok{,}
+\NormalTok{  in\_waitlist22 }\SpecialCharTok{|}\NormalTok{ in\_waitlist23 }\SpecialCharTok{|}\NormalTok{ in\_waitlist24 }\SpecialCharTok{\textasciitilde{}} \StringTok{"carry over from waitlist 22, 23, or 24"}
+\NormalTok{ )) }
+
+\NormalTok{across\_waitlist\_26start }\OtherTok{\textless{}{-}}\NormalTok{ across\_waitlist\_26start }\SpecialCharTok{|\textgreater{}}
+   \FunctionTok{mutate}\NormalTok{(}\AttributeTok{path =} \FunctionTok{case\_when}\NormalTok{(}
+  \SpecialCharTok{!}\NormalTok{in\_waitlist22 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist23 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist24 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist25 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_clients  }\SpecialCharTok{\textasciitilde{}} \StringTok{"1 year"}\NormalTok{,}
+  \SpecialCharTok{!}\NormalTok{in\_waitlist22 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist23 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist24 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist25 }\SpecialCharTok{\&}\NormalTok{ in\_clients }\SpecialCharTok{\textasciitilde{}} \StringTok{"less than a year"}\NormalTok{,}
+  \SpecialCharTok{!}\NormalTok{in\_waitlist22 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist23 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist24 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_waitlist25 }\SpecialCharTok{\&} \SpecialCharTok{!}\NormalTok{in\_clients }\SpecialCharTok{\textasciitilde{}} \StringTok{"left waitlist without being served"}\NormalTok{,}
+\NormalTok{  in\_waitlist22 }\SpecialCharTok{|}\NormalTok{ in\_waitlist23 }\SpecialCharTok{|}\NormalTok{ in\_waitlist24 }\SpecialCharTok{|}\NormalTok{in\_waitlist25 }\SpecialCharTok{\textasciitilde{}} \StringTok{"carry over from waitlist 22, 23, 24, or 25"}
+\NormalTok{ )) }
+
+\NormalTok{across\_waitlist\_counts }\OtherTok{\textless{}{-}} \FunctionTok{bind\_rows}\NormalTok{(}
+\NormalTok{  across\_waitlist\_22start }\SpecialCharTok{|\textgreater{}} \FunctionTok{mutate}\NormalTok{(}\AttributeTok{year =} \DecValTok{2022}\NormalTok{, }\AttributeTok{age =} \FunctionTok{as.character}\NormalTok{(age), }\AttributeTok{zipcode =} \FunctionTok{as.character}\NormalTok{(zipcode)), }
+\NormalTok{  across\_waitlist\_23start }\SpecialCharTok{|\textgreater{}} \FunctionTok{mutate}\NormalTok{(}\AttributeTok{year =} \DecValTok{2023}\NormalTok{, }\AttributeTok{age =} \FunctionTok{as.character}\NormalTok{(age), }\AttributeTok{zipcode =} \FunctionTok{as.character}\NormalTok{(zipcode)),}
+\NormalTok{  across\_waitlist\_24start }\SpecialCharTok{|\textgreater{}} \FunctionTok{mutate}\NormalTok{(}\AttributeTok{year =} \DecValTok{2024}\NormalTok{, }\AttributeTok{age =} \FunctionTok{as.character}\NormalTok{(age), }\AttributeTok{zipcode =} \FunctionTok{as.character}\NormalTok{(zipcode)),}
+\NormalTok{  across\_waitlist\_25start }\SpecialCharTok{|\textgreater{}} \FunctionTok{mutate}\NormalTok{(}\AttributeTok{year =} \DecValTok{2025}\NormalTok{, }\AttributeTok{age =} \FunctionTok{as.character}\NormalTok{(age), }\AttributeTok{zipcode =} \FunctionTok{as.character}\NormalTok{(zipcode)),}
+\NormalTok{  across\_waitlist\_26start }\SpecialCharTok{|\textgreater{}} \FunctionTok{mutate}\NormalTok{(}\AttributeTok{year =} \DecValTok{2026}\NormalTok{, }\AttributeTok{age =} \FunctionTok{as.character}\NormalTok{(age), }\AttributeTok{zipcode =} \FunctionTok{as.character}\NormalTok{(zipcode))}
+\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{arrange}\NormalTok{(year) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{distinct}\NormalTok{(waitlist\_id, }\AttributeTok{.keep\_all =} \ConstantTok{TRUE}\NormalTok{)}
+
+\NormalTok{across\_waitlist\_counts }\OtherTok{\textless{}{-}}\NormalTok{ across\_waitlist\_counts }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}
+    \AttributeTok{race =} \FunctionTok{trimws}\NormalTok{(race),}
+    \AttributeTok{race =} \FunctionTok{na\_if}\NormalTok{(race, }\StringTok{"NA"}\NormalTok{),}
+    \AttributeTok{race\_clean =} \FunctionTok{case\_when}\NormalTok{(}
+\NormalTok{      race }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"Cauc"}\NormalTok{, }\StringTok{"Cacu"}\NormalTok{, }\StringTok{"Cau"}\NormalTok{)                 }\SpecialCharTok{\textasciitilde{}} \StringTok{"White"}\NormalTok{,}
+\NormalTok{      race }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"African American"}\NormalTok{, }\StringTok{"AA"}\NormalTok{, }\StringTok{"Black"}\NormalTok{)      }\SpecialCharTok{\textasciitilde{}} \StringTok{"African American"}\NormalTok{,}
+\NormalTok{      race }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"Hispanic"}\NormalTok{, }\StringTok{"Hisp."}\NormalTok{, }\StringTok{"Hisp"}\NormalTok{)             }\SpecialCharTok{\textasciitilde{}} \StringTok{"Hispanic"}\NormalTok{,}
+\NormalTok{      race }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"Asian"}\NormalTok{, }\StringTok{"Asian{-}American"}\NormalTok{) }\SpecialCharTok{\textasciitilde{}} \StringTok{"Asian"}\NormalTok{,}
+\NormalTok{      race }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"Nat. Amer/AA"}\NormalTok{, }\StringTok{"AA/Hispanic"}\NormalTok{, }\StringTok{"Mix"}\NormalTok{, }\StringTok{"NA/A and AA"}\NormalTok{, }\StringTok{"AA and Cauc/Hisp"}\NormalTok{, }\StringTok{"AA/Cauc/Hisp."}\NormalTok{, }\StringTok{"AA/Hisp."}\NormalTok{, }\StringTok{"AA/Cauc"}\NormalTok{, }\StringTok{"Hispanic/Cauc"}\NormalTok{, }\StringTok{"Mixed"}\NormalTok{, }\StringTok{"NA/AA"}\NormalTok{, }\StringTok{"AA/Cauc/Hisp"}\NormalTok{, }\StringTok{"Hisp/Cauc"}\NormalTok{, }\StringTok{"Asian/Cauc"}\NormalTok{, }\StringTok{"AA/H"}\NormalTok{) }\SpecialCharTok{\textasciitilde{}} \StringTok{"Multiracial"}\NormalTok{,}
+\NormalTok{      race }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"Native American/Alaskan"}\NormalTok{, }\StringTok{"NA/Alaskan"}\NormalTok{, }\StringTok{"Nat. Amer."}\NormalTok{, }\StringTok{"N. Am/Cauc"}\NormalTok{, }\StringTok{"NA/Alas./AA"}\NormalTok{, }\StringTok{"NA/Ala/AA"}\NormalTok{, }\StringTok{"Native A/A"}\NormalTok{) }\SpecialCharTok{\textasciitilde{}} \StringTok{"Native American"}\NormalTok{,}
+\NormalTok{      race }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"Other"}\NormalTok{, }\StringTok{"Nat. Hawaiian"}\NormalTok{, }\StringTok{"Eyptian"}\NormalTok{)                }\SpecialCharTok{\textasciitilde{}} \StringTok{"Other"}\NormalTok{,}
+\NormalTok{      race }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"Unknown"}\NormalTok{, }\StringTok{"Refused"}\NormalTok{, }\StringTok{"Unkown"}\NormalTok{, }\StringTok{"Refused to Answer"}\NormalTok{, }\StringTok{"Unkn"}\NormalTok{, }\StringTok{"Race"}\NormalTok{, }\StringTok{"NO"}\NormalTok{, }\StringTok{"FALSE"}\NormalTok{, }\StringTok{"Unk"}\NormalTok{, }\StringTok{"Unko"}\NormalTok{, }\StringTok{"unk"}\NormalTok{) }\SpecialCharTok{|} \FunctionTok{is.na}\NormalTok{(race) }\SpecialCharTok{\textasciitilde{}} \StringTok{"Unknown/Missing"}\NormalTok{,}
+      \AttributeTok{.default =}\NormalTok{ race}
+\NormalTok{    )}
+\NormalTok{  ) }\SpecialCharTok{|\textgreater{}}
+    \FunctionTok{mutate}\NormalTok{(}\AttributeTok{path =} \FunctionTok{case\_when}\NormalTok{(}
+\NormalTok{    path }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"left \& then rejoined"}\NormalTok{, }\StringTok{"left in 24 \& then rejoined"}\NormalTok{) }\SpecialCharTok{\textasciitilde{}} \StringTok{"Left \& then rejoined"}\NormalTok{,}
+     \AttributeTok{.default =}\NormalTok{ path )}
+\NormalTok{    )}\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{path =} \FunctionTok{case\_when}\NormalTok{(}
+\NormalTok{    path }\SpecialCharTok{==}
+      \StringTok{"left waitlist without being served"} \SpecialCharTok{\textasciitilde{}} \StringTok{"Left waitlist without being served"}\NormalTok{,}
+\NormalTok{    path }\SpecialCharTok{==} \StringTok{"less than a year"} \SpecialCharTok{\textasciitilde{}} \StringTok{"Less than a year"}\NormalTok{, }
+    \AttributeTok{.default =}\NormalTok{ path )}
+\NormalTok{  ) }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{path =} \FunctionTok{fct\_relevel}\NormalTok{(path, }\StringTok{"Less than a year"}\NormalTok{, }\StringTok{"1 year"}\NormalTok{, }\StringTok{"2 years"}\NormalTok{, }\StringTok{"3 years"}\NormalTok{, }\StringTok{"4 years"}\NormalTok{, }\StringTok{"Left \& then rejoined"}\NormalTok{, }\StringTok{"Left waitlist without being served"}\NormalTok{))}
+
+\NormalTok{across\_waitlist\_counts }\OtherTok{\textless{}{-}}\NormalTok{ across\_waitlist\_counts }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}
+    \AttributeTok{age =} \FunctionTok{as.numeric}\NormalTok{(age),}
+    \AttributeTok{age\_group =} \FunctionTok{case\_when}\NormalTok{(}
+\NormalTok{    age }\SpecialCharTok{\textless{}} \DecValTok{20} \SpecialCharTok{\textasciitilde{}} \StringTok{"Under 20"}\NormalTok{, }
+\NormalTok{    age }\SpecialCharTok{\textless{}} \DecValTok{30} \SpecialCharTok{\textasciitilde{}} \StringTok{"20{-}29"}\NormalTok{,}
+\NormalTok{    age }\SpecialCharTok{\textless{}} \DecValTok{40} \SpecialCharTok{\textasciitilde{}} \StringTok{"30{-}39"}\NormalTok{,}
+\NormalTok{    age }\SpecialCharTok{\textless{}} \DecValTok{50} \SpecialCharTok{\textasciitilde{}} \StringTok{"40{-}49"}\NormalTok{,}
+\NormalTok{    age }\SpecialCharTok{\textless{}} \DecValTok{60} \SpecialCharTok{\textasciitilde{}} \StringTok{"50{-}59"}\NormalTok{, }
+\NormalTok{    age }\SpecialCharTok{\textless{}} \DecValTok{70} \SpecialCharTok{\textasciitilde{}} \StringTok{"60{-}69"}\NormalTok{, }
+\NormalTok{    age }\SpecialCharTok{\textless{}} \DecValTok{80} \SpecialCharTok{\textasciitilde{}} \StringTok{"70{-}79"}\NormalTok{, }
+\NormalTok{    age }\SpecialCharTok{\textless{}} \DecValTok{90} \SpecialCharTok{\textasciitilde{}} \StringTok{"80{-}89"}\NormalTok{, }
+\NormalTok{    age }\SpecialCharTok{\textless{}} \DecValTok{100} \SpecialCharTok{\textasciitilde{}} \StringTok{"90{-}99"}\NormalTok{, }
+\NormalTok{    age }\SpecialCharTok{\textgreater{}=} \DecValTok{100} \SpecialCharTok{\textasciitilde{}} \StringTok{"Over 100"}\NormalTok{, }
+    \AttributeTok{.default =} \StringTok{"Unknown"}
+\NormalTok{  )}
+\NormalTok{  )}
+\end{Highlighting}
+\end{Shaded}
+
+\section{Plot 1: Average months spent on
+waitlist}\label{plot-1-average-months-spent-on-waitlist}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{clients\_waitlist\_raw }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ months\_on\_waitlist)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_histogram}\NormalTok{(}\AttributeTok{binwidth =} \DecValTok{1}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{coord\_cartesian}\NormalTok{(}\AttributeTok{xlim =} \FunctionTok{c}\NormalTok{(}\DecValTok{0}\NormalTok{, }\DecValTok{24}\NormalTok{)) }\SpecialCharTok{+}
+   \FunctionTok{labs}\NormalTok{(}
+    \AttributeTok{title =} \StringTok{"Overall time spent on waitlist"}\NormalTok{,}
+    \AttributeTok{x =} \StringTok{"Months"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Number of clients"}\NormalTok{,}
+    \AttributeTok{caption =} \StringTok{"Waitlisted clients from 2022 {-} 2026 who eventually became clients"}
+\NormalTok{   )}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Warning: Removed 1014 rows containing non-finite outside the scale range
+(`stat_bin()`).
+\end{verbatim}
+
+\includegraphics{Aven-plots_files/figure-pdf/overall time spent on waitlist-1.pdf}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{waitlist\_months\_by\_race\_summary }\OtherTok{\textless{}{-}}\NormalTok{ clients\_waitlist\_raw }\SpecialCharTok{|\textgreater{}}
+\FunctionTok{filter}\NormalTok{(months\_on\_waitlist }\SpecialCharTok{\textgreater{}} \DecValTok{0}\NormalTok{ ) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{group\_by}\NormalTok{(race\_simple.x) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{summarize}\NormalTok{(}
+    \AttributeTok{mean\_months =} \FunctionTok{mean}\NormalTok{(months\_on\_waitlist, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{),}
+    \AttributeTok{n =} \FunctionTok{n}\NormalTok{()}
+\NormalTok{  )}
+
+\NormalTok{waitlist\_months\_by\_race\_summary }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(}\SpecialCharTok{!}\FunctionTok{is.na}\NormalTok{(race\_simple.x)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =} \FunctionTok{fct\_reorder}\NormalTok{(race\_simple.x, mean\_months, }\AttributeTok{.desc =} \ConstantTok{TRUE}\NormalTok{),}
+             \AttributeTok{y =}\NormalTok{ mean\_months)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_col}\NormalTok{(}\AttributeTok{width =} \FloatTok{0.7}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{scale\_x\_discrete}\NormalTok{(}\AttributeTok{labels =}\NormalTok{ scales}\SpecialCharTok{::}\FunctionTok{label\_wrap}\NormalTok{(}\DecValTok{6}\NormalTok{)) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}
+    \AttributeTok{title =} \StringTok{"Overall time spent on waitlist by race"}\NormalTok{,}
+    \AttributeTok{x =} \StringTok{"Race"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Mean Months"}\NormalTok{,}
+    \AttributeTok{caption =} \StringTok{"Waitlisted clients from 2022 {-} 2026, who eventually became clients"}
+\NormalTok{  )}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Aven-plots_files/figure-pdf/mean time on waitlist by race-1.pdf}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{waitlist\_months\_by\_zipcode\_summary }\OtherTok{\textless{}{-}}\NormalTok{ clients\_waitlist\_raw }\SpecialCharTok{|\textgreater{}}
+\FunctionTok{filter}\NormalTok{(months\_on\_waitlist }\SpecialCharTok{\textgreater{}} \DecValTok{0}\NormalTok{ ) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(}\SpecialCharTok{!}\NormalTok{zipcode }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\DecValTok{20877}\NormalTok{, }\DecValTok{26705}\NormalTok{, }\DecValTok{27113}\NormalTok{, }\DecValTok{27278}\NormalTok{, }\DecValTok{27503}\NormalTok{, }\DecValTok{27572}\NormalTok{, }\DecValTok{27573}\NormalTok{, }\DecValTok{28433}\NormalTok{)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{group\_by}\NormalTok{(zipcode) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{summarize}\NormalTok{(}
+    \AttributeTok{mean\_months =} \FunctionTok{mean}\NormalTok{(months\_on\_waitlist, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{),}
+    \AttributeTok{n =} \FunctionTok{n}\NormalTok{()}
+\NormalTok{  )}
+
+\NormalTok{waitlist\_months\_by\_zipcode\_summary }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{zipcode =} \FunctionTok{as.character}\NormalTok{(zipcode)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =} \FunctionTok{fct\_reorder}\NormalTok{(zipcode, mean\_months, }\AttributeTok{.desc =} \ConstantTok{TRUE}\NormalTok{), }\AttributeTok{y =}\NormalTok{ mean\_months)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_col}\NormalTok{(}\AttributeTok{width =} \FloatTok{0.7}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{scale\_x\_discrete}\NormalTok{(}\AttributeTok{labels =}\NormalTok{ scales}\SpecialCharTok{::}\FunctionTok{label\_wrap}\NormalTok{(}\DecValTok{6}\NormalTok{)) }\SpecialCharTok{+}
+  \FunctionTok{theme\_bw}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}
+    \AttributeTok{title =} \StringTok{"Overall time spent on waitlist by zipcode"}\NormalTok{,}
+    \AttributeTok{x =} \StringTok{"Zipcode"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Mean Months"}\NormalTok{,}
+    \AttributeTok{caption =} \StringTok{"Waitlisted clients from 2022 {-} 2026, who eventually became clients"}
+\NormalTok{  )}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Aven-plots_files/figure-pdf/mean time on waitlist by zipcode-1.pdf}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{waitlist\_months\_by\_age\_summary }\OtherTok{\textless{}{-}}\NormalTok{ clients\_waitlist\_raw }\SpecialCharTok{|\textgreater{}}
+\FunctionTok{filter}\NormalTok{(months\_on\_waitlist }\SpecialCharTok{\textgreater{}} \DecValTok{0}\NormalTok{ ) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{group\_by}\NormalTok{(age\_group) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{summarize}\NormalTok{(}
+    \AttributeTok{mean\_months =} \FunctionTok{mean}\NormalTok{(months\_on\_waitlist, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{),}
+    \AttributeTok{n =} \FunctionTok{n}\NormalTok{()}
+\NormalTok{  )}
+
+\NormalTok{waitlist\_months\_by\_age\_summary }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(age\_group }\SpecialCharTok{!=} \StringTok{"Unknown"}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =} \FunctionTok{fct\_reorder}\NormalTok{(age\_group, mean\_months, }\AttributeTok{.desc =} \ConstantTok{TRUE}\NormalTok{),}
+             \AttributeTok{y =}\NormalTok{ mean\_months)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_col}\NormalTok{(}\AttributeTok{width =} \FloatTok{0.7}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{scale\_x\_discrete}\NormalTok{(}\AttributeTok{labels =}\NormalTok{ scales}\SpecialCharTok{::}\FunctionTok{label\_wrap}\NormalTok{(}\DecValTok{6}\NormalTok{)) }\SpecialCharTok{+}
+  \FunctionTok{theme\_bw}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}
+    \AttributeTok{title =} \StringTok{"Overall time spent on waitlist by age group"}\NormalTok{,}
+    \AttributeTok{x =} \StringTok{"Age"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Mean Months"}\NormalTok{,}
+    \AttributeTok{caption =} \StringTok{"Waitlisted clients from 2022 {-} 2026, who eventually became clients"}
+\NormalTok{  )}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Aven-plots_files/figure-pdf/mean time on waitlist by age-1.pdf}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{waitlist\_months\_by\_gender\_summary }\OtherTok{\textless{}{-}}\NormalTok{ clients\_waitlist\_raw }\SpecialCharTok{|\textgreater{}}
+\FunctionTok{filter}\NormalTok{(months\_on\_waitlist }\SpecialCharTok{\textgreater{}} \DecValTok{0}\NormalTok{ ) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{group\_by}\NormalTok{(gender) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{summarize}\NormalTok{(}
+    \AttributeTok{mean\_months =} \FunctionTok{mean}\NormalTok{(months\_on\_waitlist, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{),}
+    \AttributeTok{n =} \FunctionTok{n}\NormalTok{()}
+\NormalTok{  )}
+
+\NormalTok{waitlist\_months\_by\_gender\_summary }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =} \FunctionTok{fct\_reorder}\NormalTok{(gender, mean\_months, }\AttributeTok{.desc =} \ConstantTok{TRUE}\NormalTok{),}
+             \AttributeTok{y =}\NormalTok{ mean\_months)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_col}\NormalTok{(}\AttributeTok{width =} \FloatTok{0.7}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{scale\_x\_discrete}\NormalTok{(}\AttributeTok{labels =}\NormalTok{ scales}\SpecialCharTok{::}\FunctionTok{label\_wrap}\NormalTok{(}\DecValTok{6}\NormalTok{)) }\SpecialCharTok{+}
+  \FunctionTok{theme\_bw}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}
+    \AttributeTok{title =} \StringTok{"Overall time spent on waitlist by gender"}\NormalTok{,}
+    \AttributeTok{x =} \StringTok{"Gender"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Mean Months"}\NormalTok{,}
+    \AttributeTok{caption =} \StringTok{"Waitlisted clients from 2022 {-} 2026, who eventually became clients"}
+\NormalTok{  )}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Aven-plots_files/figure-pdf/mean time on waitlist by gender-1.pdf}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{waitlist\_months\_by\_wlenrollment\_summary }\OtherTok{\textless{}{-}}\NormalTok{ clients\_waitlist\_raw }\SpecialCharTok{|\textgreater{}}
+\FunctionTok{filter}\NormalTok{(months\_on\_waitlist }\SpecialCharTok{\textgreater{}} \DecValTok{0}\NormalTok{ ) }\SpecialCharTok{|\textgreater{}}
+\FunctionTok{filter}\NormalTok{(}\SpecialCharTok{!}\NormalTok{enrolled\_while\_on\_wl }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"832 Brandon R, Durham 27713 welcome letter yo cedrick!"}\NormalTok{, }\StringTok{" }
+\StringTok{Declined Service, Keep on WL"}\NormalTok{, }\StringTok{"Case Assigned"}\NormalTok{, }\StringTok{"Enrolled in PCORI"}\NormalTok{, }\StringTok{"Case Assigned"}\NormalTok{, }\StringTok{"Eligible for CARES"}\NormalTok{, }\StringTok{"   }
+\StringTok{PP while on WL"}\NormalTok{, }\StringTok{"PP while on WL"}\NormalTok{, }\StringTok{"MOWA"}\NormalTok{, }\StringTok{"Long Term Donor Funding"}\NormalTok{, }\StringTok{"Declined Service, Keep on WL"}\NormalTok{)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{group\_by}\NormalTok{(enrolled\_while\_on\_wl) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{summarize}\NormalTok{(}
+    \AttributeTok{mean\_months =} \FunctionTok{mean}\NormalTok{(months\_on\_waitlist, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{),}
+    \AttributeTok{n =} \FunctionTok{n}\NormalTok{()}
+\NormalTok{  )}
+
+\NormalTok{waitlist\_months\_by\_wlenrollment\_summary }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{enrolled\_while\_on\_wl =} \FunctionTok{as.character}\NormalTok{(enrolled\_while\_on\_wl),}
+         \AttributeTok{enrolled\_while\_on\_wl =} \FunctionTok{replace\_na}\NormalTok{(enrolled\_while\_on\_wl, }\StringTok{"No Service"}\NormalTok{)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =} \FunctionTok{fct\_reorder}\NormalTok{(enrolled\_while\_on\_wl, mean\_months, }\AttributeTok{.desc =} \ConstantTok{TRUE}\NormalTok{),}
+             \AttributeTok{y =}\NormalTok{ mean\_months)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_col}\NormalTok{(}\AttributeTok{width =} \FloatTok{0.7}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{scale\_x\_discrete}\NormalTok{(}\AttributeTok{labels =}\NormalTok{ scales}\SpecialCharTok{::}\FunctionTok{label\_wrap}\NormalTok{(}\DecValTok{6}\NormalTok{)) }\SpecialCharTok{+}
+  \FunctionTok{theme\_bw}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}
+    \AttributeTok{title =} \StringTok{"Overall time spent on waitlist by funding source while on waitlist"}\NormalTok{,}
+    \AttributeTok{x =} \StringTok{"Gender"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Mean Months"}\NormalTok{,}
+    \AttributeTok{caption =} \StringTok{"Waitlisted clients from 2022 {-} 2026, who eventually became clients"}
+\NormalTok{  )}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Aven-plots_files/figure-pdf/mean time on waitlist by enrollment while on the waitlist-1.pdf}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\#note: removed the funding streams that had less than 5 participants}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{All Waitlisted Clients}\label{all-waitlisted-clients}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{overall\_waitlist\_counts\_summary }\OtherTok{\textless{}{-}}\NormalTok{ across\_waitlist\_counts }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{count}\NormalTok{(path) }\SpecialCharTok{|\textgreater{}}
+      \FunctionTok{mutate}\NormalTok{(}\AttributeTok{prop =}\NormalTok{ n}\SpecialCharTok{/}\FunctionTok{sum}\NormalTok{(n))}
+
+\NormalTok{overall\_waitlist\_counts\_summary }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ path, }\AttributeTok{y =}\NormalTok{ prop)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_col}\NormalTok{(}\AttributeTok{width =} \FloatTok{0.7}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{scale\_x\_discrete}\NormalTok{(}\AttributeTok{labels =}\NormalTok{ scales}\SpecialCharTok{::}\FunctionTok{label\_wrap}\NormalTok{(}\DecValTok{6}\NormalTok{)) }\SpecialCharTok{+}
+  \FunctionTok{theme\_bw}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}
+    \AttributeTok{title =} \StringTok{"Pathways Through the Waitlist"}\NormalTok{,}
+    \AttributeTok{x =} \StringTok{"Time Spent"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Proportion of waitlist"}\NormalTok{,}
+    \AttributeTok{caption =} \StringTok{"Waitlisted clients from 2022 {-} 2026"}
+\NormalTok{  )}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Aven-plots_files/figure-pdf/overall waitlist behavior-1.pdf}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{overall\_waitlist\_counts\_summary\_race }\OtherTok{\textless{}{-}}\NormalTok{ across\_waitlist\_counts }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{race\_clean =} \FunctionTok{case\_when}\NormalTok{(}
+\NormalTok{    race\_clean }\SpecialCharTok{==} \StringTok{"Unknown/Missing"} \SpecialCharTok{\textasciitilde{}} \StringTok{"Unknown"}\NormalTok{, }
+    \AttributeTok{.default =}\NormalTok{ race\_clean)}
+\NormalTok{  ) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{count}\NormalTok{(race\_clean, path) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{group\_by}\NormalTok{(race\_clean) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{prop =}\NormalTok{ n}\SpecialCharTok{/}\FunctionTok{sum}\NormalTok{(n)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ungroup}\NormalTok{()}
+
+\NormalTok{overall\_waitlist\_counts\_summary\_race }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ race\_clean, }\AttributeTok{y =}\NormalTok{ prop, }\AttributeTok{fill =}\NormalTok{ path)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_col}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{geom\_col}\NormalTok{(}\AttributeTok{width =} \FloatTok{0.7}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{scale\_x\_discrete}\NormalTok{(}\AttributeTok{labels =}\NormalTok{ scales}\SpecialCharTok{::}\FunctionTok{label\_wrap}\NormalTok{(}\DecValTok{6}\NormalTok{)) }\SpecialCharTok{+}
+  \FunctionTok{scale\_fill\_manual}\NormalTok{(}\AttributeTok{values =} \FunctionTok{c}\NormalTok{(}
+  \StringTok{"Less than a year"}                  \OtherTok{=} \StringTok{"\#52B5C2"}\NormalTok{,}
+  \StringTok{"1 year"}                            \OtherTok{=} \StringTok{"\#B2CF53"}\NormalTok{,}
+  \StringTok{"2 years"}                           \OtherTok{=} \StringTok{"\#14374F"}\NormalTok{,}
+  \StringTok{"3 years"}                           \OtherTok{=} \StringTok{"\#AC3F7A"}\NormalTok{,}
+  \StringTok{"4 years"}                           \OtherTok{=} \StringTok{"lightblue"}\NormalTok{,}
+  \StringTok{"Left \& then rejoined"}              \OtherTok{=} \StringTok{"\#E7C948"}\NormalTok{,}
+  \StringTok{"Left waitlist without being served"} \OtherTok{=} \StringTok{"darkgrey"}
+\NormalTok{)) }\SpecialCharTok{+}
+  \FunctionTok{theme\_bw}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}
+    \AttributeTok{title =} \StringTok{"Pathways Through the Waitlist by Race"}\NormalTok{,}
+    \AttributeTok{x =} \StringTok{"Race"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Proportion of pathway"}\NormalTok{,}
+    \AttributeTok{caption =} \StringTok{"Waitlisted clients from 2022 {-} 2026"}
+\NormalTok{  )}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Aven-plots_files/figure-pdf/overall waitlist behavior by race-1.pdf}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{overall\_waitlist\_counts\_summary\_zipcode }\OtherTok{\textless{}{-}}\NormalTok{ across\_waitlist\_counts }\SpecialCharTok{|\textgreater{}}
+ \FunctionTok{filter}\NormalTok{(}\SpecialCharTok{!}\NormalTok{zipcode }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\DecValTok{20877}\NormalTok{, }\DecValTok{26705}\NormalTok{, }\DecValTok{27113}\NormalTok{, }\DecValTok{27278}\NormalTok{, }\DecValTok{27503}\NormalTok{, }\DecValTok{27572}\NormalTok{, }\DecValTok{27573}\NormalTok{, }\DecValTok{28433}\NormalTok{, }\DecValTok{27717}\NormalTok{, }\StringTok{"Bahama"}\NormalTok{, }\StringTok{"Durham"}\NormalTok{, }\DecValTok{27560}\NormalTok{, }\DecValTok{27702}\NormalTok{, }\DecValTok{27708}\NormalTok{, }\DecValTok{27710}\NormalTok{, }\DecValTok{27717}\NormalTok{)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(}\SpecialCharTok{!}\FunctionTok{is.na}\NormalTok{(zipcode)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{count}\NormalTok{(zipcode, path) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{group\_by}\NormalTok{(zipcode) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{prop =}\NormalTok{ n}\SpecialCharTok{/}\FunctionTok{sum}\NormalTok{(n)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ungroup}\NormalTok{()}
+
+\NormalTok{overall\_waitlist\_counts\_summary\_zipcode }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ zipcode, }\AttributeTok{y =}\NormalTok{ prop, }\AttributeTok{fill =}\NormalTok{ path)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_col}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{geom\_col}\NormalTok{(}\AttributeTok{width =} \FloatTok{0.7}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{scale\_x\_discrete}\NormalTok{(}\AttributeTok{labels =}\NormalTok{ scales}\SpecialCharTok{::}\FunctionTok{label\_wrap}\NormalTok{(}\DecValTok{6}\NormalTok{)) }\SpecialCharTok{+}
+  \FunctionTok{theme\_bw}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{scale\_fill\_manual}\NormalTok{(}\AttributeTok{values =} \FunctionTok{c}\NormalTok{(}
+  \StringTok{"Less than a year"}                  \OtherTok{=} \StringTok{"\#52B5C2"}\NormalTok{,}
+  \StringTok{"1 year"}                            \OtherTok{=} \StringTok{"\#B2CF53"}\NormalTok{,}
+  \StringTok{"2 years"}                           \OtherTok{=} \StringTok{"\#14374F"}\NormalTok{,}
+  \StringTok{"3 years"}                           \OtherTok{=} \StringTok{"\#AC3F7A"}\NormalTok{,}
+  \StringTok{"4 years"}                           \OtherTok{=} \StringTok{"lightblue"}\NormalTok{,}
+  \StringTok{"Left \& then rejoined"}              \OtherTok{=} \StringTok{"\#E7C948"}\NormalTok{,}
+  \StringTok{"Left waitlist without being served"} \OtherTok{=} \StringTok{"darkgrey"}
+\NormalTok{)) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}
+    \AttributeTok{title =} \StringTok{"Pathways Through the Waitlist by Zipcode"}\NormalTok{,}
+    \AttributeTok{x =} \StringTok{"Zipcode"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Proportion of pathway"}\NormalTok{,}
+    \AttributeTok{caption =} \StringTok{"Waitlisted clients from 2022 {-} 2026"}
+\NormalTok{  )}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Aven-plots_files/figure-pdf/overall waitlist behavior by zipcode-1.pdf}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\#note: removed zipcodes with less than}
+\CommentTok{\# zipcodes removed: 27560, 27702, 27708, 27710, 27717}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{overall\_waitlist\_counts\_summary\_age }\OtherTok{\textless{}{-}}\NormalTok{ across\_waitlist\_counts }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{count}\NormalTok{(age\_group, path) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{group\_by}\NormalTok{(age\_group) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{prop =}\NormalTok{ n}\SpecialCharTok{/}\FunctionTok{sum}\NormalTok{(n)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ungroup}\NormalTok{()}
+
+\NormalTok{overall\_waitlist\_counts\_summary\_age }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{age\_group =} \FunctionTok{fct\_relevel}\NormalTok{(age\_group,}
+    \StringTok{"Under 20"}\NormalTok{, }\StringTok{"20{-}29"}\NormalTok{, }\StringTok{"30{-}39"}\NormalTok{, }\StringTok{"40{-}49"}\NormalTok{, }\StringTok{"50{-}59"}\NormalTok{,}
+    \StringTok{"60{-}69"}\NormalTok{, }\StringTok{"70{-}79"}\NormalTok{, }\StringTok{"80{-}89"}\NormalTok{, }\StringTok{"90{-}99"}\NormalTok{, }\StringTok{"Over 100"}\NormalTok{, }\StringTok{"Unknown"}\NormalTok{)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ age\_group, }\AttributeTok{y =}\NormalTok{ prop, }\AttributeTok{fill =}\NormalTok{ path)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_col}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{geom\_col}\NormalTok{(}\AttributeTok{width =} \FloatTok{0.7}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{scale\_x\_discrete}\NormalTok{(}\AttributeTok{labels =}\NormalTok{ scales}\SpecialCharTok{::}\FunctionTok{label\_wrap}\NormalTok{(}\DecValTok{6}\NormalTok{)) }\SpecialCharTok{+}
+  \FunctionTok{theme\_bw}\NormalTok{() }\SpecialCharTok{+}
+    \FunctionTok{scale\_fill\_manual}\NormalTok{(}\AttributeTok{values =} \FunctionTok{c}\NormalTok{(}
+  \StringTok{"Less than a year"}                  \OtherTok{=} \StringTok{"\#52B5C2"}\NormalTok{,}
+  \StringTok{"1 year"}                            \OtherTok{=} \StringTok{"\#B2CF53"}\NormalTok{,}
+  \StringTok{"2 years"}                           \OtherTok{=} \StringTok{"\#14374F"}\NormalTok{,}
+  \StringTok{"3 years"}                           \OtherTok{=} \StringTok{"\#AC3F7A"}\NormalTok{,}
+  \StringTok{"4 years"}                           \OtherTok{=} \StringTok{"lightblue"}\NormalTok{,}
+  \StringTok{"Left \& then rejoined"}              \OtherTok{=} \StringTok{"\#E7C948"}\NormalTok{,}
+  \StringTok{"Left waitlist without being served"} \OtherTok{=} \StringTok{"darkgrey"}
+\NormalTok{)) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}
+    \AttributeTok{title =} \StringTok{"Pathways Through the Waitlist by Age Group"}\NormalTok{,}
+    \AttributeTok{x =} \StringTok{"Age"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Proportion of pathway"}\NormalTok{,}
+    \AttributeTok{caption =} \StringTok{"Waitlisted clients from 2022 {-} 2026"}
+\NormalTok{  )}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Aven-plots_files/figure-pdf/overall waitlist behavior by age-1.pdf}
+
+\subsection{Interesting Journeys}\label{interesting-journeys}
+
+\#\textbar{} label: interesting journey 1
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{clean\_clients\_raw }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{count}\NormalTok{(client\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(n }\SpecialCharTok{\textgreater{}} \DecValTok{6}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+# A tibble: 60 x 2
+   client_id     n
+       <dbl> <int>
+ 1        18     7
+ 2       182    11
+ 3       214     7
+ 4       232     8
+ 5       266     9
+ 6       598     8
+ 7       690     8
+ 8      1698     7
+ 9      2199     7
+10      2219    12
+# i 50 more rows
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{clean\_clients\_raw }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(client\_id }\SpecialCharTok{==} \DecValTok{214}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ funding, }\AttributeTok{ymin =}\NormalTok{ service\_start\_date, }\AttributeTok{ymax =}\NormalTok{ service\_end\_date)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_linerange}\NormalTok{(}\AttributeTok{linewidth =} \DecValTok{8}\NormalTok{, }\AttributeTok{color =} \StringTok{"\#52B5C2"}\NormalTok{) }\SpecialCharTok{+}
+   \FunctionTok{coord\_flip}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{scale\_y\_date}\NormalTok{(}\AttributeTok{date\_breaks =} \StringTok{"3 years"}\NormalTok{, }\AttributeTok{date\_labels =} \StringTok{"\%b \%Y"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{x =} \StringTok{"Funding type"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Date"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Aven-plots_files/figure-pdf/interesting journey 1-1.pdf}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{clean\_clients\_raw }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(client\_id }\SpecialCharTok{==} \DecValTok{266}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ funding, }\AttributeTok{ymin =}\NormalTok{ service\_start\_date, }\AttributeTok{ymax =}\NormalTok{ service\_end\_date)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_linerange}\NormalTok{(}\AttributeTok{linewidth =} \DecValTok{8}\NormalTok{, }\AttributeTok{color =} \StringTok{"\#52B5C2"}\NormalTok{) }\SpecialCharTok{+}
+   \FunctionTok{coord\_flip}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{scale\_y\_date}\NormalTok{(}\AttributeTok{date\_breaks =} \StringTok{"3 years"}\NormalTok{, }\AttributeTok{date\_labels =} \StringTok{"\%b \%Y"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{x =} \StringTok{"Funding type"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Date"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Warning: Removed 1 row containing missing values or values outside the scale range
+(`geom_segment()`).
+\end{verbatim}
+
+\includegraphics{Aven-plots_files/figure-pdf/interesting journey 1-2.pdf}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{clean\_clients\_raw }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(client\_id }\SpecialCharTok{==} \DecValTok{1698}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ funding, }\AttributeTok{ymin =}\NormalTok{ service\_start\_date, }\AttributeTok{ymax =}\NormalTok{ service\_end\_date)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_linerange}\NormalTok{(}\AttributeTok{linewidth =} \DecValTok{8}\NormalTok{, }\AttributeTok{color =} \StringTok{"\#52B5C2"}\NormalTok{) }\SpecialCharTok{+}
+   \FunctionTok{coord\_flip}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{scale\_y\_date}\NormalTok{(}\AttributeTok{date\_breaks =} \StringTok{"3 years"}\NormalTok{, }\AttributeTok{date\_labels =} \StringTok{"\%b \%Y"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{x =} \StringTok{"Funding type"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Date"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Warning: Removed 3 rows containing missing values or values outside the scale range
+(`geom_segment()`).
+\end{verbatim}
+
+\includegraphics{Aven-plots_files/figure-pdf/interesting journey 1-3.pdf}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{clean\_clients\_raw }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(client\_id }\SpecialCharTok{==} \DecValTok{2219}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ funding, }\AttributeTok{ymin =}\NormalTok{ service\_start\_date, }\AttributeTok{ymax =}\NormalTok{ service\_end\_date)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_linerange}\NormalTok{(}\AttributeTok{linewidth =} \DecValTok{8}\NormalTok{, }\AttributeTok{color =} \StringTok{"\#52B5C2"}\NormalTok{) }\SpecialCharTok{+}
+   \FunctionTok{coord\_flip}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{scale\_y\_date}\NormalTok{(}\AttributeTok{date\_breaks =} \StringTok{"3 years"}\NormalTok{, }\AttributeTok{date\_labels =} \StringTok{"\%b \%Y"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{x =} \StringTok{"Funding type"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Date"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Warning: Removed 3 rows containing missing values or values outside the scale range
+(`geom_segment()`).
+\end{verbatim}
+
+\includegraphics{Aven-plots_files/figure-pdf/interesting journey 1-4.pdf}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{clean\_clients\_raw }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(client\_id }\SpecialCharTok{==} \DecValTok{2509}\NormalTok{  ) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ funding, }\AttributeTok{ymin =}\NormalTok{ service\_start\_date, }\AttributeTok{ymax =}\NormalTok{ service\_end\_date)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_linerange}\NormalTok{(}\AttributeTok{linewidth =} \DecValTok{8}\NormalTok{, }\AttributeTok{color =} \StringTok{"\#52B5C2"}\NormalTok{) }\SpecialCharTok{+}
+   \FunctionTok{coord\_flip}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{scale\_y\_date}\NormalTok{(}\AttributeTok{date\_breaks =} \StringTok{"1 year"}\NormalTok{, }\AttributeTok{date\_labels =} \StringTok{"\%b \%Y"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{x =} \StringTok{"Funding type"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Date"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Warning: Removed 3 rows containing missing values or values outside the scale range
+(`geom_segment()`).
+\end{verbatim}
+
+\includegraphics{Aven-plots_files/figure-pdf/interesting journey 1-5.pdf}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{clean\_clients\_raw }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(client\_id }\SpecialCharTok{==} \DecValTok{2530}\NormalTok{  ) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ funding, }\AttributeTok{ymin =}\NormalTok{ service\_start\_date, }\AttributeTok{ymax =}\NormalTok{ service\_end\_date)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_linerange}\NormalTok{(}\AttributeTok{linewidth =} \DecValTok{8}\NormalTok{, }\AttributeTok{color =} \StringTok{"\#52B5C2"}\NormalTok{) }\SpecialCharTok{+}
+   \FunctionTok{coord\_flip}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{scale\_y\_date}\NormalTok{(}\AttributeTok{date\_breaks =} \StringTok{"1 year"}\NormalTok{, }\AttributeTok{date\_labels =} \StringTok{"\%b \%Y"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{x =} \StringTok{"Funding type"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Date"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Warning: Removed 3 rows containing missing values or values outside the scale range
+(`geom_segment()`).
+\end{verbatim}
+
+\includegraphics{Aven-plots_files/figure-pdf/interesting journey 1-6.pdf}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{clean\_clients\_raw }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(client\_id }\SpecialCharTok{==} \DecValTok{2678}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ funding, }\AttributeTok{ymin =}\NormalTok{ service\_start\_date, }\AttributeTok{ymax =}\NormalTok{ service\_end\_date)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_linerange}\NormalTok{(}\AttributeTok{linewidth =} \DecValTok{8}\NormalTok{, }\AttributeTok{color =} \StringTok{"\#52B5C2"}\NormalTok{) }\SpecialCharTok{+}
+   \FunctionTok{coord\_flip}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{scale\_y\_date}\NormalTok{(}\AttributeTok{date\_breaks =} \StringTok{"1 year"}\NormalTok{, }\AttributeTok{date\_labels =} \StringTok{"\%b \%Y"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{x =} \StringTok{"Funding type"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Date"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Aven-plots_files/figure-pdf/interesting journey 1-7.pdf}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{clean\_clients\_raw }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(client\_id }\SpecialCharTok{==} \DecValTok{3378}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ funding, }\AttributeTok{ymin =}\NormalTok{ service\_start\_date, }\AttributeTok{ymax =}\NormalTok{ service\_end\_date)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_linerange}\NormalTok{(}\AttributeTok{linewidth =} \DecValTok{8}\NormalTok{, }\AttributeTok{color =} \StringTok{"\#52B5C2"}\NormalTok{) }\SpecialCharTok{+}
+   \FunctionTok{coord\_flip}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{scale\_y\_date}\NormalTok{(}\AttributeTok{date\_breaks =} \StringTok{"3 months"}\NormalTok{, }\AttributeTok{date\_labels =} \StringTok{"\%b \%Y"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{x =} \StringTok{"Funding type"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Date"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Aven-plots_files/figure-pdf/interesting journey 1-8.pdf}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{clean\_clients\_raw }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(client\_id }\SpecialCharTok{==} \DecValTok{3472}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ funding, }\AttributeTok{ymin =}\NormalTok{ service\_start\_date, }\AttributeTok{ymax =}\NormalTok{ service\_end\_date)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_linerange}\NormalTok{(}\AttributeTok{linewidth =} \DecValTok{8}\NormalTok{, }\AttributeTok{color =} \StringTok{"\#52B5C2"}\NormalTok{) }\SpecialCharTok{+}
+   \FunctionTok{coord\_flip}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{scale\_y\_date}\NormalTok{(}\AttributeTok{date\_breaks =} \StringTok{"2 years"}\NormalTok{, }\AttributeTok{date\_labels =} \StringTok{"\%b \%Y"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{x =} \StringTok{"Funding type"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Date"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Aven-plots_files/figure-pdf/interesting journey 1-9.pdf}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{clean\_clients\_raw }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(client\_id }\SpecialCharTok{==} \DecValTok{3794}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ funding, }\AttributeTok{ymin =}\NormalTok{ service\_start\_date, }\AttributeTok{ymax =}\NormalTok{ service\_end\_date)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_linerange}\NormalTok{(}\AttributeTok{linewidth =} \DecValTok{8}\NormalTok{, }\AttributeTok{color =} \StringTok{"\#52B5C2"}\NormalTok{) }\SpecialCharTok{+}
+   \FunctionTok{coord\_flip}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{scale\_y\_date}\NormalTok{(}\AttributeTok{date\_breaks =} \StringTok{"1 year"}\NormalTok{, }\AttributeTok{date\_labels =} \StringTok{"\%b \%Y"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{x =} \StringTok{"Funding type"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Date"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Aven-plots_files/figure-pdf/interesting journey 1-10.pdf}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{clean\_clients\_raw }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(client\_id }\SpecialCharTok{==} \DecValTok{3970}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ funding, }\AttributeTok{ymin =}\NormalTok{ service\_start\_date, }\AttributeTok{ymax =}\NormalTok{ service\_end\_date)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_linerange}\NormalTok{(}\AttributeTok{linewidth =} \DecValTok{8}\NormalTok{, }\AttributeTok{color =} \StringTok{"\#52B5C2"}\NormalTok{) }\SpecialCharTok{+}
+   \FunctionTok{coord\_flip}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{scale\_y\_date}\NormalTok{(}\AttributeTok{date\_breaks =} \StringTok{"1 year"}\NormalTok{, }\AttributeTok{date\_labels =} \StringTok{"\%b \%Y"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{x =} \StringTok{"Funding type"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Date"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Warning: Removed 1 row containing missing values or values outside the scale range
+(`geom_segment()`).
+\end{verbatim}
+
+\includegraphics{Aven-plots_files/figure-pdf/interesting journey 1-11.pdf}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{clean\_clients\_raw }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(client\_id }\SpecialCharTok{==} \DecValTok{4226}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ funding, }\AttributeTok{ymin =}\NormalTok{ service\_start\_date, }\AttributeTok{ymax =}\NormalTok{ service\_end\_date)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_linerange}\NormalTok{(}\AttributeTok{linewidth =} \DecValTok{8}\NormalTok{, }\AttributeTok{color =} \StringTok{"\#52B5C2"}\NormalTok{) }\SpecialCharTok{+}
+   \FunctionTok{coord\_flip}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{scale\_y\_date}\NormalTok{(}\AttributeTok{date\_breaks =} \StringTok{"1 year"}\NormalTok{, }\AttributeTok{date\_labels =} \StringTok{"\%b \%Y"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{x =} \StringTok{"Funding type"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Date"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Aven-plots_files/figure-pdf/interesting-journey-2-1.pdf}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{clean\_clients\_raw }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(client\_id }\SpecialCharTok{==} \DecValTok{4414}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ funding, }\AttributeTok{ymin =}\NormalTok{ service\_start\_date, }\AttributeTok{ymax =}\NormalTok{ service\_end\_date)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_linerange}\NormalTok{(}\AttributeTok{linewidth =} \DecValTok{8}\NormalTok{, }\AttributeTok{color =} \StringTok{"\#52B5C2"}\NormalTok{) }\SpecialCharTok{+}
+   \FunctionTok{coord\_flip}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{scale\_y\_date}\NormalTok{(}\AttributeTok{date\_breaks =} \StringTok{"1 year"}\NormalTok{, }\AttributeTok{date\_labels =} \StringTok{"\%b \%Y"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{x =} \StringTok{"Funding type"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Date"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Aven-plots_files/figure-pdf/interesting-journey-2-2.pdf}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{clean\_clients\_raw }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(client\_id }\SpecialCharTok{==} \DecValTok{4666}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ funding, }\AttributeTok{ymin =}\NormalTok{ service\_start\_date, }\AttributeTok{ymax =}\NormalTok{ service\_end\_date)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_linerange}\NormalTok{(}\AttributeTok{linewidth =} \DecValTok{8}\NormalTok{, }\AttributeTok{color =} \StringTok{"\#52B5C2"}\NormalTok{) }\SpecialCharTok{+}
+   \FunctionTok{coord\_flip}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{scale\_y\_date}\NormalTok{(}\AttributeTok{date\_breaks =} \StringTok{"1 year"}\NormalTok{, }\AttributeTok{date\_labels =} \StringTok{"\%b \%Y"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{x =} \StringTok{"Funding type"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Date"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Aven-plots_files/figure-pdf/interesting-journey-2-3.pdf}
+
+\subsection{Save Plots as .rds}\label{save-plots-as-.rds}
+
+
+
+
+\end{document}
