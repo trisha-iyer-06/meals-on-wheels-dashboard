@@ -10,14 +10,12 @@ library(readxl)
 library(scales)
 library(DT)
 library(sf)
-library(leaflet) #for if we want to make maps interactive later
+#library(leaflet) #for if we want to make maps interactive later
 
 # Data import -----
 # Load in data that is already cleaned/wrangled with EDA code in other files 
 # save these from the EDA scripts with saveRDS(), then read them in here, e.g.
 # ex. numbers_df <- readRDS("data/numbers_by_month.rds")
-#source("Margaret_Dashboard_Plots/margaret_setup.R")
-
 # Define any functions you'll need to use upfront
 # ex. hide any group smaller than 10 people
 suppress_small <- function(n, k = 10) {
@@ -30,86 +28,177 @@ placeholder_plot <- function(msg) {
     layout(title = msg)
 }
 
-# Read in data frames here
+# Read in main data frames ------
 
 clients <- read_csv("Clean-Data/clients.csv")
 waitlist_all <- read_csv("Clean-Data/waitlist_all_clean.csv")
 
+## geography data only [Trisha]--------
+
+nc_zctas <- read_rds("Geo-Data/nc_zctas.RDS")
+nc_counties <- read_rds("Geo-Data/nc_counties.RDS")
+nc_demo_by_county <- read_rds("Geo-Data/nc_demo_by_county.RDS")
+
+nc_pop_by_zcta <- read_csv("Geo-Data/2020_NC_population_by_ZCTA.csv") |>
+  clean_names() |>
+  pivot_longer(cols = -label_grouping,
+               names_to = "zcta",
+               values_to = "pop_2020_census") |>
+  mutate(zcta = str_remove(zcta, "zcta5_")) |>
+  select(-label_grouping)
+
+nc_zctas <- nc_zctas |>
+  select(-any_of("pop_2020_census")) |>
+  left_join(nc_pop_by_zcta, by = c("geoid20" = "zcta"))
+
+clients_geo <- read_rds("Geo-Data/clients_geo.RDS")
+waitlist_geo <- read_rds("Geo-Data/waitlist_geo.RDS")
+
+map_people <- bind_rows(
+  clients_geo |>
+    transmute(group = "Clients",
+              id = as.character(client_id),
+              zip = str_extract(zip, "^\\d{5}"),
+              race_simple,
+              meal = simple_meal_type,
+              start = as.Date(service_start_date),
+              end = as.Date(service_end_date)),
+  waitlist_geo |>
+    transmute(group = "Waitlist",
+              id = as.character(waitlist_id),
+              zip = str_pad(as.character(zipcode), 5, pad = "0"),
+              race_simple,
+              meal = NA_character_,
+              start = as.Date(paste0(fy - 1, "-07-01")),
+              end = as.Date(paste0(fy, "-06-30")))
+)
+
+# race dropdown covers both datasets
+race_options <- c("All", sort(unique(na.omit(c(clients_geo$race_simple,
+                                               waitlist_geo$race_simple)))))
+
+# race_options <- c("All", clients |> 
+#                     filter(!is.na(race_simple)) |>
+#                     distinct(race_simple) |> 
+#                     pull())
+
 funding_options <- c("All", clients |> 
-  filter(!is.na(funding_category)) |> 
-  distinct(funding_category) |> 
-  pull())
+                       filter(!is.na(funding_category)) |> 
+                       distinct(funding_category) |> 
+                       pull())
 
 meal_options <- c("All", clients |> 
-  filter(!is.na(simple_meal_type)) |>
-  distinct(simple_meal_type) |> 
-  pull())
-
-race_options <- c("All", clients |> 
-  filter(!is.na(race_simple)) |>
-  distinct(race_simple) |> 
-  pull())
+                    filter(!is.na(simple_meal_type)) |>
+                    distinct(simple_meal_type) |> 
+                    pull())
 
 health_options <- c("Total Population" = "total_population",
-                   "Population 65-plus" = "population_65_plus",
-                   "Food Insecure Population" = "food_insecure_population",
-                   "Food Insecure Population Ineligible for SNAP Assistance" =
-                     "food_insecure_population_ineligible_for_snap_assistance",
-                   "Population Receiving SNAP Benefits" =
-                     "population_receiving_snap_benefits",
-                   "Population per Primary Care Clinician (2025)"= 
-                     "ratio_of_population_to_primary_care_clinicians_2025"
-                   )
+                    "Population 65-plus" = "population_65_plus",
+                    "Food Insecure Population" = "food_insecure_population",
+                    "Food Insecure Population Ineligible for SNAP Assistance" =
+                      "food_insecure_population_ineligible_for_snap_assistance",
+                    "Population Receiving SNAP Benefits" =
+                      "population_receiving_snap_benefits",
+                    "Population per Primary Care Clinician (2025)"= 
+                      "ratio_of_population_to_primary_care_clinicians_2025"
+)
 
-# for real maps with sf:
-# zcta_shapes <- tidycensus::get_acs(geography = "zcta", variables = "B01001_001", geometry = TRUE)
-# geo_sf <- zcta_shapes |> left_join(geo_df, by = c("GEOID" = "zip"))
-# save the joined/simplified sf object with saveRDS() so the app loads it instead of downloading each time
+margaret_people <- readRDS("Margaret MOW Dashboard Draft/rds/plot_1_people_by_fy.rds")
+margaret_support <- readRDS("Margaret MOW Dashboard Draft/rds/plot_2_support_types.rds")
+margaret_funding <- readRDS("Margaret MOW Dashboard Draft/rds/plot_3_funding_categories.rds")
+margaret_age <- readRDS("Margaret MOW Dashboard Draft/rds/plot_4_age.rds")
+margaret_race <- readRDS("Margaret MOW Dashboard Draft/rds/plot_5_race_ethnicity.rds")
+margaret_veteran <- readRDS("Margaret MOW Dashboard Draft/rds/plot_6_veteran_status.rds")
 
 # UI -----
 
+mow_theme <- bs_theme(
+  bootswatch = "morph",
+  bg = "#FFFFFF",
+  fg = "#000000",
+  primary = "#52B5C2", # light blue 
+  secondary = "#B2CF53", # green
+  info = "#143850", # dark blue
+  success = "#14374F", # gray
+  warning = "#E7C948", # yellow
+  danger = "#AC3F7A" # magenta
+)
+
+mow_colors <- bs_get_variables(mow_theme, c("primary", 
+                                            "secondary", 
+                                            "info", 
+                                            "warning", 
+                                            "danger"))
+
 ui <- fluidPage(
-  theme = bslib::bs_theme(version = 5, bootswatch = "morph"),
+  theme = mow_theme, #! theme: customize with meals on wheels colors
   navset_tab(
     
     ## Tab 1: GEOGRAPHY ----
+    # ! her comments: can we overlay (in a different color) MOW clients 
+    # overlaid with the public health information on a map
+    # will work on getting the ZIP
     nav_panel(
       "Geography",
-      tags$h2("Where we serve"), # an HTML header, can change to h3 for different size etc.
+      tags$h2("Where we serve"), # HTML header, can put h3 etc. for diff. size
+      
+      #suppression note: not just <10 residents/ZIP, but also consider suppressing
+      #age for >90 as just >90 not specific ages
       
       #top: 2 columns
       #panel for inputs on the left, stack two maps on the right
       sidebarLayout(
         sidebarPanel(
           width = 4,
-          input_switch(
-            "geo_layer",
-            "Show waitlist members (on) / clients (off)"
+          radioButtons(
+            "map_group",
+            label = "Map which group?",
+            choices = c("Clients", "Waitlist"),
+            selected = "Clients",
+            inline = TRUE
           ),
           selectInput(
             "map_color_layer",
             label = "Variable of interest to map",
-            choices = c("Absolute counts served", "% of population served",
-                        "Length of time waiting"),
-            selected = "% of population served"
+            choices = c("Absolute counts", "% of population", "Length of time waiting"),
+            selected = "% of population"
+          ),
+          sliderInput(
+            "map_fy",
+            label = "Fiscal year(s)",
+            min = 2022, max = 2026, value = c(2022, 2026), step = 1, sep = ""
+          ),
+          conditionalPanel(   # program type only applies to clients
+            condition = "input.map_group == 'Clients'",
+            selectInput(
+              "map_program_type",
+              label = "MOW Program Offered",
+              choices = meal_options,
+              selected = "All"
+            )
           ),
           selectInput(
-            "map_program_type",
-            label = "MOW Program Offered",
-            choices = meal_options,
-            selected = "Hot Lunch"
+            "map_race",
+            label = "Filter by race",
+            choices = race_options,
+            selected = "All"
           ),
           selectInput(
-            "health_stat_type",
-            label = "Health statistic of interest to map",
+            "pop_stat",
+            label = "Population statistic of interest to map (county level)",
             choices = health_options,
-            selected = "Population Age 65+"
+            selected = "population_65_plus"
           )
         ),
         mainPanel(
           width = 8,
-          plotlyOutput("map_mow_clients", height = "400px"), #MOW data
-          plotlyOutput("map_durham_health", height = "400px") #public data
+          #plotlyOutput("map_mow_clients", height = "400px"), #MOW ZCTA-level data
+          div(style = "position: relative;",
+              plotlyOutput("map_mow_clients", height = "400px"),
+              div(style = "position: absolute; bottom: 10px; left: 10px; z-index: 10; pointer-events: none;",
+                  plotOutput("map_mow_inset", width = "150px", height = "60px"))
+          ), #MOW data
+          plotlyOutput("map_pop_stat", height = "400px") #public county-level data
         )
       ),
       
@@ -148,21 +237,28 @@ ui <- fluidPage(
       )
     ),
     
-    ## Tab 2: MOBILITY ----
+    ## Tab 2: MOBILITY----
     nav_panel(
       "Mobility",
       tags$h2("Mobility On and Off the Waitlist"),
       fluidRow(
         column(
-          4,
-          selectInput(
-            "mob_group",
-            label = "Compare by",
-            choices = c("Age group", "Race", "Veteran Status", "Zipcode"),
-            selected = "Age group"
-          )
+          6,
+          radioButtons( 
+            inputId = "radio", 
+            label = "Sort by", 
+            choices = list(
+              "Overall" = "Overall",
+              "Race" = "Race", 
+              "Age" = "Age", 
+              "Veteran" = "Veteran Status", 
+              "Zipcode" = "Zipcode"
+            ),
+            inline = TRUE
+          ), 
+          textOutput("choice")
         ),
-        column(8, tags$p("An Analysis of Experience on the Waitlist"))
+        column(6, tags$p("An Analysis of Experience on the Waitlist"))
       ),
       fluidRow(
         column(6, plotlyOutput("mob_time_plot", height = "300px")),
@@ -194,326 +290,61 @@ ui <- fluidPage(
         )
       )
     ),
-    ## Tab 3: NUMBERS OF CLIENTS & DEMOGRAPHICS SERVED - MARGARET ----
+    ## Tab 3: NUMBERS OF CLIENTS & DEMOGRAPHICS SERVED - MARGARET----
     
     nav_panel(
       "Clients & Demographics",
+      tags$h2("Who We Serve"),
       
-      tags$div(
-        id = "margaret-page",
-        
-        tags$style(HTML("
-          #margaret-page {
-            max-width:1400px;
-            margin:0 auto;
-            padding:12px 0 30px;
-          }
-
-          #margaret-page h2,
-          #margaret-page h3 {
-            color:#012169;
-          }
-
-          #margaret-page h3 {
-            font-size:21px;
-            margin-top:0;
-            line-height:1.3;
-          }
-
-          #margaret-page .margaret-card {
-            background:white;
-            border:1px solid #dce3eb;
-            border-radius:10px;
-            padding:22px;
-            margin:0 0 22px;
-            min-width:0;
-          }
-
-          #margaret-page .margaret-grid {
-            display:grid;
-            grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-            gap:22px;
-          }
-
-          #margaret-page .margaret-controls {
-            display:flex;
-            flex-wrap:wrap;
-            gap:15px 35px;
-            align-items:flex-start;
-          }
-
-          #margaret-page .margaret-note {
-            color:#526174;
-            font-size:13px;
-          }
-
-          #margaret-page .margaret-alert {
-            border-left:4px solid #C38218;
-            background:#fff8eb;
-            padding:10px 14px;
-            margin:12px 0;
-          }
-
-          #margaret-page summary {
-            cursor:pointer;
-            color:#012169;
-            font-weight:bold;
-          }
-
-          #margaret-page details li {
-            margin:8px 0;
-          }
-
-          @media(max-width:1050px) {
-            #margaret-page .margaret-grid {
-              grid-template-columns:minmax(0,1fr);
-            }
-          }
-        ")),
-        
-        tags$h2("Who we serve"),
-        
-        tags$p(
-          "Explore service reach and compare recorded client and applicant characteristics."
-        ),
-        
-        
-        # Plot 1: Full-width annual reach
-        
-        tags$div(
-          class = "margaret-card",
+      tabsetPanel(
+        tabPanel(
+          "Numbers of Clients",
           
-          tags$h3(
-            "Recorded MOW service reach by fiscal year"
-          ),
-          
-          tags$p(
-            "Each person counts once within each fiscal year. Hover over a bar for details.",
-            class = "margaret-note"
-          ),
-          
-          plotlyOutput(
-            "margaret_plot_1",
-            height = "380px"
-          )
-        ),
-        
-        
-        # Fiscal-year selection for detailed charts
-        
-        tags$div(
-          class = "margaret-card",
-          
-          selectInput(
-            "margaret_fy",
-            "Fiscal year for the charts below",
-            
-            choices = margaret_year_choices,
-            selected = margaret_default_fy
-          ),
-          
-          uiOutput("margaret_period_summary"),
-          
-          tags$p(
-            "The selected fiscal year applies to all detailed charts below. Annual reach above always shows all available years.",
-            class = "margaret-note"
-          )
-        ),
-        
-        
-        # Plots 2 and 3: Side by side on wider screens
-        
-        tags$div(
-          class = "margaret-grid",
-          
-          tags$div(
-            class = "margaret-card",
-            
-            tags$h3(
-              "Types of MOW support received"
+          tabsetPanel(
+            tabPanel(
+              "People Served",
+              plotlyOutput("margaret_people", height = "520px")
             ),
             
-            radioButtons(
-              "margaret_support_display",
-              "Display",
-              
-              choices = c(
-                "Number" = "count",
-                "Percentage" = "share"
-              ),
-              
-              selected = "count",
-              inline = TRUE
+            tabPanel(
+              "Support Types",
+              plotlyOutput("margaret_support", height = "520px")
             ),
             
-            plotlyOutput(
-              "margaret_plot_2",
-              height = "560px"
-            ),
-            
-            tags$p(
-              "People can receive multiple types of support. Percentages use all people served and can total more than 100%.",
-              class = "margaret-note"
-            )
-          ),
-          
-          tags$div(
-            class = "margaret-card",
-            
-            tags$h3(
-              "People reached by funding category"
-            ),
-            
-            radioButtons(
-              "margaret_funding_display",
-              "Display",
-              
-              choices = c(
-                "Number" = "count",
-                "Percentage" = "share"
-              ),
-              
-              selected = "count",
-              inline = TRUE
-            ),
-            
-            plotlyOutput(
-              "margaret_plot_3",
-              height = "560px"
-            ),
-            
-            tags$p(
-              "People can appear in multiple funding categories. Percentages use all people served and can total more than 100%.",
-              class = "margaret-note"
+            tabPanel(
+              "Funding Categories",
+              plotlyOutput("margaret_funding", height = "520px")
             )
           )
         ),
         
-        
-        # Plots 4 and 5: Combined demographics chart
-        
-        tags$div(
-          class = "margaret-card",
+        tabPanel(
+          "Demographics Served",
           
-          tags$h3("Population demographics"),
-          
-          tags$div(
-            class = "margaret-controls",
-            
-            radioButtons(
-              "margaret_demo_measure",
-              "Compare by",
-              
-              choices = c(
-                "Age" = "age",
-                "Race / ethnicity" = "race"
-              ),
-              
-              selected = "age",
-              inline = TRUE
+          tabsetPanel(
+            tabPanel(
+              "Age",
+              plotlyOutput("margaret_age", height = "520px")
             ),
             
-            radioButtons(
-              "margaret_demo_display",
-              "Display",
-              
-              choices = c(
-                "Percentage" = "share",
-                "Number" = "count"
-              ),
-              
-              selected = "share",
-              inline = TRUE
+            tabPanel(
+              "Race/Ethnicity",
+              plotlyOutput("margaret_race", height = "520px")
             ),
             
-            checkboxGroupInput(
-              "margaret_demo_populations",
-              "Populations",
-              
-              choices = c(
-                "Served",
-                "Waitlisted"
-              ),
-              
-              selected = c(
-                "Served",
-                "Waitlisted"
-              ),
-              
-              inline = TRUE
+            tabPanel(
+              "Veteran Status",
+              plotlyOutput("margaret_veteran", height = "520px")
             )
-          ),
-          
-          uiOutput("margaret_demo_note"),
-          
-          uiOutput("margaret_demo_chart")
-        ),
-        
-        
-        # Plot 6: Veteran/spouse status
-        
-        tags$div(
-          class = "margaret-card",
-          
-          tags$h3(
-            "Veteran and spouse status in client records"
-          ),
-          
-          tags$div(
-            class = "margaret-controls",
-            
-            radioButtons(
-              "margaret_veteran_measure",
-              "Show",
-              
-              choices = c(
-                "Veteran status" =
-                  "Recorded veteran status",
-                
-                "Spouse of veteran" =
-                  "Recorded spouse-of-veteran status"
-              ),
-              
-              selected = "Recorded veteran status",
-              inline = TRUE
-            ),
-            
-            radioButtons(
-              "margaret_veteran_display",
-              "Display",
-              
-              choices = c(
-                "Number" = "count",
-                "Percentage" = "share"
-              ),
-              
-              selected = "count",
-              inline = TRUE
-            )
-          ),
-          
-          plotlyOutput(
-            "margaret_plot_6",
-            height = "310px"
-          ),
-          
-          tags$p(
-            "Both measures use all people served in the selected fiscal year. Veteran and spouse status can overlap. These are recorded profile fields, not dated assessments. Veteran status is unavailable for the complete waitlist.",
-            class = "margaret-note"
           )
-        ),
-        
-        
-        # Expandable explanatory notes
-        
-        uiOutput("margaret_data_notes")
+        )
       )
     ),
     
-    ## Tab 4: FUNDING SOURCES ----
+    ## Tab 4: FUNDING SOURCES----
     nav_panel(
       "Funding Sources",
-      tags$h2("How services are funded"),
+      tags$h2("Funding Splits by Year"),
       fluidRow(
         column(
           4,
@@ -524,14 +355,15 @@ ui <- fluidPage(
             selected = "FY26"
           )
         ),
-        column(8, tags$p("PLACEHOLDER: one sentence on the funding mix."))
+        column(8, tags$p("Click on a Funding Type to see the distribution below"))
       ),
       fluidRow(
-        column(6, DT::dataTableOutput("funding_table")),
-        column(6, plotlyOutput("funding_plot", height = "300px"))
-      )
+        # column(6, DT::dataTableOutput("funding_table")),
+        column(6, plotly::plotlyOutput("funding_plot", height = "300px", width = "800px"))
+      ),
+      tags$h3("Selected Funding Type"),
+      plotly::plotlyOutput("funding_detail_plot", height = "300px"),
     ),
-    
     ##Tab 5: FINAL RECOMMENDATIONS ----
     nav_panel(
       "Recommendations",
@@ -559,7 +391,7 @@ ui <- fluidPage(
       )
     ),
     
-    #Tab 6: ABOUT
+    ##Tab 6: ABOUT----
     nav_panel(
       "About/References",
       tags$h2("About the Creators and References"),
@@ -576,110 +408,124 @@ ui <- fluidPage(
     )
   )
 )
+
 # Server------
 
 server <- function(input, output, session) {
   
-  # Access a data frame interactively
-  # helpful for filtering/sorting by a user selection e.g. waitlist/client radio buttons
-  # call it like a function, like demo_filtered(), everywhere you use it
-  
-  funding_filtered <- reactive({
-    funding_df |>
-      filter(fy == input$funding_fy) |>
-      select(`Funding Group` = funding_group, `People` = n)
-  })
-  
   ## Geography----------------
   
-  geo_people <- reactive({
-    if (isTRUE(input$geo_layer)) {
-      # switch ON = waitlist
-      waitlist_all |>
-        transmute(person_id = waitlist_id,                          # PLACEHOLDER
-                  zip = str_remove(as.character(zip), "-.*"),       # PLACEHOLDER
-                  months_on_waitlist = months_on_waitlist)          # PLACEHOLDER
-    } else {
-      # switch OFF = clients, filtered to the chosen program.
-      # NOTE: this assumes the program filter should apply to clients only,
-      # since I don't know if waitlist_all has a meal type column.
-      clients |>
-        filter(simple_meal_type == input$map_program_type) |>
-        transmute(person_id = client_id,                            # PLACEHOLDER
-                  zip = str_remove(as.character(residential_zipcode), "-.*"),
-                  months_on_waitlist = NA_real_)
-    }
-  })
+  nc_outline <- st_union(nc_counties) #for the inset plot
   
-  geo_zip_data <- reactive({
-    validate(need(
-      !(input$map_color_layer == "Length of time waiting" && !isTRUE(input$geo_layer)),
-      "Length of time waiting only applies to the waitlist. Turn the switch on."
-    ))
+  zip_map_data <- reactive({
+    validate(need(input$map_color_layer != "Length of time waiting",
+                  "Average time on the waitlist is not built yet."))
     
-    agg <- geo_people() |>
-      group_by(zip) |>
-      summarize(n = n_distinct(person_id),
-                median_wait = median(months_on_waitlist, na.rm = TRUE),
-                .groups = "drop") |>
-      left_join(nc_pop_by_zcta, by = c("zip" = "zcta")) |>
-      mutate(
-        value = case_when(
-          input$map_color_layer == "Absolute counts served"   ~ suppress_small(n),
-          input$map_color_layer == "% of population served"   ~ ifelse(n < 10, NA, n / pop_2020_census * 100),
-          input$map_color_layer == "Length of time waiting"   ~ ifelse(n < 10, NA, median_wait)
-        ),
-        tip = paste0("ZIP ", zip,
-                     "<br>People: ", ifelse(n < 10, "<10 (hidden)", n),
-                     "<br>Value: ", ifelse(is.na(value), "hidden", round(value, 2)))
-      )
+    fy_start <- as.Date(paste0(input$map_fy[1] - 1, "-07-01"))
+    fy_end   <- as.Date(paste0(input$map_fy[2], "-06-30"))
     
-    nc_zctas |> inner_join(agg, by = c("geoid20" = "zip"))
+    people <- map_people |>
+      filter(group == input$map_group,
+             !is.na(start), start <= fy_end, is.na(end) | end >= fy_start)
+    if (input$map_race != "All") {
+      people <- filter(people, race_simple == input$map_race)
+    }
+    if (input$map_group == "Clients" && input$map_program_type != "All") {
+      people <- filter(people, meal == input$map_program_type)
+    }
+    
+    zcta_counts <- people |> summarise(n = n_distinct(id), .by = zip)
+    
+    d <- nc_zctas |>
+      left_join(zcta_counts, by = c("geoid20" = "zip")) |>
+      mutate(n = replace_na(n, 0))
+    
+    validate(need(any(d$n > 0), "No one matches these filters."))
+    
+    d |>
+      st_filter(st_as_sfc(st_bbox(filter(d, n > 0)))) |>
+      mutate(#n_shown = n, 
+        n_shown = if_else(n == 0, NA_real_, as.numeric(n)),
+        #n_shown = suppress_small(n), ! to avoid re-identification could drop ZCTAs with <10
+        value = if (input$map_color_layer == "Absolute counts") {
+          n_shown
+        } else {
+          if_else(pop_2020_census > 0, n_shown / pop_2020_census * 100, NA_real_)
+        })
   })
   
   output$map_mow_clients <- renderPlotly({
-    d <- geo_zip_data()
-    req(nrow(d) > 0)
+    d <- zip_map_data()
+    is_pct <- input$map_color_layer == "% of population"
+    legend <- paste0(
+      if (input$map_group == "Clients") "Clients served" else "People on waitlist",
+      if (is_pct) " (% of ZCTA population)" else ""
+    )
+    fy_label <- if (input$map_fy[1] == input$map_fy[2]) {
+      paste0("FY", input$map_fy[1])
+    } else {
+      paste0("FY", input$map_fy[1], "-", input$map_fy[2])
+    }
+    fmt <- if (is_pct) label_number(accuracy = 0.01, suffix = "%") else label_comma()
     
-    legend_lab <- switch(input$map_color_layer,
-                         "Absolute counts served" = "People",
-                         "% of population served" = "% of ZIP pop.",
-                         "Length of time waiting" = "Median months")
-    
-    bb <- st_bbox(d)
-    
-    p <- ggplot() +
-      geom_sf(data = nc_zctas, fill = "grey95", color = "white", linewidth = 0.1) +
-      geom_sf(data = d, aes(fill = value, text = tip), color = "white", linewidth = 0.2) +
-      scale_fill_viridis_c(na.value = "grey70", name = legend_lab) +
-      coord_sf(xlim = bb[c("xmin", "xmax")], ylim = bb[c("ymin", "ymax")]) +
-      theme_void()
-    
-    ggplotly(p, tooltip = "text")
-  })
-  
-  output$map_durham_health <- renderPlotly({
-    col <- input$health_stat_type                    # a column name (see health_options)
-    lab <- names(health_options)[health_options == col]
-    
-    # your columns were <chr>; convert here so the fill is numeric
-    d <- demo_by_county |>
-      mutate(value = parse_number(as.character(.data[[col]])),
-             tip = paste0(county, " County<br>", lab, ": ", comma(value)))
+    d <- d |>
+      mutate(tip = paste0("ZCTA: ", geoid20, "<br>", legend, ": ",
+                          ifelse(is.na(value), "fewer than 10 (suppressed)", fmt(value))))
     
     p <- ggplot(d) +
-      geom_sf(aes(fill = value, text = tip), color = "white", linewidth = 0.2) +
-      geom_sf(data = filter(d, county == "Durham"),
-              fill = NA, color = "black", linewidth = 0.6) +
-      scale_fill_viridis_c(option = "magma", direction = -1,
-                           na.value = "grey80", name = lab) +
-      theme_void()
+      geom_sf(aes(fill = value, text = tip), color = "white", linewidth = 0.1) +
+      scale_fill_gradient(low = mow_colors[["primary"]],
+                          high = mow_colors[["info"]],
+                          na.value = "grey88",
+                          name = str_wrap(legend, 18),
+                          labels = fmt) +
+      labs(title = paste0(legend, ", ", fy_label)) +
+      theme_void() +
+      theme(plot.title = element_text(color = mow_colors[["info"]], face = "bold"),
+            legend.title = element_text(color = mow_colors[["info"]]),
+            legend.text = element_text(color = mow_colors[["info"]]))
     
     ggplotly(p, tooltip = "text")
   })
   
+  #inset to show comparison
   
-  output$geography_plot_1 <- renderPlot({
+  output$map_mow_inset <- renderPlot({
+    d <- zip_map_data()
+    ggplot() +
+      geom_sf(data = nc_outline, fill = "white",
+              color = mow_colors[["info"]], linewidth = 0.3) +
+      geom_sf(data = st_as_sfc(st_bbox(d)), fill = NA,
+              color = mow_colors[["danger"]], linewidth = 0.8) +
+      theme_void()
+  }, bg = "transparent")
+  
+  output$map_pop_stat <- renderPlotly({
+    stat <- input$pop_stat
+    legend <- names(health_options)[health_options == stat]
+    
+    d <- nc_demo_by_county |>
+      mutate(value = .data[[stat]],
+             tip = paste0(name, " County<br>", legend, ": ", comma(value)))
+    
+    p <- ggplot(d) +
+      geom_sf(aes(fill = value, text = tip), color = "white", linewidth = 0.15) +
+      scale_fill_gradient(low = mow_colors[["warning"]],
+                          high = mow_colors[["danger"]],
+                          na.value = "grey88",
+                          name = str_wrap(legend, 18),
+                          labels = label_comma()) +
+      labs(title = legend) +
+      theme_void() +
+      theme(plot.title = element_text(color = mow_colors[["info"]], face = "bold"),
+            legend.title = element_text(color = mow_colors[["info"]]),
+            legend.text = element_text(color = mow_colors[["info"]]))
+    
+    ggplotly(p, tooltip = "text")
+  })
+  
+  #extra/if time: summary stats and plots for funsies
+  output$geography_plot_1 <- renderPlotly({
     placeholder_plot("PLACEHOLDER: descriptive summary stat 1 goes here")
   })
   
@@ -694,6 +540,10 @@ server <- function(input, output, session) {
   )
   
   ##Mobility----------------
+  
+  output$choice <- renderText({
+    input$radio
+  })
   
   output$mob_time_plot <- renderPlotly({
     placeholder_plot("Average Time Spent on Waitlist")
@@ -721,214 +571,279 @@ server <- function(input, output, session) {
   
   ## Clients and Demographics ----
   
-  margaret_selected <- reactive({
-    req(input$margaret_fy)
-    
-    selected <- margaret_bundle$by_fy[[input$margaret_fy]]
-    
-    validate(
-      need(
-        !is.null(selected),
-        "No prepared summary for this fiscal year."
-      )
-    )
-    
-    selected
-  })
-  
-  
-  output$margaret_period_summary <- renderUI({
-    tags$p(
-      margaret_selected()$context$population_subtitle
+  ### Plot 1: People served ----
+  output$margaret_people <- renderPlotly({
+    ggplotly(
+      margaret_people +
+        aes(text = paste0(
+          "Fiscal Year: ", fy,
+          "<br>People Served: ", people
+        )),
+      tooltip = "text"
     )
   })
   
-  
-  output$margaret_data_notes <- renderUI({
-    context <- margaret_selected()$context
-    
-    tags$details(
-      class = "margaret-card",
-      
-      tags$summary(
-        "Definitions and data notes"
-      ),
-      
-      tags$ul(
-        tags$li(context$service_note),
-        
-        tags$li(context$overlap_note),
-        
-        tags$li(context$comparison_note),
-        
-        tags$li(
-          "Client-funded includes Private Pay, Private Pay SNAP, and Private Pay PACE."
-        ),
-        
-        tags$li(
-          "Unusable or conflicting dates of birth remain unknown."
-        ),
-        
-        tags$li(
-          "Multiple recorded race/ethnicity identities are grouped together. Ambiguous Native A/A entries are treated as unknown."
-        ),
-        
-        tags$li(
-          "Unknown categories remain in the percentage denominators. Hiding a population does not change the other population's percentages."
-        ),
-        
-        tags$li(
-          "Any values flagged as hidden in the saved summaries remain suppressed in both labels and hover text."
-        )
-      )
-    )
-  })
-  ### Plot 1: Annual Service Reach ----
-  
-  output$margaret_plot_1 <- renderPlotly({
-    margaret_annual_plot()
-  })
-  ### Plot 2: Types of Support ----
-  
-  output$margaret_plot_2 <- renderPlotly({
-    req(input$margaret_support_display)
-    
-    margaret_bar_plot(
-      margaret_selected()$data$plot_2,
-      
-      display = input$margaret_support_display
-    )
-  })
-  ### Plot 3: Funding Categories ----
-  
-  output$margaret_plot_3 <- renderPlotly({
-    req(input$margaret_funding_display)
-    
-    margaret_bar_plot(
-      margaret_selected()$data$plot_3,
-      
-      display = input$margaret_funding_display
-    )
-  })
-  ### Plots 4 and 5: Combined Demographic Comparison ----
-  
-  output$margaret_demo_chart <- renderUI({
-    req(input$margaret_demo_measure)
-    
-    plotlyOutput(
-      "margaret_plot_4",
-      
-      height = if (input$margaret_demo_measure == "age") {
-        "480px"
-      } else {
-        "800px"
-      }
+  ### Plot 2: Support types ----
+  output$margaret_support <- renderPlotly({
+    ggplotly(
+      margaret_support +
+        aes(text = paste0(
+          "Support Type: ", support_type,
+          "<br>Clients: ", people
+        )),
+      tooltip = "text"
     )
   })
   
-  
-  output$margaret_demo_note <- renderUI({
-    req(input$margaret_demo_measure)
-    
-    context <- margaret_selected()$context
-    
-    tags$div(
-      class = "margaret-note",
-      
-      tags$p(
-        context$comparison_note
-      ),
-      
-      tags$p(
-        "Percentages use each population's full total, including unknown categories. Waitlisted counts represent distinct applicant IDs."
-      ),
-      
-      if (input$margaret_demo_measure == "age") {
-        tags$p(
-          paste(
-            "Age calculated as of",
-            context$age_reference
-          )
-        )
-      }
+  ### Plot 3: Funding categories ----
+  output$margaret_funding <- renderPlotly({
+    ggplotly(
+      margaret_funding +
+        aes(text = paste0(
+          "Funding Category: ", funding_label,
+          "<br>Clients: ", people
+        )),
+      tooltip = "text"
     )
   })
   
-  
-  output$margaret_plot_4 <- renderPlotly({
-    req(
-      input$margaret_demo_measure,
-      input$margaret_demo_display
-    )
-    
-    validate(
-      need(
-        length(input$margaret_demo_populations) > 0,
-        "Select at least one population above."
-      )
-    )
-    
-    plot_name <- if (input$margaret_demo_measure == "age") {
-      "plot_4"
-    } else {
-      "plot_5"
-    }
-    
-    d <- margaret_selected()$data[[plot_name]]
-    
-    d <- d[
-      as.character(d$population) %in%
-        input$margaret_demo_populations,
-      ,
-      drop = FALSE
-    ]
-    
-    margaret_bar_plot(
-      d,
-      
-      display = input$margaret_demo_display,
-      
-      grouped = TRUE
+  ### Plot 4: Age ----
+  output$margaret_age <- renderPlotly({
+    ggplotly(
+      margaret_age +
+        aes(text = paste0(
+          "Population: ", population,
+          "<br>Age Group: ", age_group,
+          "<br>People: ", people,
+          "<br>Percentage: ", scales::percent(share, accuracy = 0.1)
+        )),
+      tooltip = "text"
     )
   })
-  ### Plot 6: Veteran and Spouse Status ----
   
-  output$margaret_plot_6 <- renderPlotly({
-    req(
-      input$margaret_veteran_measure,
-      input$margaret_veteran_display
+  ### Plot 5: Race/Ethnicity ---
+  output$margaret_race <- renderPlotly({
+    ggplotly(
+      margaret_race +
+        aes(text = paste0(
+          "Population: ", population,
+          "<br>Recorded Race/Ethnicity: ", race_label,
+          "<br>People: ", people,
+          "<br>Percentage: ", scales::percent(share, accuracy = 0.1)
+        )),
+      tooltip = "text"
     )
-    
-    d <- margaret_selected()$data$plot_6
-    
-    d <- d[
-      as.character(d$measure) ==
-        input$margaret_veteran_measure,
-      ,
-      drop = FALSE
-    ]
-    
-    d$category <- d$status
-    
-    margaret_bar_plot(
-      d,
-      
-      display = input$margaret_veteran_display
+  })
+  
+  ### Plot 6: Veteran Status ----
+  output$margaret_veteran <- renderPlotly({
+    ggplotly(
+      margaret_veteran +
+        aes(text = paste0(
+          ifelse(
+            measure == "is_veteran",
+            "Veteran Status",
+            "Spouse-of-Veteran Status"
+          ),
+          ": ", status,
+          "<br>Clients: ", people
+        )),
+      tooltip = "text"
     )
   })
   
   #Funding Sources----------------
   
-  #Make an interactive table
-  output$funding_table <- DT::renderDT(
-    funding_filtered(),
-    server = TRUE,
-    selection = "single"
-  )
-  
-  output$funding_plot <- renderPlotly({
-    placeholder_plot("PLACEHOLDER: funding mix over time / end reasons by funding")
+  demo_filtered <- reactive({
+    demo_df |> filter(group_type == input$demo_pop) #why we need the reactive element
   })
+  
+  
+  served_in_year <- function(start, end, year) {
+    fy_start <- as.Date(paste0(year - 1, "-07-01"))
+    fy_end   <- as.Date(paste0(year, "-06-30"))
+    
+    !is.na(start) &
+      start <= fy_end &
+      (is.na(end) | end >= fy_start)
+  }
+  
+  funding_df <- clients |>
+    dplyr::select(
+      funding, funding_category, service_end_reason,
+      service_start_date, service_end_date
+    ) |>
+    dplyr::mutate(
+      service_start_date = as.Date(service_start_date),
+      service_end_date   = as.Date(service_end_date),
+      service_end_year   = lubridate::year(service_end_date),
+      
+      service_end_date_display = dplyr::if_else(
+        is.na(service_end_date),
+        "Ongoing",
+        as.character(service_end_date)
+      ),
+      service_end_year_display = dplyr::if_else(
+        is.na(service_end_year),
+        "Ongoing",
+        as.character(service_end_year)
+      ),
+      
+      served_22 = served_in_year(service_start_date, service_end_date, 2022),
+      served_23 = served_in_year(service_start_date, service_end_date, 2023),
+      served_24 = served_in_year(service_start_date, service_end_date, 2024),
+      served_25 = served_in_year(service_start_date, service_end_date, 2025),
+      served_26 = served_in_year(service_start_date, service_end_date, 2026)
+    )
+  
+  funding_filtered_by_year <- reactive({
+    year <- sub("^FY", "", as.character(input$funding_fy))
+    served_col <- paste0("served_", year)
+    
+    req(served_col %in% names(funding_df))
+    
+    funding_df |>
+      dplyr::filter(.data[[served_col]]) |>
+      dplyr::count(funding_category, name = "People") |>
+      dplyr::rename('Funding Group' = funding_category)
+  })
+  
+  output$funding_chart <- plotly::renderPlotly({
+    year <- sub("^FY", "", as.character(input$funding_fy))
+    served_col <- paste0("served_", year)
+    
+    shiny::req(served_col %in% names(funding_df))
+    
+    chart_data <- funding_df |>
+      dplyr::filter(.data[[served_col]]) |>
+      dplyr::count(funding_category, funding, name = "records")
+    
+    plotly::plot_ly(
+      chart_data,
+      x = ~funding_category,
+      y = ~records,
+      color = ~funding,
+      type = "bar"
+    ) |>
+      plotly::layout(
+        barmode = "stack",
+        xaxis = list(title = "Funding Type"),
+        yaxis = list(title = "Number of Records")
+      )
+  })
+  
+  
+  output$funding_plot <- plotly::renderPlotly({
+    year <- sub("^FY", "", input$funding_fy)
+    served_col <- paste0("served_", year)  # FY26 -> served_26
+    
+    shiny::req(served_col %in% names(funding_df))
+    
+    chart_data <- funding_df |>
+      dplyr::filter(.data[[served_col]]) |>
+      dplyr::count(funding_category, funding, name = "records")
+    
+    group_order <- chart_data |>
+      dplyr::summarise(total = sum(records), .by = funding_category) |>
+      dplyr::arrange(dplyr::desc(total)) |>
+      dplyr::pull(funding_category)
+    
+    sources <- sort(unique(chart_data$funding))
+    
+    p <- plotly::plot_ly(source = "funding_main")
+    
+    for (group in group_order) {
+      segments <- chart_data |>
+        dplyr::filter(funding_category == group) |>
+        dplyr::arrange(dplyr::desc(records), funding)
+      
+      column_total <- sum(segments$records)
+      
+      for (i in seq_len(nrow(segments))) {
+        p <- plotly::add_trace(
+          p,
+          x = group,
+          y = segments$records[i],
+          type = "bar",
+          name = as.character(segments$funding[i]),
+          marker = list(
+            color = c("#52B5C2", "#B2CF53")[(i - 1) %% 2 + 1]
+          ),
+          hovertext = paste0(
+            "Funding Source: ", segments$funding[i],
+            " (", segments$records[i],
+            ") <br>Funding Type: ", group, 
+            " (", column_total, ")"
+          ),
+          hoverinfo = "text",
+          showlegend = FALSE
+        )
+      }
+    }
+    
+    p |>
+      plotly::layout(
+        barmode = "stack",
+        xaxis = list(
+          title = "Funding Type",
+          categoryorder = "array",
+          categoryarray = group_order
+        ),
+        yaxis = list(title = "Number of Records"),
+        hoverlabel = list(
+          bgcolor = "#143850",
+          font = list(color = "#FFFFFF")
+        )
+      ) |>
+      plotly::event_register("plotly_click")
+  })
+  
+  output$funding_detail_plot <- plotly::renderPlotly({
+    click <- plotly::event_data("plotly_click", source = "funding_main")
+    shiny::req(click)
+    
+    selected_group <- as.character(click$x)
+    year <- sub("^FY", "", input$funding_fy)
+    served_col <- paste0("served_", year)  # FY26 -> served_26
+    
+    shiny::req(served_col %in% names(funding_df))
+    shiny::req(selected_group %in% funding_df$funding_category)
+    
+    detail_data <- funding_df |>
+      dplyr::filter(.data[[served_col]], funding_category == selected_group) |>
+      dplyr::count(funding, name = "records") |>
+      dplyr::arrange(dplyr::desc(records))
+    
+    plotly::plot_ly(
+      detail_data,
+      x = ~records,
+      y = ~funding,
+      type = "bar",
+      orientation = "h"
+    ) |>
+      plotly::layout(
+        title = paste(selected_group, input$funding_fy),
+        xaxis = list(title = "Number of Records"),
+        yaxis = list(
+          title = "Funding",
+          categoryorder = "array",
+          categoryarray = rev(detail_data$funding)
+        )
+      )
+  })
+  
+  #Make an interactive table
+  # output$funding_table <- DT::renderDT(
+  #   funding_df |>
+  #     dplyr::select(-service_end_date, -service_end_year) |>
+  #     DT::datatable(),
+  #   server = TRUE,
+  #   selection = "single"
+  # )
+  # 
+  # output$funding_plot <- renderPlotly({
+  #   placeholder_plot("PLACEHOLDER: funding mix over time / end reasons by funding")
+  # })
 }
 
 shinyApp(ui = ui, server = server)

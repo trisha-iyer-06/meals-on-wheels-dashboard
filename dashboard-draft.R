@@ -135,10 +135,12 @@ ui <- fluidPage(
   navset_tab(
     
     ## Tab 1: GEOGRAPHY ----
-    # ! her comments: can we overlay (in a different color) MOW clients overlaid with the public health information on a map
+    # ! her comments: can we overlay (in a different color) MOW clients 
+    # overlaid with the public health information on a map
+    # will work on getting the ZIP
     nav_panel(
       "Geography",
-      tags$h2("Where we serve"), # an HTML header, can change to h3 for different size etc.
+      tags$h2("Where we serve"), # HTML header, can put h3 etc. for diff. size
       
       #top: 2 columns
       #panel for inputs on the left, stack two maps on the right
