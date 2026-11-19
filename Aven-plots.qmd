@@ -734,6 +734,12 @@ clean_clients_raw |>
   scale_y_date(date_breaks = "1 year", date_labels = "%b %Y") +
   labs(x = "Funding type", y = "Date")
 
+# Trisha; I really like this one! I think it's interesting because it shows
+# multiple transitions from pilot program -> pantry service -> finally private 
+# pay with some DSS assistance. Really underscores that it takes a lot of client
+# patience and flexibility to keep finding new funding sources and keep their
+# supply of food steady.
+
 clean_clients_raw |>
   filter(client_id == 3378) |>
   ggplot(aes(x = funding, ymin = service_start_date, ymax = service_end_date)) +
@@ -758,6 +764,7 @@ clean_clients_raw |>
   scale_y_date(date_breaks = "1 year", date_labels = "%b %Y") +
   labs(x = "Funding type", y = "Date")
 
+# Trisha: This one is interesting
 clean_clients_raw |>
   filter(client_id == 3970) |>
   ggplot(aes(x = funding, ymin = service_start_date, ymax = service_end_date)) +
@@ -773,6 +780,9 @@ clean_clients_raw |>
 #| fig-height: 3
 	
 
+# Trisha comment: I like this top journey! Shows that it can take a while to 
+# switch from 1 supplemental food program to another e.g. Commodity Supplemental 
+# Food Program -> DSS ARPA
 clean_clients_raw |>
   filter(client_id == 4226) |>
   ggplot(aes(x = funding, ymin = service_start_date, ymax = service_end_date)) +
@@ -790,6 +800,13 @@ clean_clients_raw |>
   scale_y_date(date_breaks = "1 year", date_labels = "%b %Y") +
   labs(x = "Funding type", y = "Date")
 
+
+# Trisha: I also like this journey, the client's first getting on the donated 
+# goods program while needing the hot meal service and eventually getting it 
+# later that same year, gets some supplemental funding from ARPA too, and finally
+# just getting the hot meal program either because lost funding (a no-no) or 
+# no longer needs the supplemental funding (a success story?) - needs context
+# but very interesting either way
 
 clean_clients_raw |>
   filter(client_id == 4666) |>
