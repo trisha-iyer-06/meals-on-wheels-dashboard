@@ -725,7 +725,7 @@ server <- function(input, output, session) {
       plotly::layout(
         barmode = "stack",
         xaxis = list(title = "Funding Type"),
-        yaxis = list(title = "Number of Records")
+        yaxis = list(title = "Number of Services")
       )
   })
   
@@ -767,10 +767,12 @@ server <- function(input, output, session) {
             color = c("#52B5C2", "#B2CF53")[(i - 1) %% 2 + 1]
           ),
           hovertext = paste0(
-            "Funding Source: ", segments$funding[i],
-            " (", segments$records[i],
-            ") <br>Funding Type: ", group, 
-            " (", column_total, ")"
+            "Funding Source: ", segments$funding[i], " (", segments$records[i],
+            ") <br>Funding Type: ", group, " (", column_total, ")",
+            "<br>Funding Type Proportion: ", column_total, "/", 
+            sum(chart_data$records), " (~", 
+            round(column_total / sum(chart_data$records) * 100, 2), "%) in ", 
+            input$funding_fy
           ),
           hoverinfo = "text",
           showlegend = FALSE
@@ -816,7 +818,14 @@ server <- function(input, output, session) {
       x = ~records,
       y = ~funding,
       type = "bar",
-      orientation = "h"
+      orientation = "h",
+      hovertext = ~paste0(
+        "Funding Source: ", funding, " (", records, ")",
+        "<br>Proportion: ", records, "/", sum(detail_data$records), " (~",
+        round((records / sum(detail_data$records) * 100), 2), "%) of ", 
+        selected_group, " in ", input$funding_fy
+      ),
+      hoverinfo = "text"
     ) |>
       plotly::layout(
         title = paste(selected_group, input$funding_fy),
