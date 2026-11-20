@@ -113,7 +113,7 @@ margaret_veteran <- readRDS("Margaret MOW Dashboard Draft/rds/plot_6_veteran_sta
 # UI -----
 
 mow_theme <- bs_theme(
-  bootswatch = "morph",
+  bootswatch = "minty",
   bg = "#FFFFFF",
   fg = "#000000",
   primary = "#52B5C2", # light blue 
@@ -208,11 +208,11 @@ ui <- fluidPage(
           12,
           tabsetPanel(
             tabPanel(
-              "Summary Statistic graph 1",
+              "Clients by ZIP Code",
               plotlyOutput("geography_plot_1", height = "300px")
             ),
             tabPanel(
-              "Summary Statistic graph 2",
+              "Waitlists by ZIP Code",
               plotlyOutput("geography_plot_2", height = "300px")
             ),
             tabPanel(
@@ -497,6 +497,7 @@ server <- function(input, output, session) {
       theme_void()
   }, bg = "transparent")
   
+  #! note to self: make this plot less zoomed in / fix whitespace
   output$map_pop_stat <- renderPlotly({
     stat <- input$pop_stat
     legend <- names(health_options)[health_options == stat]
@@ -523,17 +524,46 @@ server <- function(input, output, session) {
   
   #extra/if time: summary stats and plots for funsies
   output$geography_plot_1 <- renderPlotly({
-    placeholder_plot("PLACEHOLDER: descriptive summary stat 1 goes here")
+    clients_geo |>
+      filter(year(service_start_date) <= input$map_fy[2] &
+               year(service_start_date) >= input$map_fy[1]) |>
+      summarize(zip = as.character(min(zip)), .by = client_id) |>
+      ggplot(aes(y = fct_rev(fct_infreq(zip)))) +
+      geom_bar(aes(fill = is.na(zip)), show.legend = FALSE) +
+      scale_fill_manual(values = c("TRUE" = mow_colors[["info"]], 
+                                   "FALSE" = mow_colors[["secondary"]])
+      ) +
+      labs(x = "Number of Clients Served",
+           y = "ZIP Code",
+           title = "ZIP codes most frequently served",
+           subtitle = str_glue("{start}-{end}",
+                               start = input$map_fy[1],
+                               end = input$map_fy[2])) +
+      theme_bw()
   })
   
   output$geography_plot_2 <- renderPlotly({
-    placeholder_plot("PLACEHOLDER: descriptive summary stat 2 goes here")
+    waitlist_geo |>
+      filter(year(fy) >= input$map_fy[1] & year(fy) <= input$map_fy[2]) |>
+      summarize(zip = as.character(min(zipcode)), .by = waitlist_id) |>
+      ggplot(aes(y = fct_rev(fct_infreq(zip)))) +
+      geom_bar(aes(fill = is.na(zip)), show.legend = FALSE) +
+      scale_fill_manual(values = c("TRUE" = "gray", 
+                                   "FALSE" = mow_colors[["danger"]])
+      ) +
+      labs(x = "Number of People on the Waitlist",
+           y = "ZIP Code",
+           title = "ZIP codes with most people on the waitlist",
+           subtitle = str_glue("{start}-{end}",
+                               start = input$map_fy[1],
+                               end = input$map_fy[2])) +
+      theme_bw()
   })
   
   output$geography_stat_table <- renderDT(
     data.frame(metric = "PLACEHOLDER", value = NA),
     rownames = FALSE,
-    options = list(dom = "t") #hides the search box/paging for a tiny table
+    options = list(dom = "t") #hides the search box/paging for small tables
   )
   
   ##Mobility----------------
@@ -567,6 +597,8 @@ server <- function(input, output, session) {
   })
   
   ## Clients and Demographics ----
+  #! feedback: fix the gray theme and use theme_bw() instead
+  #make these plots interactive (Trisha will reach out to discuss further)
   
   ### Plot 1: People served ----
   output$margaret_people <- renderPlotly({

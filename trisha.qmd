@@ -362,9 +362,50 @@ write_csv(waitlist_all, "Clean-Data/waitlist_all_clean.csv")
 write_csv(clients, "Clean-Data/clients.csv")
 ```
 
+# Summary statistic graphs -----
+
+```{r}
+#| label: summary-geo-plot-1
+
+input <- list("min" = 2022, "max" = 2026)
+
+clients_geo |>
+  filter(year(service_start_date) <= input$max &
+           year(service_start_date) >= input$min) |>
+  summarize(zip = as.character(min(zip)), .by = client_id) |>
+  ggplot(aes(y = fct_rev(fct_infreq(zip)))) +
+  geom_bar(aes(fill = is.na(zip)), show.legend = FALSE) +
+  scale_fill_manual(values = c("TRUE" = mow_colors[["info"]], 
+                               "FALSE" = mow_colors[["secondary"]])
+                    ) +
+  labs(x = "Number of Clients Served",
+       y = "ZIP Code",
+       title = "ZIP codes most frequently served",
+       subtitle = str_glue("{start}-{end}",
+                           start = input$min,
+                           end = input$max)) +
+  theme_bw()
+  
+waitlist_geo |>
+  filter(year(fy) >= input$min & year(fy) <= input$max) |>
+  summarize(zip = as.character(min(zipcode)), .by = waitlist_id) |>
+  ggplot(aes(y = fct_rev(fct_infreq(zip)))) +
+  geom_bar(aes(fill = is.na(zip)), show.legend = FALSE) +
+  scale_fill_manual(values = c("TRUE" = "gray", 
+                               "FALSE" = mow_colors[["danger"]])
+                    ) +
+  labs(x = "Number of People on the Waitlist",
+       y = "ZIP Code",
+       title = "ZIP codes with most people on the waitlist",
+       subtitle = str_glue("{start}-{end}",
+                           start = input$min,
+                           end = input$max)) +
+  theme_bw()
+```
 
 
-Waitlist 2026 analysis
+
+# EDA: Waitlist 2026 analysis-----
 
 Is each table one row per person or month? (n_distinct vs nrow)
 
