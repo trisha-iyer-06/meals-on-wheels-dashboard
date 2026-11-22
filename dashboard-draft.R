@@ -103,12 +103,18 @@ health_options <- c("Total Population" = "total_population",
                       "ratio_of_population_to_primary_care_clinicians_2025"
 )
 
+## Margaret read in ------
+
 margaret_people <- readRDS("Margaret MOW Dashboard Draft/rds/plot_1_people_by_fy.rds")
 margaret_support <- readRDS("Margaret MOW Dashboard Draft/rds/plot_2_support_types.rds")
 margaret_funding <- readRDS("Margaret MOW Dashboard Draft/rds/plot_3_funding_categories.rds")
 margaret_age <- readRDS("Margaret MOW Dashboard Draft/rds/plot_4_age.rds")
 margaret_race <- readRDS("Margaret MOW Dashboard Draft/rds/plot_5_race_ethnicity.rds")
 margaret_veteran <- readRDS("Margaret MOW Dashboard Draft/rds/plot_6_veteran_status.rds")
+
+## Aven data -----
+
+#read_rds()
 
 # UI -----
 
@@ -540,6 +546,7 @@ server <- function(input, output, session) {
                                start = input$map_fy[1],
                                end = input$map_fy[2])) +
       theme_bw()
+    #tooltip: #str_glue("Date: ", "{variable}", variable = input$selected)
   })
   
   output$geography_plot_2 <- renderPlotly({
