@@ -116,6 +116,9 @@ margaret_veteran <- readRDS("Margaret MOW Dashboard Draft/rds/plot_6_veteran_sta
 aven_across_data <- readRDS("Aven-Data/across_data_counts.rds")
 aven_waitlist <- readRDS("Aven-Data/clients_waitlist_raw_aven.rds")
 
+aven_waitlist <- aven_waitlist |>
+  filter(months_on_waitlist > 0 )
+
 
 # UI -----
 
@@ -244,29 +247,28 @@ ui <- fluidPage(
     ## Tab 2: MOBILITY----
     nav_panel(
       "Mobility",
-      tags$h2("Mobility On and Off the Waitlist"),
+      tags$h2("Mobility Through the System"),
       fluidRow(
         column(
           6,
           radioButtons( 
-            inputId = "radio", 
+            inputId = "mean_time_input", 
             label = "Sort by", 
             choices = list(
               "Overall" = "Overall",
-              "Race" = "Race", 
-              "Age" = "Age", 
-              "Veteran" = "Veteran Status", 
-              "Zipcode" = "Zipcode"
+              "Race" = "race_simple.x", 
+              "Gender" = "gender",
+              "Age" = "age_group", 
+              "Veteran" = "is_veteran", 
+              "Zipcode" = "zipcode"
             ),
               inline = TRUE
             ), 
-          textOutput("choice")
+          plotlyOutput("mean_time_on_waitlist_plot", height = "300px")
         ),
-        column(6, tags$p("An Analysis of Experience on the Waitlist"))
-      ),
-      fluidRow(
-        column(6, plotlyOutput("mob_time_plot", height = "300px")),
-        column(6, 
+        column(
+          6, 
+          tags$h4("An Analysis of Experience on the Waitlist"),
           tabsetPanel(
             tabPanel("Still on waitlist",
               plotlyOutput("mob_transitions_plot", height = "300px")
@@ -278,7 +280,7 @@ ui <- fluidPage(
              )
           ),
     fluidRow(
-      column(12, tags$p("Individual Journeys")), 
+      column(12, tags$h3("Individual Journeys")), 
       column(12, 
              tabsetPanel(
                tabPanel("Person 1", 
@@ -576,8 +578,52 @@ server <- function(input, output, session) {
   
   ##Mobility----------------
   
-  output$choice <- renderText({
-    input$radio
+  output$mean_time_on_waitlist_plot <- renderPlotly({
+    plot_data <- aven_waitlist
+    
+    if (input$mean_time_input == "Overall") {
+      p <- aven_waitlist |>
+        ggplot(aes(x = months_on_waitlist)) +
+        geom_histogram(binwidth = 1) +
+        coord_cartesian(xlim = c(0, 24)) +
+        labs(
+          title = "Overall time spent on waitlist",
+          x = "Months", y = "Number of clients",
+          caption = "Waitlisted clients from 2022 - 2026 who eventually became clients"
+        )
+      return(ggplotly(p))
+    }
+    
+    if (input$mean_time_input == "race_simple.x") {
+      plot_data <- plot_data |> filter(!is.na(race_simple.x))
+    }
+    
+    if (input$mean_time_input == "zipcode") {
+      plot_data <- plot_data |>
+        filter(!zipcode %in% c(20877, 26705, 27113, 27278, 27503, 27572, 27573, 28433))
+    }
+    
+    if (input$mean_time_input == "age_group") {
+      plot_data <- plot_data |> filter(age_group != "Unknown")
+    }
+    
+    p <- plot_data |>
+      filter(!is.na(.data[[input$mean_time_input]])) |>
+      group_by(category = as.character(.data[[input$mean_time_input]])) |>
+      summarize(mean_months = mean(months_on_waitlist, na.rm = TRUE)) |>
+      ggplot(aes(x = fct_reorder(category, mean_months, .desc = TRUE),
+                 y = mean_months)) +
+      geom_col(width = 0.7) +
+      scale_x_discrete(labels = scales::label_wrap(6)) +
+      theme_bw() +
+      labs(
+        title = "Mean time spent on waitlist",
+        x = NULL,
+        y = "Mean Months",
+        caption = "Waitlisted clients from 2022 - 2026, who eventually became clients"
+      )
+    
+    ggplotly(p)
   })
   
   output$mob_time_plot <- renderPlotly({

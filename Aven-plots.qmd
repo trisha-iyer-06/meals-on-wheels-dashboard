@@ -387,6 +387,7 @@ saveRDS(across_waitlist_counts, here::here("Aven-Data", "across_data_counts.rds"
 #| label: overall time spent on waitlist
 
 clients_waitlist_raw |>
+  filter(months_on_waitlist > 0 ) |>
   ggplot(aes(x = months_on_waitlist)) +
   geom_histogram(binwidth = 1) +
   coord_cartesian(xlim = c(0, 24)) +
@@ -498,6 +499,29 @@ waitlist_months_by_gender_summary |>
     x = "Gender", y = "Mean Months",
     caption = "Waitlisted clients from 2022 - 2026, who eventually became clients"
   )
+```
+```{r}
+#| label: mean time on waitlist by veteran status
+
+clients_waitlist_raw |>
+  filter(months_on_waitlist > 0 ) |>
+  group_by(is_veteran) |>
+  summarize(
+    mean_months = mean(months_on_waitlist, na.rm = TRUE),
+    n = n()
+  ) |>
+  ggplot(aes(x = is_veteran,
+             y = mean_months)) +
+  geom_col(width = 0.7) +
+  scale_x_discrete(labels = scales::label_wrap(6)) +
+  theme_bw() +
+  labs(
+    title = "Overall time spent on waitlist by veteran status",
+    x = "Gender", y = "Mean Months",
+    caption = "Waitlisted clients from 2022 - 2026, who eventually became clients"
+  )
+```
+
 ```
 
 ```{r}
