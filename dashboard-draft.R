@@ -113,8 +113,9 @@ margaret_race <- readRDS("Margaret MOW Dashboard Draft/rds/plot_5_race_ethnicity
 margaret_veteran <- readRDS("Margaret MOW Dashboard Draft/rds/plot_6_veteran_status.rds")
 
 ## Aven data -----
+aven_across_data <- readRDS("Aven-Data/across_data_counts.rds")
+aven_waitlist <- readRDS("Aven-Data/clients_waitlist_raw_aven.rds")
 
-#read_rds()
 
 # UI -----
 

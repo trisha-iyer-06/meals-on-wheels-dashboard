@@ -573,13 +573,13 @@ overall_waitlist_counts_summary_race |>
   geom_col(width = 0.7) +
   scale_x_discrete(labels = scales::label_wrap(6)) +
   scale_fill_manual(values = c(
-  "Less than a year"                  = "#52B5C2",
-  "1 year"                            = "#B2CF53",
-  "2 years"                           = "#14374F",
-  "3 years"                           = "#AC3F7A",
-  "4 years"                           = "lightblue",
+  "Less than a year"                  = "darkgrey",
+  "1 year"                            = "#14374F",
+  "2 years"                           = "#52B5C2",
+  "3 years"                           = "lightblue",
+  "4 years"                           = "#AC3F7A",
   "Left & then rejoined"              = "#E7C948",
-  "Left waitlist without being served" = "darkgrey"
+  "Left waitlist without being served" = "#B2CF53"
 )) +
   theme_bw() +
   labs(
@@ -612,13 +612,13 @@ overall_waitlist_counts_summary_zipcode |>
   scale_x_discrete(labels = scales::label_wrap(6)) +
   theme_bw() +
   scale_fill_manual(values = c(
-  "Less than a year"                  = "#52B5C2",
-  "1 year"                            = "#B2CF53",
-  "2 years"                           = "#14374F",
-  "3 years"                           = "#AC3F7A",
-  "4 years"                           = "lightblue",
+  "Less than a year"                  = "darkgrey",
+  "1 year"                            = "#14374F",
+  "2 years"                           = "#52B5C2",
+  "3 years"                           = "lightblue",
+  "4 years"                           = "#AC3F7A",
   "Left & then rejoined"              = "#E7C948",
-  "Left waitlist without being served" = "darkgrey"
+  "Left waitlist without being served" = "#B2CF53"
 )) +
   labs(
     title = "Pathways Through the Waitlist by Zipcode",
@@ -650,14 +650,14 @@ overall_waitlist_counts_summary_age |>
   geom_col(width = 0.7) +
   scale_x_discrete(labels = scales::label_wrap(6)) +
   theme_bw() +
-    scale_fill_manual(values = c(
-  "Less than a year"                  = "#52B5C2",
-  "1 year"                            = "#B2CF53",
-  "2 years"                           = "#14374F",
-  "3 years"                           = "#AC3F7A",
-  "4 years"                           = "lightblue",
+ scale_fill_manual(values = c(
+  "Less than a year"                  = "darkgrey",
+  "1 year"                            = "#14374F",
+  "2 years"                           = "#52B5C2",
+  "3 years"                           = "lightblue",
+  "4 years"                           = "#AC3F7A",
   "Left & then rejoined"              = "#E7C948",
-  "Left waitlist without being served" = "darkgrey"
+  "Left waitlist without being served" = "#B2CF53"
 )) +
   labs(
     title = "Pathways Through the Waitlist by Age Group",
