@@ -252,8 +252,8 @@ ui <- fluidPage(
         column(
           6,
           radioButtons( 
-            inputId = "mean_time_input", 
-            label = "Sort by", 
+            inputId = "mean_time_input",
+            label = NULL,
             choices = list(
               "Overall" = "Overall",
               "Race" = "race_simple.x", 
@@ -269,15 +269,18 @@ ui <- fluidPage(
         column(
           6, 
           tags$h4("An Analysis of Experience on the Waitlist"),
-          tabsetPanel(
-            tabPanel("Still on waitlist",
-              plotlyOutput("mob_transitions_plot", height = "300px")
-              ),
-            tabPanel("Left Waitlist",
-                     plotlyOutput("mob_trainsitions_plot_2", height = "300px")
-                  )
-                )
-             )
+          radioButtons( 
+            inputId = "pathway_input",
+            label = NULL,
+            choices = list(
+              "Overall" = "Overall",
+              "Race" = "race_simple.x", 
+              "Age" = "age_group",
+              "Zipcode" = "zipcode"
+            ),
+            inline = TRUE
+          ), 
+          plotlyOutput("pathways_through_waitlist_plot", height = "300px")
           ),
     fluidRow(
       column(12, tags$h3("Individual Journeys")), 
@@ -295,7 +298,8 @@ ui <- fluidPage(
                   )
                 )
               )
-           ),
+           )
+    ),
     ## Tab 3: NUMBERS OF CLIENTS & DEMOGRAPHICS SERVED - MARGARET----
     
     nav_panel(
@@ -626,8 +630,58 @@ server <- function(input, output, session) {
     ggplotly(p)
   })
   
-  output$mob_time_plot <- renderPlotly({
-    placeholder_plot("Average Time Spent on Waitlist")
+  output$pathways_through_waitlist_plot <- renderPlotly({
+    pathways_data <- aven_across_data
+    
+    if (input$pathway_input == "Overall") {
+      pathway_plot <- pathways_data |> 
+        count(path) |>
+        mutate(prop = n/sum(n)) |>
+        ggplot(aes(x = path, y = prop)) +
+        geom_col(width = 0.7) +
+        scale_x_discrete(labels = scales::label_wrap(6)) +
+        theme_bw() +
+        labs(
+          title = "Pathways Through the Waitlist",
+          x = "Time Spent", y = "Proportion of waitlist",
+          caption = "Waitlisted clients from 2022 - 2026"
+        )
+      return(ggplotly(pathway_plot))
+    }
+    
+    if (input$pathway_input == "race_simple.x"){
+      pathways_data <- aven_across_data |>
+        mutate(race_simple.x = case_when(
+          race_clean == "Unknown/Missing" ~ "Unknown", 
+          .default = race_clean)
+        )
+    }
+    if (input$pathway_input == "zipcode") {
+      pathways_data <- aven_across_data |>
+        filter(!zipcode %in% c(20877, 26705, 27113, 27278, 27503, 27572, 27573, 28433, 27717, "Bahama", "Durham", 27560, 27702, 27708, 27710, 27717)) |>
+        filter(!is.na(zipcode))
+    }
+    
+    pathway_plot <- pathways_data |>
+      ggplot(aes(x = .data[[input$pathway_input]], y = prop, fill = path)) +
+      geom_col(width = 0.7) +
+      scale_x_discrete(labels = scales::label_wrap(6)) +
+      theme_bw() +
+      scale_fill_manual(values = c(
+        "Less than a year"                  = "darkgrey",
+        "1 year"                            = "#14374F",
+        "2 years"                           = "#52B5C2",
+        "3 years"                           = "lightblue",
+        "4 years"                           = "#AC3F7A",
+        "Left & then rejoined"              = "#E7C948",
+        "Left waitlist without being served" = "#B2CF53"
+      )) +
+      labs(
+        title = "Pathways Through the waitlist",
+        x = NULL, y = "Proportion of pathway",
+        caption = "Waitlisted clients from 2022 - 2026; includes those who did not become clients"
+      )
+    ggplotly(pathway_plot)
   })
   
   output$mob_transitions_plot <- renderPlotly({
