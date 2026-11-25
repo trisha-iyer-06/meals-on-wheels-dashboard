@@ -1139,6 +1139,12 @@ Warning: Removed 3 rows containing missing values or values outside the scale ra
 
 \begin{Shaded}
 \begin{Highlighting}[]
+\CommentTok{\# Trisha; I really like this one! I think it\textquotesingle{}s interesting because it shows}
+\CommentTok{\# multiple transitions from pilot program {-}\textgreater{} pantry service {-}\textgreater{} finally private }
+\CommentTok{\# pay with some DSS assistance. Really underscores that it takes a lot of client}
+\CommentTok{\# patience and flexibility to keep finding new funding sources and keep their}
+\CommentTok{\# supply of food steady.}
+
 \NormalTok{clean\_clients\_raw }\SpecialCharTok{|\textgreater{}}
   \FunctionTok{filter}\NormalTok{(client\_id }\SpecialCharTok{==} \DecValTok{3378}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
   \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ funding, }\AttributeTok{ymin =}\NormalTok{ service\_start\_date, }\AttributeTok{ymax =}\NormalTok{ service\_end\_date)) }\SpecialCharTok{+}
@@ -1181,6 +1187,7 @@ Warning: Removed 3 rows containing missing values or values outside the scale ra
 
 \begin{Shaded}
 \begin{Highlighting}[]
+\CommentTok{\# Trisha: This one is interesting}
 \NormalTok{clean\_clients\_raw }\SpecialCharTok{|\textgreater{}}
   \FunctionTok{filter}\NormalTok{(client\_id }\SpecialCharTok{==} \DecValTok{3970}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
   \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ funding, }\AttributeTok{ymin =}\NormalTok{ service\_start\_date, }\AttributeTok{ymax =}\NormalTok{ service\_end\_date)) }\SpecialCharTok{+}
@@ -1200,6 +1207,9 @@ Warning: Removed 1 row containing missing values or values outside the scale ran
 
 \begin{Shaded}
 \begin{Highlighting}[]
+\CommentTok{\# Trisha comment: I like this top journey! Shows that it can take a while to }
+\CommentTok{\# switch from 1 supplemental food program to another e.g. Commodity Supplemental }
+\CommentTok{\# Food Program {-}\textgreater{} DSS ARPA}
 \NormalTok{clean\_clients\_raw }\SpecialCharTok{|\textgreater{}}
   \FunctionTok{filter}\NormalTok{(client\_id }\SpecialCharTok{==} \DecValTok{4226}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
   \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ funding, }\AttributeTok{ymin =}\NormalTok{ service\_start\_date, }\AttributeTok{ymax =}\NormalTok{ service\_end\_date)) }\SpecialCharTok{+}
@@ -1228,6 +1238,13 @@ Warning: Removed 1 row containing missing values or values outside the scale ran
 
 \begin{Shaded}
 \begin{Highlighting}[]
+\CommentTok{\# Trisha: I also like this journey, the client\textquotesingle{}s first getting on the donated }
+\CommentTok{\# goods program while needing the hot meal service and eventually getting it }
+\CommentTok{\# later that same year, gets some supplemental funding from ARPA too, and finally}
+\CommentTok{\# just getting the hot meal program either because lost funding (a no{-}no) or }
+\CommentTok{\# no longer needs the supplemental funding (a success story?) {-} needs context}
+\CommentTok{\# but very interesting either way}
+
 \NormalTok{clean\_clients\_raw }\SpecialCharTok{|\textgreater{}}
   \FunctionTok{filter}\NormalTok{(client\_id }\SpecialCharTok{==} \DecValTok{4666}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
   \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ funding, }\AttributeTok{ymin =}\NormalTok{ service\_start\_date, }\AttributeTok{ymax =}\NormalTok{ service\_end\_date)) }\SpecialCharTok{+}

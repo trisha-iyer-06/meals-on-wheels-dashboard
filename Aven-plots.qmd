@@ -60,6 +60,8 @@ mutate(
   )
   )
 
+saveRDS(clients_waitlist_raw, here::here("Aven-Data", "clients_waitlist_raw_aven.rds"))
+
 waitlist_22 <- read_excel(
   here(
   "Data/Duke_ Waiting List_FY2026 by month (redacted)_2.0.xlsx"),
@@ -374,6 +376,8 @@ across_waitlist_counts <- across_waitlist_counts |>
     .default = "Unknown"
   )
   )
+
+saveRDS(across_waitlist_counts, here::here("Aven-Data", "across_data_counts.rds"))
 
 ```
 
