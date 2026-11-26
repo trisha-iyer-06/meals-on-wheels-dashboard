@@ -802,6 +802,8 @@ clean_clients_raw |>
   labs(x = "Funding type", y = "Date")
 
 ```
+
+
 ```{r}
 #| label: interesting-journey-2
 #| fig-width: 9

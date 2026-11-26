@@ -251,55 +251,59 @@ ui <- fluidPage(
       fluidRow(
         column(
           6,
-          radioButtons( 
-            inputId = "mean_time_input",
-            label = NULL,
-            choices = list(
-              "Overall" = "Overall",
-              "Race" = "race_simple.x", 
-              "Gender" = "gender",
-              "Age" = "age_group", 
-              "Veteran" = "is_veteran", 
-              "Zipcode" = "zipcode"
-            ),
-              inline = TRUE
-            ), 
-          plotlyOutput("mean_time_on_waitlist_plot", height = "300px")
-        ),
+          plotlyOutput("mean_time_on_waitlist_plot", height = "450px"),
+        radioButtons( 
+          inputId = "mean_time_input",
+          label = NULL,
+          choices = list(
+            "Overall" = "Overall",
+            "Race" = "race_simple.x", 
+            "Gender" = "gender",
+            "Age" = "age_group", 
+            "Veteran" = "is_veteran", 
+            "Zipcode" = "zipcode"
+          ),
+          selected = "Overall",
+          inline = TRUE
+        )
+        ), 
         column(
           6, 
-          tags$h4("An Analysis of Experience on the Waitlist"),
-          radioButtons( 
-            inputId = "pathway_input",
-            label = NULL,
-            choices = list(
-              "Overall" = "Overall",
-              "Race" = "race_simple.x", 
-              "Age" = "age_group",
-              "Zipcode" = "zipcode"
-            ),
-            inline = TRUE
-          ), 
-          plotlyOutput("pathways_through_waitlist_plot", height = "300px")
+          plotlyOutput("pathways_through_waitlist_plot", height = "450px"),
+        radioButtons( 
+          inputId = "pathway_input",
+          label = NULL,
+          choices = list(
+            "Overall" = "Overall",
+            "Race" = "race_simple.x", 
+            "Age" = "age_group",
+            "Zipcode" = "zipcode"
           ),
+          selected = "Overall",
+          inline = TRUE
+        )
+        )
+        ), 
     fluidRow(
       column(12, tags$h3("Individual Journeys")), 
       column(12, 
              tabsetPanel(
                tabPanel("Person 1", 
-                  plotlyOutput("person_1_journey_plot", height = "300px")
+                  plotlyOutput("person_1_journey_plot", height = "450px")
                 ),
                tabPanel("Person 2", 
-                        plotlyOutput("person_2_journey_plot", height = "300px")
+                        plotlyOutput("person_2_journey_plot", height = "450px")
                       ),
                tabPanel("Person 3", 
-                        plotlyOutput("person_3_journey_plot", height = "300px")
-                    )
+                        plotlyOutput("person_3_journey_plot", height = "450px")
+                    ),
+               tabPanel("Person 4", 
+                        plotlyOutput("person_4_journey_plot", height = "450px")
+                      )
                   )
                 )
               )
-           )
-    ),
+           ),
     ## Tab 3: NUMBERS OF CLIENTS & DEMOGRAPHICS SERVED - MARGARET----
     
     nav_panel(
@@ -591,7 +595,7 @@ server <- function(input, output, session) {
         geom_histogram(binwidth = 1) +
         coord_cartesian(xlim = c(0, 24)) +
         labs(
-          title = "Overall time spent on waitlist",
+          title = "Overall Time Spent on Waitlist",
           x = "Months", y = "Number of clients",
           caption = "Waitlisted clients from 2022 - 2026 who eventually became clients"
         )
@@ -621,7 +625,7 @@ server <- function(input, output, session) {
       scale_x_discrete(labels = scales::label_wrap(6)) +
       theme_bw() +
       labs(
-        title = "Mean time spent on waitlist",
+        title = "Mean Time Spent on Waitlist",
         x = NULL,
         y = "Mean Months",
         caption = "Waitlisted clients from 2022 - 2026, who eventually became clients"
@@ -663,10 +667,20 @@ server <- function(input, output, session) {
     }
     
     pathway_plot <- pathways_data |>
+      count(.data[[input$pathway_input]], path) |>
+      group_by(.data[[input$pathway_input]]) |>
+      mutate(prop = n/sum(n)) |>
+      ungroup() |>
       ggplot(aes(x = .data[[input$pathway_input]], y = prop, fill = path)) +
       geom_col(width = 0.7) +
       scale_x_discrete(labels = scales::label_wrap(6)) +
       theme_bw() +
+      theme(
+        legend.key.size   = unit(0.4, "cm"),
+        legend.text       = element_text(size = 8),
+        legend.title      = element_text(size = 9),
+        axis.text.x       = element_text(size = 8)
+      ) +
       scale_fill_manual(values = c(
         "Less than a year"                  = "darkgrey",
         "1 year"                            = "#14374F",
@@ -677,31 +691,67 @@ server <- function(input, output, session) {
         "Left waitlist without being served" = "#B2CF53"
       )) +
       labs(
-        title = "Pathways Through the waitlist",
+        title = "Pathways Through the Waitlist",
         x = NULL, y = "Proportion of pathway",
         caption = "Waitlisted clients from 2022 - 2026; includes those who did not become clients"
       )
-    ggplotly(pathway_plot)
-  })
-  
-  output$mob_transitions_plot <- renderPlotly({
-    placeholder_plot("People Still Waiting")
-  })
-  
-  output$mob_trainsitions_plot_2 <- renderPlotly({
-    placeholder_plot("People Never Enrolled")
+    ggplotly(pathway_plot) |>
+      layout(
+        legend = list(
+          orientation = "h",
+          x = 0.5, xanchor = "center",
+          y = -0.3, yanchor = "top"
+        ),
+        margin = list(b = 120)
+      )
   })
   
   output$person_1_journey_plot <- renderPlotly({
-    placeholder_plot("Person 1 Pathway")
+   person_1_plot <- clients |>
+      filter(client_id == 3378) |>
+      ggplot(aes(x = funding, ymin = service_start_date, ymax = service_end_date)) +
+      geom_linerange(linewidth = 8, color = "#52B5C2") +
+      coord_flip() +
+      scale_y_date(date_breaks = "3 months", date_labels = "%b %Y") +
+      labs(x = "Funding type", y = "Date")
+   
+   ggplotly(person_1_plot)
   })
   
   output$person_2_journey_plot <- renderPlotly({
-    placeholder_plot("Person 2 Pathway")
+    person_2_plot <- clients |>
+      filter(client_id == 3970) |>
+      ggplot(aes(x = funding, ymin = service_start_date, ymax = service_end_date)) +
+      geom_linerange(linewidth = 8, color = "#52B5C2") +
+      coord_flip() +
+      scale_y_date(date_breaks = "1 year", date_labels = "%b %Y") +
+      labs(x = "Funding type", y = "Date")
+    
+    ggplotly(person_2_plot)
   })
   
   output$person_3_journey_plot <- renderPlotly({
-    placeholder_plot("Person 3 Pathway")
+    person_3_plot <- clients |> 
+      filter(client_id == 4226) |>
+      ggplot(aes(x = funding, ymin = service_start_date, ymax = service_end_date)) +
+      geom_linerange(linewidth = 8, color = "#52B5C2") +
+      coord_flip() +
+      scale_y_date(date_breaks = "1 year", date_labels = "%b %Y") +
+      labs(x = "Funding type", y = "Date")
+    
+    ggplotly(person_3_plot)
+  })
+  
+  output$person_4_journey_plot <- renderPlotly({
+    person_4_plot <- clients |>
+      filter(client_id == 4666) |>
+      ggplot(aes(x = funding, ymin = service_start_date, ymax = service_end_date)) +
+      geom_linerange(linewidth = 8, color = "#52B5C2") +
+      coord_flip() +
+      scale_y_date(date_breaks = "1 year", date_labels = "%b %Y") +
+      labs(x = "Funding type", y = "Date")
+    
+    ggplotly(person_4_plot)
   })
   
   ## Clients and Demographics ----
