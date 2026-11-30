@@ -715,7 +715,14 @@ server <- function(input, output, session) {
       scale_y_date(date_breaks = "3 months", date_labels = "%b %Y") +
       labs(x = "Funding type", y = "Date")
    
-   ggplotly(person_1_plot)
+   ggplotly(person_1_plot) |>
+     layout(
+     margin = list(l = 120),
+     yaxis = list(
+       title = list(text = "Funding type", standoff = 25),
+       automargin = TRUE
+     )
+   )
   })
   
   output$person_2_journey_plot <- renderPlotly({
@@ -727,7 +734,14 @@ server <- function(input, output, session) {
       scale_y_date(date_breaks = "1 year", date_labels = "%b %Y") +
       labs(x = "Funding type", y = "Date")
     
-    ggplotly(person_2_plot)
+    ggplotly(person_2_plot) |>
+      layout(
+        margin = list(l = 120),
+        yaxis = list(
+          title = list(text = "Funding type", standoff = 25),
+          automargin = TRUE
+        )
+      )
   })
   
   output$person_3_journey_plot <- renderPlotly({
@@ -739,7 +753,14 @@ server <- function(input, output, session) {
       scale_y_date(date_breaks = "1 year", date_labels = "%b %Y") +
       labs(x = "Funding type", y = "Date")
     
-    ggplotly(person_3_plot)
+    ggplotly(person_3_plot)  |>
+      layout(
+        margin = list(l = 120),
+        yaxis = list(
+          title = list(text = "Funding type", standoff = 25),
+          automargin = TRUE
+        )
+      )
   })
   
   output$person_4_journey_plot <- renderPlotly({
@@ -751,7 +772,14 @@ server <- function(input, output, session) {
       scale_y_date(date_breaks = "1 year", date_labels = "%b %Y") +
       labs(x = "Funding type", y = "Date")
     
-    ggplotly(person_4_plot)
+    ggplotly(person_4_plot)  |>
+      layout(
+        margin = list(l = 120),
+        yaxis = list(
+          title = list(text = "Funding type", standoff = 25),
+          automargin = TRUE
+        )
+      )
   })
   
   ## Clients and Demographics ----
