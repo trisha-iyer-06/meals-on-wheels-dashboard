@@ -279,6 +279,7 @@ server <- function(input, output, session) {
       y = ~funding,
       type = "bar",
       orientation = "h",
+      marker = list(color = "#52B5C2"),
       hovertext = ~paste0(
         "Funding Source: ", funding, " (", records, ")",
         "<br>Proportion: ", records, "/", sum(detail_data$records), " (~",
@@ -294,6 +295,10 @@ server <- function(input, output, session) {
           title = "Funding",
           categoryorder = "array",
           categoryarray = rev(detail_data$funding)
+        ),
+        hoverlabel = list(
+          bgcolor = "#143850",
+          font = list(color = "#FFFFFF")
         )
       )
   })
