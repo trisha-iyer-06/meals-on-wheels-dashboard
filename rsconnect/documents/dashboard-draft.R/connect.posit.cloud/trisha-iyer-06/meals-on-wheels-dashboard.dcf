@@ -1,0 +1,14 @@
+name: meals-on-wheels-dashboard
+title: meals-on-wheels-dashboard
+username: trisha-iyer-06
+account: trisha-iyer-06
+server: connect.posit.cloud
+hostUrl: https://api.connect.posit.cloud/v1
+appId: 01a2374a-9146-db8e-a27d-d6cf33f42211
+appGuid:
+bundleId:
+url: https://connect.posit.cloud/trisha-iyer-06/content/01a2374a-9146-db8e-a27d-d6cf33f42211
+version: 1
+asMultiple: FALSE
+asStatic: FALSE
+ignoredFiles: aven-mobility-dashboard-draft.R|example-dashboard.R|ezra-dashboard-draft.R|trisha-dashboard-draft.R
