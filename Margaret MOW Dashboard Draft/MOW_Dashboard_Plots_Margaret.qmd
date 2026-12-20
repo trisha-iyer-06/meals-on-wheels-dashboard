@@ -19,24 +19,27 @@ theme_set(theme_bw(base_size = 12))
 
 ```{r}
 #| label: read-data
-clients <- read_csv(
-  "data/clients.csv",
-  col_types = cols(
-    client_id = col_character(),
-    service_start_date = col_date(),
-    service_end_date = col_date(),
-    is_veteran = col_logical(),
-    is_spouse_of_veteran = col_logical()
-  )
-)
+# clients <- read_csv(
+#   "data/clients.csv",
+#   col_types = cols(
+#     client_id = col_character(),
+#     service_start_date = col_date(),
+#     service_end_date = col_date(),
+#     is_veteran = col_logical(),
+#     is_spouse_of_veteran = col_logical()
+#   )
+# )
+# 
+# waitlist <- read_csv(
+#   "data/waitlist_all_clean.csv",
+#   col_types = cols(
+#     waitlist_id = col_character(),
+#     wl_month = col_date()
+#   )
+# )
 
-waitlist <- read_csv(
-  "data/waitlist_all_clean.csv",
-  col_types = cols(
-    waitlist_id = col_character(),
-    wl_month = col_date()
-  )
-)
+clients <- read_csv("../Clean-Data/clients.csv")
+waitlist <- read_csv("../Clean-Data/waitlist_all_clean.csv")
 ```
 
 ```{r}
