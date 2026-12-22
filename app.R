@@ -10,7 +10,7 @@ library(readxl)
 library(scales)
 library(DT)
 library(sf)
-#library(leaflet) #for if we want to make maps interactive later
+library(markdown)
 
 # Data import -----
 # Load in data that is already cleaned/wrangled with EDA code in other files 
@@ -143,6 +143,7 @@ mow_colors <- bs_get_variables(mow_theme, c("primary",
 ui <- fluidPage(
   theme = mow_theme, #! theme: customize with meals on wheels colors
   navset_tab(
+    id = "main_nav",
     
     ## Tab 1: GEOGRAPHY ----
     # ! her comments: can we overlay (in a different color) MOW clients 
@@ -206,7 +207,7 @@ ui <- fluidPage(
                   plotOutput("map_mow_inset", width = "150px", height = "60px"))
           ), #MOW data
           plotlyOutput("map_pop_stat", height = "400px") #public county-level data
-          )
+        )
       ),
       
       #bottom: row by row
@@ -239,7 +240,7 @@ ui <- fluidPage(
         column(
           12,
           tags$h4("Notes"),
-          tags$p("placeholder text")
+          tags$p("Public data was sourced from North Carolina Data Portal's Community Health Assessment: https://ncdataportal.org/community-health-needs-assessment/?REPORT=%7B%22name%22%3A%22North%20Carolina%20Data%20Portal%20Report%22%2C%22style%22%3A%22nc%22%7D")
         )
       )
     ),
@@ -252,65 +253,66 @@ ui <- fluidPage(
         column(
           6,
           plotlyOutput("mean_time_on_waitlist_plot", height = "450px"),
-        radioButtons( 
-          inputId = "mean_time_input",
-          label = NULL,
-          choices = list(
-            "Overall" = "Overall",
-            "Race" = "race_simple.x", 
-            "Gender" = "gender",
-            "Age" = "age_group", 
-            "Veteran" = "is_veteran", 
-            "Zipcode" = "zipcode"
-          ),
-          selected = "Overall",
-          inline = TRUE
-        )
+          radioButtons( 
+            inputId = "mean_time_input",
+            label = NULL,
+            choices = list(
+              "Overall" = "Overall",
+              "Race" = "race_simple.x", 
+              "Gender" = "gender",
+              "Age" = "age_group", 
+              "Veteran" = "is_veteran", 
+              "Zipcode" = "zipcode"
+            ),
+            selected = "Overall",
+            inline = TRUE
+          )
         ), 
         column(
           6, 
           plotlyOutput("pathways_through_waitlist_plot", height = "450px"),
-        radioButtons( 
-          inputId = "pathway_input",
-          label = NULL,
-          choices = list(
-            "Overall" = "Overall",
-            "Race" = "race_simple.x", 
-            "Age" = "age_group",
-            "Zipcode" = "zipcode"
-          ),
-          selected = "Overall",
-          inline = TRUE
+          radioButtons( 
+            inputId = "pathway_input",
+            label = NULL,
+            choices = list(
+              "Overall" = "Overall",
+              "Race" = "race_simple.x", 
+              "Age" = "age_group",
+              "Zipcode" = "zipcode"
+            ),
+            selected = "Overall",
+            inline = TRUE
+          )
         )
+      ), 
+      fluidRow(
+        column(12, tags$h3("Individual Journeys")), 
+        column(12, 
+               tabsetPanel(
+                 tabPanel("Person 1", 
+                          plotlyOutput("person_1_journey_plot", height = "450px")
+                 ),
+                 tabPanel("Person 2", 
+                          plotlyOutput("person_2_journey_plot", height = "450px")
+                 ),
+                 tabPanel("Person 3", 
+                          plotlyOutput("person_3_journey_plot", height = "450px")
+                 ),
+                 tabPanel("Person 4", 
+                          plotlyOutput("person_4_journey_plot", height = "450px")
+                 )
+               )
         )
-        ), 
-    fluidRow(
-      column(12, tags$h3("Individual Journeys")), 
-      column(12, 
-             tabsetPanel(
-               tabPanel("Person 1", 
-                  plotlyOutput("person_1_journey_plot", height = "450px")
-                ),
-               tabPanel("Person 2", 
-                        plotlyOutput("person_2_journey_plot", height = "450px")
-                      ),
-               tabPanel("Person 3", 
-                        plotlyOutput("person_3_journey_plot", height = "450px")
-                    ),
-               tabPanel("Person 4", 
-                        plotlyOutput("person_4_journey_plot", height = "450px")
-                      )
-                  )
-                )
-              )
-           ),
-    ## Tab 3: NUMBERS OF CLIENTS & DEMOGRAPHICS SERVED - MARGARET----
+      )
+    ),
+    ## Tab 3: NUMBERS OF CLIENTS & DEMOGRAPHICS SERVED----
     
     nav_panel(
       "Clients & Demographics",
       tags$h2("Who We Serve"),
       
       tabsetPanel(
+        id = "clients_tabs",
         tabPanel(
           "Numbers of Clients",
           
@@ -336,6 +338,7 @@ ui <- fluidPage(
           "Demographics Served",
           
           tabsetPanel(
+            id = "demo_tabs",
             tabPanel(
               "Age",
               plotlyOutput("margaret_age", height = "520px")
@@ -376,32 +379,34 @@ ui <- fluidPage(
         column(6, plotly::plotlyOutput("funding_plot", height = "300px", width = "800px"))
       ),
       tags$h3("Selected Funding Type"),
-      plotly::plotlyOutput("funding_detail_plot", height = "300px"),
+      plotly::plotlyOutput("funding_detail_plot", height = "300px")
     ),
     ##Tab 5: FINAL RECOMMENDATIONS ----
     nav_panel(
       "Recommendations",
       tags$h2("Final Recommendations"),
       tags$p("PLACEHOLDER: short intro on how the recommendations connect to the findings."),
-      fluidRow(
-        column(
-          12,
-          tags$h4("Recommendation 1"),
-          tags$p(tags$b("Finding: "), "PLACEHOLDER"),
-          tags$p(tags$b("Evidence: "), "PLACEHOLDER (which tab/chart, and how strong the evidence is)"),
-          tags$p(tags$b("Recommendation: "), "PLACEHOLDER"),
-          tags$hr(),
-          tags$h4("Recommendation 2"),
-          tags$p(tags$b("Finding: "), "PLACEHOLDER"),
-          tags$p(tags$b("Evidence: "), "PLACEHOLDER"),
-          tags$p(tags$b("Recommendation: "), "PLACEHOLDER"),
-          tags$hr(),
-          tags$h4("Suggested data to collect in the future"),
-          tags$ul(
-            tags$li("PLACEHOLDER"),
-            tags$li("PLACEHOLDER")
-          )
-        )
+      
+      tags$details(
+        tags$summary("Prioritize enrolling waitlist clients based on background, not just time on the waitlist"),
+        tags$p("Enrollment currently occurs on a first-come, first-served basis. While this system guarantees some waitlisted people are not waiting for significantly longer times than their peers, it doesn't allow MOW Durham to meet local malnutrition needs most effectively. Most important factors to prioritize effectively by are age, veteran status, and (if data is available) income. PLACEHOLDER rationale. See ",
+               actionLink("go_funding", "the funding plot"), ".")
+      ),
+      tags$details(
+        tags$summary("Create more 'middle-term' funding and pantry programs"),
+        tags$p("PLACEHOLDER rationale. See ",
+               actionLink("go_mobility", "the time on waitlist plot"), ".")
+      ),
+      tags$details(
+        tags$summary("Assess MOW Durham's impact beyond the tangible services it provides"),
+        tags$p("PLACEHOLDER rationale. See ",
+               actionLink("go_race", "the race/ethnicity plot"), ".")
+      ),
+      
+      tags$h4("Suggested extensions"),
+      tags$ul(
+        tags$li("Continue updating the data with subsequent fiscal years. Every statistic computed and recommendation discussed here is based on the 2022-2026 timeframe of data available to observe. Lengthening this timeframe into the future by adding more years of data could reveal trends previously unseen and/or corroborate the trends seen here."),
+        tags$li("In a similar vein, set up an API call to live-update the health metrics data from the NC Data Portal so that these numbers remain relevant in future years.")
       )
     ),
     
@@ -409,23 +414,27 @@ ui <- fluidPage(
     nav_panel(
       "About/References",
       tags$h2("About the Creators and References"),
-      fluidRow(
-        # example of using html files for write-ups
-        # column(
-        #   12,
-        #   tabsetPanel(
-        #     tabPanel("About", htmlFrame("about.html")),
-        #     tabPanel("References", htmlFrame("data/README.html"))
-        #   )
-        # )
-      )
+      includeMarkdown("about.md")
     )
   )
 )
-
 # Server------
 
 server <- function(input, output, session) {
+  
+  observeEvent(input$go_funding, {
+    nav_select("main_nav", "Funding Sources")
+  })
+  
+  observeEvent(input$go_mobility, {
+    nav_select("main_nav", "Mobility")
+  })
+  
+  observeEvent(input$go_race, {
+    nav_select("main_nav", "Clients & Demographics")
+    nav_select("clients_tabs", "Demographics Served")
+    nav_select("demo_tabs", "Race/Ethnicity")
+  })
 
   ## Geography----------------
   
@@ -790,6 +799,7 @@ server <- function(input, output, session) {
   output$margaret_people <- renderPlotly({
     ggplotly(
       margaret_people +
+        theme_bw() +
         aes(text = paste0(
           "Fiscal Year: ", fy,
           "<br>People Served: ", people
@@ -802,6 +812,7 @@ server <- function(input, output, session) {
   output$margaret_support <- renderPlotly({
     ggplotly(
       margaret_support +
+        theme_bw() +
         aes(text = paste0(
           "Support Type: ", support_type,
           "<br>Clients: ", people
@@ -814,6 +825,7 @@ server <- function(input, output, session) {
   output$margaret_funding <- renderPlotly({
     ggplotly(
       margaret_funding +
+        theme_bw() +
         aes(text = paste0(
           "Funding Category: ", funding_label,
           "<br>Clients: ", people
@@ -826,6 +838,7 @@ server <- function(input, output, session) {
   output$margaret_age <- renderPlotly({
     ggplotly(
       margaret_age +
+        theme_bw() +
         aes(text = paste0(
           "Population: ", population,
           "<br>Age Group: ", age_group,
@@ -840,6 +853,7 @@ server <- function(input, output, session) {
   output$margaret_race <- renderPlotly({
     ggplotly(
       margaret_race +
+        theme_bw() +
         aes(text = paste0(
           "Population: ", population,
           "<br>Recorded Race/Ethnicity: ", race_label,
@@ -854,6 +868,7 @@ server <- function(input, output, session) {
   output$margaret_veteran <- renderPlotly({
     ggplotly(
       margaret_veteran +
+        theme_bw() +
         aes(text = paste0(
           ifelse(
             measure == "is_veteran",
