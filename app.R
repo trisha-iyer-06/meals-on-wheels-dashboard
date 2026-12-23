@@ -351,7 +351,8 @@ ui <- fluidPage(
             
             tabPanel(
               "Veteran Status",
-              plotlyOutput("margaret_veteran", height = "520px")
+              plotlyOutput("margaret_veteran", height = "520px"),
+              tags$p("Note: veteran status information was not available for waitlist enrollees so client/waitlist comparisons cannot be made.")
             )
           )
         )
@@ -384,7 +385,7 @@ ui <- fluidPage(
     ##Tab 5: FINAL RECOMMENDATIONS ----
     nav_panel(
       "Recommendations",
-      tags$h2("Final Recommendations"),
+      tags$h2("Final Suggestions"),
       tags$p("PLACEHOLDER: short intro on how the recommendations connect to the findings."),
       
       tags$details(
@@ -403,7 +404,7 @@ ui <- fluidPage(
                actionLink("go_race", "the race/ethnicity plot"), ".")
       ),
       
-      tags$h4("Suggested extensions"),
+      tags$h4("Suggested extensions"), #need some kind of line break before this
       tags$ul(
         tags$li("Continue updating the data with subsequent fiscal years. Every statistic computed and recommendation discussed here is based on the 2022-2026 timeframe of data available to observe. Lengthening this timeframe into the future by adding more years of data could reveal trends previously unseen and/or corroborate the trends seen here."),
         tags$li("In a similar vein, set up an API call to live-update the health metrics data from the NC Data Portal so that these numbers remain relevant in future years.")
@@ -477,6 +478,14 @@ server <- function(input, output, session) {
              })
   })
   
+  # jagged outer boundary of the ZCTAs currently shown on the MOW map
+  zip_outline <- reactive({
+    tryCatch({
+      g <- zip_map_data() |> st_geometry() |> st_make_valid() |> st_union()
+      st_sf(geometry = st_transform(g, st_crs(nc_demo_by_county)))
+    }, error = function(e) NULL)   # e.g. "Length of time waiting" or no matches -> no outline
+  })
+  
   output$map_mow_clients <- renderPlotly({
     d <- zip_map_data()
     is_pct <- input$map_color_layer == "% of population"
@@ -511,18 +520,6 @@ server <- function(input, output, session) {
     ggplotly(p, tooltip = "text")
   })
   
-  #inset to show comparison
-  
-  output$map_mow_inset <- renderPlot({
-    d <- zip_map_data()
-    ggplot() +
-      geom_sf(data = nc_outline, fill = "white",
-              color = mow_colors[["info"]], linewidth = 0.3) +
-      geom_sf(data = st_as_sfc(st_bbox(d)), fill = NA,
-              color = mow_colors[["danger"]], linewidth = 0.8) +
-      theme_void()
-  }, bg = "transparent")
-  
   #! note to self: make this plot less zoomed in / fix whitespace
   output$map_pop_stat <- renderPlotly({
     stat <- input$pop_stat
@@ -544,7 +541,13 @@ server <- function(input, output, session) {
       theme(plot.title = element_text(color = mow_colors[["info"]], face = "bold"),
             legend.title = element_text(color = mow_colors[["info"]]),
             legend.text = element_text(color = mow_colors[["info"]]))
-    
+    outline <- zip_outline()
+    if (!is.null(outline)) {
+      p <- p +
+        geom_sf(data = outline, inherit.aes = FALSE, fill = NA,
+                color = mow_colors[["info"]], linewidth = 0.8) +
+        labs(caption = "Dark outline = area shown on the MOW map")
+    }
     ggplotly(p, tooltip = "text")
   })
   
@@ -607,7 +610,8 @@ server <- function(input, output, session) {
           title = "Overall Time Spent on Waitlist",
           x = "Months", y = "Number of clients",
           caption = "Waitlisted clients from 2022 - 2026 who eventually became clients"
-        )
+        ) +
+        theme_bw()
       return(ggplotly(p))
     }
     
@@ -716,12 +720,13 @@ server <- function(input, output, session) {
   })
   
   output$person_1_journey_plot <- renderPlotly({
-   person_1_plot <- clients |>
+    person_1_plot <- clients |>
       filter(client_id == 3378) |>
       ggplot(aes(x = funding, ymin = service_start_date, ymax = service_end_date)) +
       geom_linerange(linewidth = 8, color = "#52B5C2") +
       coord_flip() +
       scale_y_date(date_breaks = "3 months", date_labels = "%b %Y") +
+      theme_bw() +
       labs(x = "Funding type", y = "Date")
    
    ggplotly(person_1_plot) |>
@@ -741,6 +746,7 @@ server <- function(input, output, session) {
       geom_linerange(linewidth = 8, color = "#52B5C2") +
       coord_flip() +
       scale_y_date(date_breaks = "1 year", date_labels = "%b %Y") +
+      theme_bw() +
       labs(x = "Funding type", y = "Date")
     
     ggplotly(person_2_plot) |>
@@ -760,6 +766,7 @@ server <- function(input, output, session) {
       geom_linerange(linewidth = 8, color = "#52B5C2") +
       coord_flip() +
       scale_y_date(date_breaks = "1 year", date_labels = "%b %Y") +
+      theme_bw() +
       labs(x = "Funding type", y = "Date")
     
     ggplotly(person_3_plot)  |>
@@ -779,6 +786,7 @@ server <- function(input, output, session) {
       geom_linerange(linewidth = 8, color = "#52B5C2") +
       coord_flip() +
       scale_y_date(date_breaks = "1 year", date_labels = "%b %Y") +
+      theme_bw() +
       labs(x = "Funding type", y = "Date")
     
     ggplotly(person_4_plot)  |>
