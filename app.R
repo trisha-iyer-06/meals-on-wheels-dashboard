@@ -141,17 +141,14 @@ mow_colors <- bs_get_variables(mow_theme, c("primary",
                                           "danger"))
 
 ui <- fluidPage(
-  theme = mow_theme, #! theme: customize with meals on wheels colors
+  theme = mow_theme,
   navset_tab(
     id = "main_nav",
     
     ## Tab 1: GEOGRAPHY ----
-    # ! her comments: can we overlay (in a different color) MOW clients 
-    # overlaid with the public health information on a map
-    # will work on getting the ZIP
     nav_panel(
       "Geography",
-      tags$h2("Where we serve"), # HTML header, can put h3 etc. for diff. size
+      tags$h2("Where We Serve"), # HTML header
       
       #top: 2 columns
       #panel for inputs on the left, stack two maps on the right
@@ -193,7 +190,7 @@ ui <- fluidPage(
           ),
           selectInput(
             "pop_stat",
-            label = "Population statistic of interest to map (county level)",
+            label = "Population statistic of interest (2026 data; county level)",
             choices = health_options,
             selected = "population_65_plus"
           )
@@ -289,6 +286,7 @@ ui <- fluidPage(
         column(12, tags$h3("Individual Journeys")), 
         column(12, 
                tabsetPanel(
+                 id = "journey_tabs",
                  tabPanel("Person 1", 
                           plotlyOutput("person_1_journey_plot", height = "450px")
                  ),
@@ -317,6 +315,7 @@ ui <- fluidPage(
           "Numbers of Clients",
           
           tabsetPanel(
+            id = "numbers_tabs",
             tabPanel(
               "People Served",
               plotlyOutput("margaret_people", height = "520px")
@@ -386,23 +385,34 @@ ui <- fluidPage(
     nav_panel(
       "Recommendations",
       tags$h2("Final Suggestions"),
-      tags$p("PLACEHOLDER: short intro on how the recommendations connect to the findings."),
       
       tags$details(
         tags$summary("Prioritize enrolling waitlist clients based on background, not just time on the waitlist"),
-        tags$p("Enrollment currently occurs on a first-come, first-served basis. While this system guarantees some waitlisted people are not waiting for significantly longer times than their peers, it doesn't allow MOW Durham to meet local malnutrition needs most effectively. Most important factors to prioritize effectively by are age, veteran status, and (if data is available) income. PLACEHOLDER rationale. See ",
-               actionLink("go_funding", "the funding plot"), ".")
+        tags$p("Enrollment currently occurs on a first-come, first-served basis. While this system guarantees some waitlisted people are not waiting for significantly longer times than their peers, it doesn't allow MOW Durham to meet local malnutrition needs most effectively. As it is, many waitlist enrollees currently spend over a year on average waiting to be enrolled in the fully paid hot lunch service. That year of waiting is not uniform in impact to all: it can place vastly different amounts of stress on different people depending on their circumstances and support systems."),
+        tags$p("MOW Durham serves a wide range of ages, but the breakdown between clients and waitlisted folks varies. Just 10% of its clients are under the ‘age of 60 (around 200 people) compared to 17% of its waitlist enrollees (over 300 people) over the last 4 years. Refer to ",
+               actionLink("go_age", "Who We Serve > Demographics Served > Age"),
+               ". The same plot shows that the number of waitlisted individuals in the 75-84 and 85+ age ranges, meanwhile, have historically lagged behind the number of clients in those ranges over the 2022-2026 timeframe. Ideally to make the comparison more meaningful we’d compare these numbers to the base numbers of each age range in Durham County, but detailed population data on age is not available. Therefore, at a glance, the data suggests—without making causal inferences—that MOW is serving more people from these vulnerable older populations than are currently on the waiting list. We conclude that MOW’s efforts are particularly impactful for older generations, for whom having steady nutrition most directly mitigates their risks for health complications, fragility, and need for emergency care."),
+        tags$p("It seems advisable that prioritizing the enrollment of older people on the waitlist (in the 75+ age range of interest) could help MOW Durham fulfill an already-shrinking need for nutrition even faster. At the same time, MOW Durham might also want to prioritize the especially young people on their roster. Given there seems to be the growing need from the under-65 population, as evidenced by the larger number of those waitlisted than of those being served, serving these younger clients who cannot yet access Social Security support could proactively fulfill malnutrition needs. Perhaps with some earlier-stage food assistance, younger individuals in need could reach a more stable food situation before they develop the higher health risks and urgency of need that older individuals face. Younger individuals also might need the MOW program for a shorter duration and voluntarily leave upon achieving stability, freeing up resources for MOW Durham to enroll further clients."),
+        tags$p("Another vulnerable population to prioritize enrolling are veterans and their families. Durham is home to a Veterans Affairs Medical Center, one of less than ten full-fledged centers in North Carolina (not counting the several clinics the VA also operates in the state). It’s likely that some veterans and their families move to Durham in no small part due to easier access to healthcare through the center. We lack data on how many veterans apply to the Meals on Wheels waitlist, but status is recorded for enrolled clients: per ",
+               actionLink("go_veteran", "this graph"),
+               ", Meals on Wheels has served 216 veteran clients from 2022-2026, along with 37 veteran spouses. The veteran population in Durham probably has a significantly larger than average need for MOW services: veterans with service-related medical issues could be made even more vulnerable to food insecurity, and thus need MOW services, if those same medical issues make it difficult to procure their own meals. There are many veterans who live in Durham or moved to be nearer the medical center, and MOW Durham could have an outsize positive impact by prioritizing this group and fast-tracking veteran applications for its programs. At the time of analysis, data on veteran status was only available for clients, not waitlisted individuals. This recommendation is contingent on MOW Durham being able to collect veteran status information and distinguish by it right when a person applies for the waitlist, not just when they eventually enroll.")
       ),
       tags$details(
         tags$summary("Create more 'middle-term' funding and pantry programs"),
-        tags$p("PLACEHOLDER rationale. See ",
-               actionLink("go_mobility", "the time on waitlist plot"), ".")
+        tags$p("The journeys graphs in the Mobility tab (",
+               actionLink("go_journey1", "Individual client journey graphs"),
+               ") illustrate a few different experiences MOW Durham clients may have in funding their enrollment in the program. Overwhelmingly, clients receiving Meals on Wheels services have more than one source of funding. The Durham Department of Social Services (DSS) funds the program for clients receiving hot lunch (and additionally or alternatively weekend deliveries), but the waitlist to access the fully funded program is lengthy and not all individuals in need are eligible. Therefore it’s typical for some clients to find other sources for funding to receive any type of Meals on Wheels service, often alternating between several rather than finding one stable source of income. Many start with a food pantry assistance program, like a supply of Ensure (nutritional shakes) or donated goods, before working up to enrolling in longer-term funding sources. Those funding sources include private pay and DSS grants, which provide more stability and consistency, but even then some of the featured clients continued using supplemental programs. This demonstrates that support is multifaceted, and there’s a clear distinction between shorter supplementary programs and fuller, more sustained support. Given that clients often move between funding sources or stack funding sources together to procure food, we suggest creating more intermediary programs to bridge the temporary with the long-term. These could last about six months to a year, since the average time someone spends on the waitlist is about a year, to provide some sustained relief until someone is able to enroll onto a DSS-supported or self-paid, sustainable funding program.")
       ),
       tags$details(
         tags$summary("Assess MOW Durham's impact beyond the tangible services it provides"),
-        tags$p("PLACEHOLDER rationale. See ",
-               actionLink("go_race", "the race/ethnicity plot"), ".")
+        tags$p("Meals on Wheels has twofold impact: through outputs and outcomes. Outputs are the tangible, quantifiable services MOW Durham provides; for instance, the 871 clients served in fiscal year 2026 as shown in ",
+               actionLink("go_people_served", "this plot"),
+               ". Outcomes are longer term and capture the second-order effects that MOW cannot directly measure but nevertheless contributes to. Every person that Meals on Wheels serves improves their nutrition and health, a benefit that can ripple outward to other areas of life: greater health can mitigate future adverse or emergency health events, enable more employment, and empower more mobility and community engagement. All these positive benefits together reduce the demand placed on other welfare and support programs, freeing up more resources to serve more people. We can see ",
+               actionLink("go_geography", "in the Geography maps"),
+               "that the scope of MOW Durham’s services extend beyond just Durham county; some ZIP codes with enrolled clients border on other counties with other MOW chapters. Durham County and its surrounding area has elevated levels of need, no doubt given its location in the population-dense Research Triangle area: it has greater numbers of SNAP-ineligible food insecure residents (a growing population given recent federal legislation’s restrictions on SNAP benefits) and elderly 65+-aged residents, in Durham and Wake counties in particular. These areas have greater need, and that only makes MOW Durham’s work more compelling. When Meals on Wheels programs address malnutrition, they create positive outcomes that reduce the already-high demand on local social support programs. We can’t know the counterfactual of how great need would be without MOW’s activity, but need would likely be greater. In a more vulnerable population, MOW Durham’s impact is more amplified, compelling, and crucial. It plays an important role in directly meeting needs of the food-insecure elderly in Durham. Thus we should recognize and support MOW Durham’s work for not only directly providing food but also significantly improving community welfare through all of the avenues that malnutrition touches.")
       ),
+      
+      tags$p(""),
       
       tags$h4("Suggested extensions"), #need some kind of line break before this
       tags$ul(
@@ -423,6 +433,10 @@ ui <- fluidPage(
 
 server <- function(input, output, session) {
   
+  observeEvent(input$go_geography, {
+    nav_select("main_nav", "Geography")
+  })
+  
   observeEvent(input$go_funding, {
     nav_select("main_nav", "Funding Sources")
   })
@@ -435,6 +449,29 @@ server <- function(input, output, session) {
     nav_select("main_nav", "Clients & Demographics")
     nav_select("clients_tabs", "Demographics Served")
     nav_select("demo_tabs", "Race/Ethnicity")
+  })
+  
+  observeEvent(input$go_age, {
+    nav_select("main_nav", "Clients & Demographics")
+    nav_select("clients_tabs", "Demographics Served")
+    nav_select("demo_tabs", "Age")
+  })
+  
+  observeEvent(input$go_veteran, {
+    nav_select("main_nav", "Clients & Demographics")
+    nav_select("clients_tabs", "Demographics Served")
+    nav_select("demo_tabs", "Veteran Status")
+  })
+  
+  observeEvent(input$go_journey1, {
+    nav_select("main_nav", "Mobility")
+    nav_select("journey_tabs", "Person 1")
+  })
+  
+  observeEvent(input$go_people_served, {
+    nav_select("main_nav", "Clients & Demographics")
+    nav_select("clients_tabs", "Numbers of Clients")
+    nav_select("numbers_tabs", "People Served")
   })
 
   ## Geography----------------
@@ -800,9 +837,7 @@ server <- function(input, output, session) {
   })
   
   ## Clients and Demographics ----
-  #! feedback: fix the gray theme and use theme_bw() instead
-  #make these plots interactive (Trisha will reach out to discuss further)
-  
+
   ### Plot 1: People served ----
   output$margaret_people <- renderPlotly({
     ggplotly(
