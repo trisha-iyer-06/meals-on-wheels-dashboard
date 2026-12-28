@@ -142,6 +142,68 @@ mow_colors <- bs_get_variables(mow_theme, c("primary",
 
 ui <- fluidPage(
   theme = mow_theme,
+  tags$head(tags$style(HTML("
+    body { padding-bottom: 50px; }   /* so the footer never covers page content */
+    .mow-footer {
+      position: fixed; bottom: 0; left: 0; width: 100%; z-index: 1000;
+      background-color: #143850;      /* MOW dark blue */
+      color: #FFFFFF;
+      border-top: 3px solid #52B5C2;  /* MOW light blue accent */
+      text-align: center;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+    
+        /* ---- Recommendation dropdown boxes ---- */
+    details {
+      background: #FFFFFF;
+      border: 1px solid #E3E8EC;
+      border-left: 8px solid #52B5C2;           /* box 1: MOW light blue */
+      border-radius: 10px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(20, 56, 80, 0.08);
+      overflow: hidden;
+    }
+    details:nth-of-type(2) { border-left-color: #B2CF53; }   /* box 2: green */
+    details:nth-of-type(3) { border-left-color: #AC3F7A; }   /* box 3: magenta */
+    details:last-of-type   { margin-bottom: 28px; }
+
+    details > summary {
+      list-style: none;                         /* hide the default triangle */
+      cursor: pointer;
+      position: relative;
+      padding: 14px 52px 14px 18px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: #143850;                           /* MOW dark blue */
+      background: #F2FAFB;
+    }
+    details > summary::-webkit-details-marker { display: none; }  /* Safari */
+    details > summary::after {                  /* + / - indicator */
+      content: '+';
+      position: absolute;
+      right: 20px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.6rem; font-weight: 700;
+      color: #52B5C2;
+    }
+    details[open] > summary::after { content: '\\2013'; }   /* en dash as a minus */
+    details > summary:hover { background: #DFF1F4; }
+    details[open] > summary { border-bottom: 1px solid #E3E8EC; }
+
+    /* tint each box's header to match its accent color */
+    details:nth-of-type(2) > summary { background: #F7FAEB; }
+    details:nth-of-type(2) > summary:hover { background: #ECF3D2; }
+    details:nth-of-type(2) > summary::after { color: #B2CF53; }
+    details:nth-of-type(3) > summary { background: #FBF1F6; }
+    details:nth-of-type(3) > summary:hover { background: #F5DEEA; }
+    details:nth-of-type(3) > summary::after { color: #AC3F7A; }
+
+    /* body text and links */
+    details > p { padding: 0 20px; margin: 14px 0; line-height: 1.65; }
+    details > p:last-child { margin-bottom: 20px; }
+    details a.action-button { color: #AC3F7A; font-weight: 600; text-decoration: underline; }
+  "))),
   navset_tab(
     id = "main_nav",
     
@@ -209,7 +271,7 @@ ui <- fluidPage(
       
       #bottom: row by row
       fluidRow(
-        column(12, tags$p("Some other statistics"))
+        column(12, tags$h3("Explore by ZIP code:"))
       ),
       fluidRow(
         column(
@@ -237,7 +299,11 @@ ui <- fluidPage(
         column(
           12,
           tags$h4("Notes"),
-          tags$p("Public data was sourced from North Carolina Data Portal's Community Health Assessment: https://ncdataportal.org/community-health-needs-assessment/?REPORT=%7B%22name%22%3A%22North%20Carolina%20Data%20Portal%20Report%22%2C%22style%22%3A%22nc%22%7D")
+          tags$p("Public data was sourced from North Carolina Data Portal's ",
+                 tags$a("Community Health Assessment.",
+                        href = "https://ncdataportal.org/community-health-needs-assessment/?REPORT=%7B%22name%22%3A%22North%20Carolina%20Data%20Portal%20Report%22%2C%22style%22%3A%22nc%22%7D",
+                        target = "_blank",
+                        rel = "noopener noreferrer"))
         )
       )
     ),
@@ -376,7 +442,7 @@ ui <- fluidPage(
       ),
       fluidRow(
         # column(6, DT::dataTableOutput("funding_table")),
-        column(6, plotly::plotlyOutput("funding_plot", height = "300px", width = "800px"))
+        column(12, plotly::plotlyOutput("funding_plot", height = "450px", width = "100%"))
       ),
       tags$h3("Selected Funding Type"),
       plotly::plotlyOutput("funding_detail_plot", height = "300px")
@@ -426,6 +492,11 @@ ui <- fluidPage(
       "About/References",
       tags$h2("About the Creators and References"),
       includeMarkdown("about.md")
+    ),
+    
+    tags$footer(
+      class = "mow-footer",
+      "Made in December 2026 by a team of Duke undergraduates in the Statistical Science Majors Union (SSMU)."
     )
   )
 )
@@ -562,9 +633,21 @@ server <- function(input, output, session) {
     stat <- input$pop_stat
     legend <- names(health_options)[health_options == stat]
     
+    # % of county population only makes sense for headcount stats, not the total itself
+    # or the people-per-clinician ratio
+    is_count_stat <- !stat %in% c("total_population",
+                                  "ratio_of_population_to_primary_care_clinicians_2025")
+    
     d <- nc_demo_by_county |>
       mutate(value = .data[[stat]],
-             tip = paste0(name, " County<br>", legend, ": ", comma(value)))
+             pct_of_pop = value / total_population * 100,
+             tip = if (is_count_stat) {
+               paste0(name, " County<br>",
+                      legend, ": ", comma(value),
+                      "<br>% of total county population: ", round(pct_of_pop, 1), "%")
+             } else {
+               paste0(name, " County<br>", legend, ": ", comma(value))
+             })
     
     p <- ggplot(d) +
       geom_sf(aes(fill = value, text = tip), color = "white", linewidth = 0.15) +
@@ -578,6 +661,7 @@ server <- function(input, output, session) {
       theme(plot.title = element_text(color = mow_colors[["info"]], face = "bold"),
             legend.title = element_text(color = mow_colors[["info"]]),
             legend.text = element_text(color = mow_colors[["info"]]))
+    
     outline <- zip_outline()
     if (!is.null(outline)) {
       p <- p +
@@ -585,46 +669,60 @@ server <- function(input, output, session) {
                 color = mow_colors[["info"]], linewidth = 0.8) +
         labs(caption = "Dark outline = area shown on the MOW map")
     }
+    
     ggplotly(p, tooltip = "text")
   })
   
   #extra/if time: summary stats and plots for funsies
+  
   output$geography_plot_1 <- renderPlotly({
-    clients_geo |>
+    p <- clients_geo |>
       filter(year(service_start_date) <= input$map_fy[2] &
                year(service_start_date) >= input$map_fy[1]) |>
       summarize(zip = as.character(min(zip)), .by = client_id) |>
-      ggplot(aes(y = fct_rev(fct_infreq(zip)))) +
-      geom_bar(aes(fill = is.na(zip)), show.legend = FALSE) +
-      scale_fill_manual(values = c("TRUE" = mow_colors[["info"]], 
-                                   "FALSE" = mow_colors[["secondary"]])
-      ) +
+      mutate(zip = replace_na(zip, "Missing")) |>
+      count(zip) |>
+      mutate(zip = fct_reorder(zip, n),
+             text = paste("Clients:", n)) |>
+      ggplot(aes(x = n, y = zip, fill = zip == "Missing", text = text)) +
+      geom_col() +
+      scale_fill_manual(values = c("TRUE" = mow_colors[["info"]],
+                                   "FALSE" = mow_colors[["secondary"]])) +
       labs(x = "Number of Clients Served",
            y = "ZIP Code",
-           title = "ZIP codes most frequently served",
-           subtitle = str_glue("{start}-{end}",
+           title = str_glue("ZIP codes most frequently served",
+                               "{start}-{end}",
                                start = input$map_fy[1],
                                end = input$map_fy[2])) +
-      theme_bw()
-    #tooltip: #str_glue("Date: ", "{variable}", variable = input$selected)
+      theme_bw() +
+      theme(legend.position = "none")
+    
+    ggplotly(p, tooltip = "text") |> layout(showlegend = FALSE)
   })
   
   output$geography_plot_2 <- renderPlotly({
-    waitlist_geo |>
-      filter(year(fy) >= input$map_fy[1] & year(fy) <= input$map_fy[2]) |>
+    p <- waitlist_geo |>
+      mutate(fy = year(fy)) |>
+      filter(fy >= input$map_fy[1] & fy <= input$map_fy[2]) |>
       summarize(zip = as.character(min(zipcode)), .by = waitlist_id) |>
-      ggplot(aes(y = fct_rev(fct_infreq(zip)))) +
-      geom_bar(aes(fill = is.na(zip)), show.legend = FALSE) +
-      scale_fill_manual(values = c("TRUE" = "gray", 
-                                   "FALSE" = mow_colors[["danger"]])
-      ) +
+      mutate(zip = replace_na(zip, "Missing")) |>
+      count(zip) |>
+      mutate(zip = fct_reorder(zip, n),
+             text = paste("Waitlisted People:", n)) |>
+      ggplot(aes(x = n, y = zip, fill = (zip == "Missing"), text = text)) +
+      geom_col() +
+      scale_fill_manual(values = c("TRUE" = "gray",
+                                   "FALSE" = mow_colors[["danger"]])) +
       labs(x = "Number of People on the Waitlist",
            y = "ZIP Code",
-           title = "ZIP codes with most people on the waitlist",
-           subtitle = str_glue("{start}-{end}",
-                               start = input$map_fy[1],
-                               end = input$map_fy[2])) +
-      theme_bw()
+           title = str_glue("ZIP codes with most people on the waitlist",
+                            "{start}-{end}",
+                            start = input$map_fy[1],
+                            end = input$map_fy[2])) +
+      theme_bw() +
+      theme(legend.position = "none")
+    
+    ggplotly(p, tooltip = "text") |> layout(showlegend = FALSE)
   })
   
   output$geography_stat_table <- renderDT(
@@ -991,20 +1089,13 @@ server <- function(input, output, session) {
       dplyr::filter(.data[[served_col]]) |>
       dplyr::count(funding_category, funding, name = "records")
     
-    plotly::plot_ly(
-      chart_data,
-      x = ~funding_category,
-      y = ~records,
-      color = ~funding,
-      type = "bar"
-    ) |>
-      plotly::layout(
-        barmode = "stack",
-        xaxis = list(title = "Funding Type"),
-        yaxis = list(title = "Number of Services")
-      )
+    p <- ggplot(chart_data, aes(x = funding_category, y = records, fill = funding)) +
+      geom_col() +
+      labs(x = "Funding Type", y = "Number of Services") +
+      theme_bw()
+    
+    ggplotly(p)
   })
-  
   
   output$funding_plot <- plotly::renderPlotly({
     year <- sub("^FY", "", input$funding_fy)
@@ -1021,50 +1112,37 @@ server <- function(input, output, session) {
       dplyr::arrange(dplyr::desc(total)) |>
       dplyr::pull(funding_category)
     
-    sources <- sort(unique(chart_data$funding))
+    total_records <- sum(chart_data$records)
     
-    p <- plotly::plot_ly(source = "funding_main")
-    
-    for (group in group_order) {
-      segments <- chart_data |>
-        dplyr::filter(funding_category == group) |>
-        dplyr::arrange(dplyr::desc(records), funding)
-      
-      column_total <- sum(segments$records)
-      
-      for (i in seq_len(nrow(segments))) {
-        p <- plotly::add_trace(
-          p,
-          x = group,
-          y = segments$records[i],
-          type = "bar",
-          name = as.character(segments$funding[i]),
-          marker = list(
-            color = c("#52B5C2", "#B2CF53")[(i - 1) %% 2 + 1]
-          ),
-          hovertext = paste0(
-            "Funding Source: ", segments$funding[i], " (", segments$records[i],
-            ") <br>Funding Type: ", group, " (", column_total, ")",
-            "<br>Funding Type Proportion: ", column_total, "/", 
-            sum(chart_data$records), " (~", 
-            round(column_total / sum(chart_data$records) * 100, 2), "%) in ", 
-            input$funding_fy
-          ),
-          hoverinfo = "text",
-          showlegend = FALSE
+    plot_data <- chart_data |>
+      dplyr::mutate(funding_category = factor(funding_category, levels = group_order)) |>
+      dplyr::arrange(funding_category, dplyr::desc(records), funding) |>
+      dplyr::mutate(i = dplyr::row_number(),             # segment rank within each funding type
+                    column_total = sum(records),
+                    .by = funding_category) |>
+      dplyr::mutate(
+        bar_color = c("#52B5C2", "#B2CF53")[(i - 1) %% 2 + 1],      # alternate colors
+        text = paste0(
+          "Funding Source: ", funding, " (", records, ") <br>Funding Type: ",
+          funding_category, " (", column_total, ")",
+          "<br>Funding Type Proportion: ", column_total, "/", total_records,
+          " (~", round(column_total / total_records * 100, 2), "%) in ",
+          input$funding_fy
         )
-      }
-    }
+      )
     
-    p |>
+    p <- ggplot(plot_data,
+                aes(x = funding_category, y = records, fill = bar_color,
+                    group = i, key = as.character(funding_category), text = text)) +
+      geom_col(width = 0.7, position = position_stack(reverse = TRUE)) +
+      scale_fill_identity() +
+      scale_x_discrete(labels = scales::label_wrap(12)) +
+      labs(x = "Funding Type", y = "Number of Records") +
+      theme_bw() +
+      theme(legend.position = "none")
+    
+    ggplotly(p, tooltip = "text", source = "funding_main") |>
       plotly::layout(
-        barmode = "stack",
-        xaxis = list(
-          title = "Funding Type",
-          categoryorder = "array",
-          categoryarray = group_order
-        ),
-        yaxis = list(title = "Number of Records"),
         hoverlabel = list(
           bgcolor = "#143850",
           font = list(color = "#FFFFFF")
@@ -1075,9 +1153,9 @@ server <- function(input, output, session) {
   
   output$funding_detail_plot <- plotly::renderPlotly({
     click <- plotly::event_data("plotly_click", source = "funding_main")
-    shiny::req(click)
+    shiny::req(click, click$key)
     
-    selected_group <- as.character(click$x)
+    selected_group <- as.character(click$key)
     year <- sub("^FY", "", input$funding_fy)
     served_col <- paste0("served_", year)  # FY26 -> served_26
     
@@ -1087,50 +1165,31 @@ server <- function(input, output, session) {
     detail_data <- funding_df |>
       dplyr::filter(.data[[served_col]], funding_category == selected_group) |>
       dplyr::count(funding, name = "records") |>
-      dplyr::arrange(dplyr::desc(records))
+      dplyr::arrange(dplyr::desc(records)) |>
+      dplyr::mutate(
+        funding = forcats::fct_reorder(funding, records),   # largest bar on top
+        text = paste0(
+          "Funding Source: ", funding, " (", records, ")",
+          "<br>Proportion: ", records, "/", sum(records), " (~",
+          round(records / sum(records) * 100, 2), "%) of ",
+          selected_group, " in ", input$funding_fy
+        )
+      )
     
-    plotly::plot_ly(
-      detail_data,
-      x = ~records,
-      y = ~funding,
-      type = "bar",
-      orientation = "h",
-      marker = list(color = "#52B5C2"),
-      hovertext = ~paste0(
-        "Funding Source: ", funding, " (", records, ")",
-        "<br>Proportion: ", records, "/", sum(detail_data$records), " (~",
-        round((records / sum(detail_data$records) * 100), 2), "%) of ", 
-        selected_group, " in ", input$funding_fy
-      ),
-      hoverinfo = "text"
-    ) |>
+    p <- ggplot(detail_data, aes(x = records, y = funding, text = text)) +
+      geom_col(fill = "#52B5C2") +
+      labs(title = paste(selected_group, input$funding_fy),
+           x = "Number of Records", y = "Funding") +
+      theme_bw()
+    
+    ggplotly(p, tooltip = "text") |>
       plotly::layout(
-        title = paste(selected_group, input$funding_fy),
-        xaxis = list(title = "Number of Records"),
-        yaxis = list(
-          title = "Funding",
-          categoryorder = "array",
-          categoryarray = rev(detail_data$funding)
-        ),
         hoverlabel = list(
           bgcolor = "#143850",
           font = list(color = "#FFFFFF")
         )
       )
   })
-  
-  #Make an interactive table
-  # output$funding_table <- DT::renderDT(
-  #   funding_df |>
-  #     dplyr::select(-service_end_date, -service_end_year) |>
-  #     DT::datatable(),
-  #   server = TRUE,
-  #   selection = "single"
-  # )
-  # 
-  # output$funding_plot <- renderPlotly({
-  #   placeholder_plot("PLACEHOLDER: funding mix over time / end reasons by funding")
-  # })
 }
 
 shinyApp(ui = ui, server = server)
