@@ -739,7 +739,8 @@ server <- function(input, output, session) {
     if (input$mean_time_input == "Overall") {
       p <- aven_waitlist |>
         ggplot(aes(x = months_on_waitlist)) +
-        geom_histogram(binwidth = 1) +
+        geom_histogram(binwidth = 1,
+                       fill = mow_colors[["info"]]) +
         coord_cartesian(xlim = c(0, 24)) +
         labs(
           title = "Overall Time Spent on Waitlist",
@@ -769,7 +770,8 @@ server <- function(input, output, session) {
       summarize(mean_months = mean(months_on_waitlist, na.rm = TRUE)) |>
       ggplot(aes(x = fct_reorder(category, mean_months, .desc = TRUE),
                  y = mean_months)) +
-      geom_col(width = 0.7) +
+      geom_col(width = 0.7,
+               fill = mow_colors[["warning"]]) +
       scale_x_discrete(labels = scales::label_wrap(6)) +
       theme_bw() +
       labs(
@@ -790,7 +792,8 @@ server <- function(input, output, session) {
         count(path) |>
         mutate(prop = n/sum(n)) |>
         ggplot(aes(x = path, y = prop)) +
-        geom_col(width = 0.7) +
+        geom_col(width = 0.7,
+                 fill = mow_colors[["secondary"]]) +
         scale_x_discrete(labels = scales::label_wrap(6)) +
         theme_bw() +
         labs(
